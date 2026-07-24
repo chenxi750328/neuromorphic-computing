@@ -171,8 +171,8 @@ python3 scripts/gwt_mvp_exam.py --stage 2 --workspace-doc docs/GWT_工作区协�
 | 方向 | 内容 | 前置 |
 |------|------|------|
 | 能效 | 墙插 + 延迟表 | Phase7 |
-| 自学习/continual | 在线更新协议 | GWT-3 + NEU-I4 |
-| 工业场景 | 贴膜机等 KPI | 总裁另批 OR |
+| 自学习/continual | **候选具体化（2026-07-24）**：STDP + 稳态可塑性 + 弱引导种群进化，见 [NEURO-V1-架构设计说明书.md](./NEURO-V1-架构设计说明书.md) §2 · [requirements_v2.md](./requirements_v2.md) · 评审 [TR1v2](./TR1v2_技术路线深化评审_总裁评审.md)（**待总裁勾选，未改依赖**：仍须 GWT-3 + NEU-I4） | GWT-3 + NEU-I4 |
+| 工业场景 | 贴膜机等 KPI；候选场景扩展见 requirements_v2 §5（写PPT/机器人避障，均未锁定） | 总裁另批 OR |
 
 ---
 
@@ -252,6 +252,7 @@ python3 scripts/gwt_mvp_exam.py --stage 2 --workspace-doc docs/GWT_工作区协�
 |------|------|------|
 | 2026-07-10 | V1 | 初稿：愿景 · DAG · 门禁 · 陈东汇合 · 研究轨边界 |
 | 2026-07-11 | V1.1 | §6 P1 novelty gate（热点研究软件借鉴）；WO-DEV MVP stub 验真通过 |
+| 2026-07-24 | V1.2 | §4.6 Phase8 占位具体化：STDP+稳态可塑性+弱引导种群进化候选架构，见 TR1v2 评审（不改依赖 DAG，不占用 Phase4.1 带宽） |
 
 ---
 

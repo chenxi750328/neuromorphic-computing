@@ -49,7 +49,8 @@ python3 scripts/daily_progress_report.py
 
 ## 任务 2：需求分析 → 设计 → 开发 → 验证（阶段划分）
 
-1. **需求**：v0 [docs/requirements_v0.md](docs/requirements_v0.md) · **v1（评审基线）** [docs/requirements_v1.md](docs/requirements_v1.md)（**MNIST + Phase1 SNN 仿真**）。  
+1. **需求**：v0 [docs/requirements_v0.md](docs/requirements_v0.md) · **v1（评审基线，已拍板）** [docs/requirements_v1.md](docs/requirements_v1.md)（**MNIST + Phase1 SNN 仿真**）· **v2（目标刷新草案，待评审）** [docs/requirements_v2.md](docs/requirements_v2.md)（Phase8 STDP/弱引导进化候选路线，不改 v1）。
+   系统架构设计：[docs/NEURO-V1-架构设计说明书.md](docs/NEURO-V1-架构设计说明书.md) · 重开评审：[docs/TR1v2_技术路线深化评审_总裁评审.md](docs/TR1v2_技术路线深化评审_总裁评审.md)  
 2. **流程**：研究轨 IPD/QA 裁剪 [docs/IPD-QA流程裁剪_待VP总裁批准.md](docs/IPD-QA流程裁剪_待VP总裁批准.md) · CI：`python3 scripts/qa-neuro-baseline-run.py --tier ci`
 2. **设计**：训练/推理软件栈、数据与实验协议、多硬件分工（4090 / Atlas / FPGA）、能效与精度 KPI。  
 3. **开发**：在 WSL 内统一版本管理；昇腾与 FPGA 侧各自子目录与构建说明（后续补充）。  

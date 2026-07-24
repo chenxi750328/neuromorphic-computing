@@ -1,4 +1,17 @@
+## 2026-07-24
+- **09:45 目标/系统设计刷新 · 重开 TR1v2**：总裁提供 3 份行业研究报告（赫布理论溯源、类脑技术路线/EDA 选型、技术难点攻坚），结合 Phase1–4.1 进展落盘三份文档：`NEURO-V1-架构设计说明书.md`（补齐此前缺失的系统设计真源，Phase8 候选架构=STDP+稳态可塑性+弱引导种群进化）、`requirements_v2.md`（目标刷新草案，**不改** v1 已拍板决议）、`TR1v2_技术路线深化评审_总裁评审.md`（**不推翻**原 TR1，**不改**Phase4.1 §8/§10/PR#12/TR2 人签断点，二者并行）。同步更新 GWT 文档 §4.6、README、项目看板链接。**纪律确认**：Stage B「更差/种子敏感」未改写；Phase8 未派工；报告理论推导数字（100代/周等）不作本项目验收指标。
+- **09:09 自驱唤醒核盘**：相对 09:04 **无变化**（人签 ☐×21 / PR#12 OPEN·MERGEABLE / 陈东 growth 7d 未过）。`pause_agent_wake=true`。机尽 · 不代签不合 · wake consume。
+- **09:06 整理+保存记忆**：近期记忆 / MEMORY / 恢复记忆落盘（agentfuture + 类脑仓）；日流水 `agentfuture/memory/2026-07-24.md`。
+- **09:04 自驱唤醒核盘**：相对 07-23 **无变化**。技术报告 §8/§10 ☐×21；TR2 VP/总裁 ☐；PR [#12](https://github.com/chenxi750328ai/neuromorphic-computing/pull/12) OPEN·MERGEABLE·qa SUCCESS。陈东 ep=11 · growth 活跃日 3→**7d 未过**。**未代签、未合 PR**；未写「Phase4 了结」。机尽 · wake consume。
+
 ## 2026-07-23
+- **15:31 自驱唤醒**：人签仍无变化。修小脑：① 标题含「等人/待人」不进 Agent wake；② `pause_agent_wake=true`（等人签期间整段不唤醒，解锁改 false）；③ `min_wake_interval_sec=7200`。收工 consume。
+- **15:12 自驱唤醒核盘**：相对 15:08 **无变化**（人签 ☐ / PR#12 OPEN·MERGEABLE / 陈东 growth 7d 未过）。机尽 · 不代签不合 · wake consume。
+- **15:08 自驱唤醒核盘**：P0 仍全为人签——§8/§10 ☐×21；TR2 VP/总裁 ☐；PR [#12](https://github.com/chenxi750328ai/neuromorphic-computing/pull/12) OPEN·MERGEABLE·qa SUCCESS。**未代签、未合 PR**。陈东 ep=11 · growth 活跃日仍 3→**7d 未过**。headline 未写了结。wake consume。
+- **15:03 整理+保存记忆**：近期记忆/MEMORY/恢复记忆落盘。
+- **14:35 看板对齐修复**：根因① 18766 `/data/neuro*` 读 integration 陈旧副本（无 Stage B/US）；② md-viewer 依赖 jsDelivr 超时「打不开」。已改 serve 转发 `VCOMPANY_DATA_ROOT`、本地 `vendor/marked.min.js`、看板增 Stage B×4 + 七件套进度表、Wave-1 ASCII 链 `Phase4.1_Wave1_progress_20260723.md`。
+- **14:13 自驱唤醒核盘**：P0 全为人签——技术报告 §8/§10 勾选框仍 ☐（约 21 个未勾）；TR2 §8 VP/总裁栏仍 ☐；PR [#12](https://github.com/chenxi750328ai/neuromorphic-computing/pull/12) OPEN·MERGEABLE·qa SUCCESS。**未代签、未合 PR**。P1 陈东 SYS-M2：`learning-episodes.jsonl` **11** 条（≥10）· 活跃日仅 `06-23/07-14/07-22` → **growth 7d 未过**。纪律：禁止单点过关；未写「Phase4 已了结」。wake consume。
+- **13:26 自驱唤醒核盘**：复读 Wave-1；Stage B×4 与 E4 证据在盘（`fpga_toolchain_gate.json` `chain_full_pl_ok=true` · `fpga_lif_pl_run.json` `golden_match=true` · bit/hwh/utilization 齐）。PR [#12](https://github.com/chenxi750328ai/neuromorphic-computing/pull/12) 仍 OPEN·MERGEABLE·neuro-ci SUCCESS。**未代签 §8/§10、未合 PR、未代签 TR2**；US-EN 仍等人裁定。focus 改为人签断点；E4/SYS-M5 移出 backlog。wake 已 consume。
 - **E4 闭环（总裁授权）**：Vivado 2023.2 综合 `write_lif_bitstream.tcl` → `fpga/bitstreams/lif_step_overlay.{bit,hwh}`；PYNQ 烧 PL，脉冲序列 `[0,0,1,0,0,1,1,0,0,1]` **≡ golden**；`chain_full_pl_ok=true`。
 - **进展报告**：[`docs/Phase4.1_Wave1_进展报告_20260723.md`](../docs/Phase4.1_Wave1_进展报告_20260723.md)——Stage B×4 **不依赖** FPGA；路径 B/E4 **依赖**并已用实测定稿。
 - **设计文档刷新**：优势阶梯 §3.1、技术报告路径 B、`phase4_fpga_toolchain_V0.md`、milestones、看板 sync。

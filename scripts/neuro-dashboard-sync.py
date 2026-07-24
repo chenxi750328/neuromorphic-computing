@@ -114,11 +114,27 @@ def render_president_brief_md(brief: dict) -> str:
     actions = b.get("president_actions") or []
     actions_md = "\n".join(f"- {a}" for a in actions) if actions else "- **暂无**：工程自驱推进，无需总裁日常介入"
     next_steps = "\n".join(f"- {n}" for n in b.get("next_steps") or [])
+    sb_rows = (b.get("stage_b") or {}).get("rows") or []
+    stage_b_md = "\n".join(
+        f"| {r.get('id','')} | {r.get('measurable','是')} | {r.get('verdict','')} | {r.get('status','')} |"
+        for r in sb_rows
+    ) or "| — | — | — | — |"
+    us_rows = b.get("user_specs") or []
+    user_specs_md = "\n".join(
+        f"| {r.get('id','')} | {r.get('scene','—')} | {r.get('measurable','')} | {r.get('verdict','')} | "
+        f"{'是' if r.get('stage_b') else '否'} | {r.get('status','')} |"
+        for r in us_rows
+    ) or "| — | — | — | — | — | — |"
+    wave1 = b.get("wave1_url") or (
+        "http://127.0.0.1:18766/dashboard/md-viewer.html?"
+        "src=%2Fdocs%2Fneuromorphic-computing%2FPhase4.1_Wave1_progress_20260723.md&from=neuro"
+    )
     return f"""# 类脑计算 · 总裁汇报（真源副本）
 
 > **机读真源**：`vcompany/data/neuro-president-brief.json`  
 > **自动刷新**：小脑写 wake → `neuro-dashboard-sync.py`  
 > **看板**：http://127.0.0.1:18766/dashboard/neuromorphic-tr1.html#president-brief  
+> **Wave-1**：{wave1}  
 > **更新**：{b.get("updated", "—")} · 汇报人：陈正共 · ChenZhengGong
 
 ---
@@ -144,6 +160,22 @@ def render_president_brief_md(brief: dict) -> str:
 | 阶段 | 核心结果 | 状态 |
 |------|----------|------|
 {delivered}
+
+---
+
+## Phase4.1 · 场景 × 用户规格（对齐阶梯计划）
+
+### Stage B 已填行
+
+| 场景 × 规格 | 测得清 | 相对对照 | 状态 |
+|-------------|--------|----------|------|
+{stage_b_md}
+
+### 七件套 + US-IDLE
+
+| 规格 | 场景 | 测得清吗 | 相对对照 | 入 Stage B? | 状态 |
+|------|------|----------|----------|-------------|------|
+{user_specs_md}
 
 ---
 
@@ -217,6 +249,17 @@ def parse_phase4_status() -> dict:
                 out["m4_4"] = "✅ PR #3 已合 main"
     return out
 
+
+def _stage_b_line(ms: dict) -> str:
+    sb = ms.get("stage_b") or {}
+    n = sb.get("count")
+    if n is None:
+        return "未上机读"
+    rows = sb.get("rows") or []
+    bits = " · ".join(f"{r.get('id','?')}={r.get('verdict','')}" for r in rows[:4])
+    return f"已填 {n} 行" + (f"：{bits}" if bits else "")
+
+
 def build_president_brief(ms: dict, live: dict) -> dict:
     burndown = ms.get("burndown") or {}
     completed = burndown.get("completed_points", 78)
@@ -232,8 +275,8 @@ def build_president_brief(ms: dict, live: dict) -> dict:
         "report_date": _today(),
         "owner": "陈正共 · ChenZhengGong",
         "summary": (
-            f"TR1～Phase4 v0 已合 main（含真 SNN 上板 PR #5）；"
-            f"整体完成约 {completed}%。"
+            f"TR1～Phase4 v0 已合 main；Stage B×{(ms.get('stage_b') or {}).get('count', 0)}（场景×规格）；"
+            f"E4 PL 闭环；整体约 {completed}%。关口仍为 Phase4.1（非愿景了结）。"
             if p4.get("s2_snn") == "PASS" and m4_3_done
             else (
                 f"TR1～Phase3 已合 main；总裁已批 IPD/QA 裁剪；"
@@ -255,6 +298,8 @@ def build_president_brief(ms: dict, live: dict) -> dict:
             {"phase": "Phase3 小样本", "result": "ANN 96.32% · SNN 89.23%", "status": "✅"},
             {"phase": "IPD/QA", "result": "研究轨裁剪 · 总裁已批准", "status": "✅"},
             {"phase": "PR #2", "result": "IPD/QA + Phase3 + neuro-ci", "status": "✅ 已合 main"},
+            {"phase": "P4.1 Stage B", "result": _stage_b_line(ms), "status": "✅" if (ms.get("stage_b") or {}).get("count", 0) >= 2 else "⏳"},
+            {"phase": "P4.1 E4", "result": "LIF overlay PL · golden_match", "status": "✅" if (ms.get("phase41_status") or {}).get("e4_fpga_chain", "").startswith("PASS") else "⏳"},
         ],
         "phase4_milestones": [
             {"id": "M4-1", "title": "TR2 轻评审草案", "status": "✅ 已出稿"},
@@ -273,21 +318,21 @@ def build_president_brief(ms: dict, live: dict) -> dict:
             {"role": "VP/总裁", "item": "TR2 Phase4 轻评审", "status": "⏳ 草案待勾选"},
         ],
         "brief_for_president": (
-            "Phase4 v0 PoC 工程已收工并合入 main（PR #3，neuro-ci 绿）：4090 复现、ANN 近似 ONNX、"
-            "CPU/Atlas 冒烟均 PASS。"
-            if m4_4_done
-            else (
-                "Phase4 核心工程已跑通：4090 复现、ANN 近似 ONNX 导出、CPU 冒烟"
-                + ("，以及 **Atlas 200I DK 上 MNIST surrogate OM 推理**（AclLite PASS，延迟约 0.86ms）。"
-                   if m4_3_done else "；下一步是 Atlas 板子冒烟。")
-            )
-            + " SNN 直导 ONNX 仍标 WARN（LIF 算子）。"
-            + (" 剩 TR2 轻评审签字与 VP QA 可后补。" if m4_4_done
-               else " 下一步是 TR2 轻评审勾选「Atlas 优先」与 Phase4 分支合 main；日常工程陈正共自驱，不必您盯。")
+            "请先读《优劣对比进展·总裁一页》：只看业务场景×维度主表。"
+            "已达到：边缘摄像头 2 格（常静/精度=不稳健）、运维 2 格（费用更好·代理；换任务更差）。"
+            "卡住：能耗场景化等人批协议；人签 §8/§10、PR#12、TR2。"
+            "FPGA/E4 只是试验床能跑通，不是某场景更省电。"
         ),
         "president_actions": [
-            "（可选）阅读 [TR2 Phase4 轻评审草案](http://127.0.0.1:18766/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FTR2_Phase4_%E8%BD%BB%E8%AF%84%E5%AE%A1%E8%8D%89%E6%A1%88.md&from=neuro&review=REV-document-neuro-TR2-Phase4) 勾选 **路径 A · Atlas 优先**",
+            "阅读 [优劣对比进展·总裁一页](http://127.0.0.1:18766/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FPhase4.1_comparison_progress_onepager.md&from=neuro)",
+            "阅读 [优势验证阶梯 V1](http://127.0.0.1:18766/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E4%BC%98%E5%8A%BF%E9%AA%8C%E8%AF%81%E9%98%B6%E6%A2%AF%E4%B8%8E%E4%B8%93%E7%94%A8%E7%A1%AC%E4%BB%B6%E8%A7%84%E6%A0%BC_V1.md&from=neuro)",
+            "（流程）勾 §8/§10 · 合 PR#12 · 签 TR2 · 裁定 US-EN 协议",
         ],
+        "stage_b": ms.get("stage_b") or {},
+        "user_specs": ((ms.get("advantage_comparisons") or {}).get("user_specs") or []),
+        "comparison_board": ms.get("comparison_board") or {},
+        "wave1_url": "http://127.0.0.1:18766/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FPhase4.1_Wave1_progress_20260723.md&from=neuro",
+        "onepager_url": "http://127.0.0.1:18766/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FPhase4.1_comparison_progress_onepager.md&from=neuro",
         "next_steps": live.get("focus") or ms.get("focus") or [],
         "git_audit": {
             "pr2_merged_by": "chenxi750328",
@@ -352,12 +397,15 @@ def render_board_md(ms: dict, live: dict) -> str:
 | 项 | URL |
 |----|-----|
 | TR1 网页看板 | http://127.0.0.1:18766/dashboard/neuromorphic-tr1.html |
-| **Wave-1 进展报告** | http://127.0.0.1:18766/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FPhase4.1_Wave1_%E8%BF%9B%E5%B1%95%E6%8A%A5%E5%91%8A_20260723.md&from=neuro |
+| **Wave-1 进展报告** | http://127.0.0.1:18766/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FPhase4.1_Wave1_progress_20260723.md&from=neuro |
 | 优势验证阶梯（计划真源） | http://127.0.0.1:18766/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E4%BC%98%E5%8A%BF%E9%AA%8C%E8%AF%81%E9%98%B6%E6%A2%AF%E4%B8%8E%E4%B8%93%E7%94%A8%E7%A1%AC%E4%BB%B6%E8%A7%84%E6%A0%BC_V1.md&from=neuro |
 | 每日计划 | http://127.0.0.1:18766/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E6%AF%8F%E6%97%A5%E8%AE%A1%E5%88%92.md |
 | 总裁汇报 | http://127.0.0.1:18766/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E6%80%BB%E8%A3%81%E6%B1%87%E6%8A%A5_%E6%9C%80%E6%96%B0.md&from=neuro |
 | Phase4 PoC | [phase4_inference_poc_plan.md](./phase4_inference_poc_plan.md) |
 | Atlas 连接 | [Atlas_200I_DK_配置与连接状态.md](./Atlas_200I_DK_配置与连接状态.md) |
+| **系统架构设计说明书 V1（Phase8 候选）** | [NEURO-V1-架构设计说明书.md](./NEURO-V1-架构设计说明书.md) |
+| **需求 v2 目标刷新草案（待评审）** | [requirements_v2.md](./requirements_v2.md) |
+| **TR1v2 技术路线深化评审（待总裁勾选）** | [TR1v2_技术路线深化评审_总裁评审.md](./TR1v2_技术路线深化评审_总裁评审.md) |
 | GitHub | https://github.com/chenxi750328ai/neuromorphic-computing |
 
 ---
