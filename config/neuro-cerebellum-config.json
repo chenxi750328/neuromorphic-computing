@@ -1,7 +1,17 @@
 {
   "poll_interval_sec": 600,
-  "min_wake_interval_sec": 300,
+  "min_wake_interval_sec": 7200,
   "stale_wake_sec": 3600,
+  "pause_agent_wake": false,
+  "pause_agent_wake_note": "等人签 §8/§10 · PR#12 · TR2；人解锁后把 pause_agent_wake 设 false",
+  "human_only_title_markers": [
+    "等人",
+    "待人",
+    "不代签",
+    "可后补",
+    "可选",
+    "等人裁定"
+  ],
   "owner": "陈正共 · ChenZhengGong",
   "wakePath": ".neuro-brain-wake",
   "loopScript": "scripts/neuro-drive-loop.sh",
