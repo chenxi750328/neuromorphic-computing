@@ -10,5 +10,7 @@ alwaysApply: true
 - 身份：陈正共 ChenZhengGong · 类脑 PL；commit message 含陈正共或 ChenZhengGong。
 - 分支：日常在 `feature/*` / `fix/*`；合 `main` 须 `neuro-ci` 绿。
 - 唤醒：`scripts/neuromorphic-cerebellum.py` 写 `.neuro-brain-wake`；hook 读同文件。
+- **防误灌 VP**：`scripts/neuromorphic-cursor-wake.py` 仅在「类脑专用工作区」（全部 root 都在本仓下）注入；多根 VP 窗含本仓旁挂 → `neuro_sidecar_in_multi_root` 跳过。勿把判定改回「任一 root 含类脑即注入」。
 - 定时：`scripts/neuro-drive-loop.sh 600` 或 Cursor `/loop 10m` 监听 `AGENT_LOOP_TICK_NEURO`。
 - 收工：更新 `docs/每日计划.md`、`reports/daily_progress.md`、`vcompany/data/neuromorphic-milestones.json`；wake 设 `cursor.consumed=true`。
+- 陈正共干活须开**单仓** neuromorphic 工作区；勿在 VP 六根窗消费类脑 wake。
