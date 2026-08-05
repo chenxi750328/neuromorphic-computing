@@ -1,4 +1,5 @@
 ## 2026-08-05
+- **17:05 自驱唤醒收工**：核盘 wake「待派发」过时 → **不空转派** PERF；复测 `.3` 仍不可达（WSL/Win/Atlas）；澄清 watchdog≠网保活；修正 `neuromorphic-milestones` headline/focus + dashboard-sync；PR#28 qa SUCCESS·MERGEABLE **待人 Approve**；PR#29 draft·CONFLICTING；STALL 保持；wake consume。
 - **16:40 Phase4.2 续**：pathScope 扩完（VC `695d22f`）；DEV 返工离线工程 tip `74a79c1`（tick RTL+Verilator+overlay v2 TCL）；draft **PR [#29](https://github.com/chenxi750328ai/neuromorphic-computing/pull/29)**；LAT 门禁仍红（≈306s）；**PYNQ `.3` DOWN**（陈小六 device-lab；Atlas `.2` UP）→ 需人上电；STALL 保持。功能 F7 WO 仍 awaiting_acceptance。
 - **午前**：F7 合规重复合 #26；4.1≠性能过 → 立 4.2 + STALL 表；并行 Phase5/GWT 文档 PR#28。
 
