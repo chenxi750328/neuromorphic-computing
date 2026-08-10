@@ -1,88 +1,64 @@
 {
   "schema": "phase4.2-fpga-rb-fullnet-pl-fc-perf-v1",
-  "generated_at": "2026-08-10T17:25:00+08:00",
+  "generated_at": "2026-08-10T17:27:01+08:00",
   "agent": "ag-chenzhengfei",
   "wo_id": "WO-DEV-NEURO-F7-PERF",
   "route": "F7 time-mux fc+LIF on PL · Phase4.2 LAT",
-  "source": "board_live_fast_mmio_partial",
+  "source": "board_live_fast_mmio_incomplete",
   "threshold_ms": 100.0,
-  "n": 1,
+  "n": 20,
   "board_pred_match_rate": 0.0,
   "fc_on_pl": true,
   "lif_on_pl": true,
-  "per_sample_ms": 267368.38,
-  "p50_ms": 267368.38,
-  "wall_ms": 267368.38,
+  "per_sample_ms": null,
+  "p50_ms": null,
+  "wall_ms": null,
   "fc_pl_ms": null,
   "lif_pl_ms": null,
-  "n_mac_pl_calls": 6650,
-  "n_lif_pl_calls": 6650,
-  "mac_access": "ip_dict",
+  "n_mac_pl_calls": null,
+  "n_lif_pl_calls": null,
+  "mac_access": "mmio_0x40001000",
   "ps_role": "load_dma_orchestrate",
   "preds": [],
   "board": {
-    "status": "down",
+    "status": "run_incomplete",
     "host": "192.168.137.3",
-    "probe": "device-lab-20260810-rework",
-    "detail": "UP@15:04 ping+SSH OK; smoke n=1 OK ~267s/张; N=20 nohup 跑 ~90min 后板 DOWN，/tmp/f7_fullnet_perf.json 未回收",
-    "ok": true,
-    "n": 1,
-    "wall_ms": 267368.38,
-    "fc_on_pl": true,
-    "lif_on_pl": true,
-    "mac_access": "ip_dict",
-    "n_mac_pl_calls": 6650,
-    "n_lif_pl_calls": 6650,
-    "optimizations_applied": [
-      "phase4.2_fast_mmio_helpers",
-      "tighter_done_polling",
-      "prebound_weight_rows",
-      "scp_mmio_fast_module"
-    ]
+    "overlay_bit": "f7_fullnet_pl_fc_overlay.bit",
+    "overlay_version": "v1",
+    "overlay_v2_deployed": false,
+    "note": "N=20 kick OK; inference started on PL; SSH session dropped before completion"
   },
   "board_ssh": {
-    "ok": true,
-    "returncode": 0,
-    "wall_ms": 265392.959,
-    "mode": "sync_smoke_n1",
-    "stderr_tail": "[sudo] password for xilinx: ",
-    "stdout_tail": "F7_FULLNET_PL_FC_OK"
+    "ok": false,
+    "mode": "direct_ssh_then_nohup_fix",
+    "returncode": 255,
+    "wall_ms": 337422.804,
+    "stderr_tail": "[sudo] password for xilinx: client_loop: send disconnect: Broken pipe",
+    "stdout_tail": "",
+    "board_cpu_observed": "97% during sample-1 phase",
+    "reason": "ssh_broken_pipe_mid_run"
   },
-  "board_probe_1sample": {
-    "at": "2026-08-10T15:12:16+08:00",
-    "ok": true,
-    "n": 1,
-    "wall_ms": 267368.38,
-    "per_sample_ms": 267368.38,
-    "ssh_wall_ms": 265392.959,
-    "note": "SCP 补 phase4_fpga_f7_mmio_fast 后真板 smoke；禁 --skip-board"
-  },
-  "n20_attempt": {
-    "started_at": "2026-08-10T15:12:26+08:00",
-    "mode": "sync_ssh_then_nohup_on_board",
-    "host_ssh_lost": true,
-    "board_process_observed_min": 56,
-    "board_later_down": true,
-    "result_retrieved": false,
-    "blocker": "PYNQ 192.168.137.3 ping/SSH 全挂 @17:20+；N=20 JSON 未 SCP 回收"
+  "board_probe": {
+    "dispatch_up": "2026-08-10T16:51:40+08:00",
+    "exec_start_up": "2026-08-10T17:12:00+08:00",
+    "exec_mid_up": "2026-08-10T17:12:37+08:00",
+    "exec_end_down": "2026-08-10T17:19:00+08:00",
+    "wsl_route_missing": "no 192.168.137.0/24 via eth0 after mid-run",
+    "ping_loss_pct": 100
   },
   "baseline_ref": "/home/cx/neuromorphic-computing-wt-f7-perf/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json",
   "baseline_per_sample_ms": 306201.30545,
+  "baseline_note": "4.1 reference only; not used as live per_sample_ms (no --skip-board)",
   "optimizations_applied": [
     "phase4.2_fast_mmio_helpers",
-    "scp_mmio_fast_module",
-    "nohup_poll_runner"
+    "nohup_poll_board_runner_20260810"
   ],
   "blockers": [
-    "P4.2-LAT 未达标：probe n=1 per_sample_ms≈267368 >> 100ms",
-    "N≥20 全量板上 perf 未完成回收（板 DOWN）",
-    "需 PYNQ 恢复 + nohup_poll 重跑 N=20 落盘 JSON",
-    "overlay v1 MMIO 仍主导；≤100ms 需 overlay v2 DMA+PL scheduler"
+    "board_run_incomplete: SSH broken pipe ~337s into N=20 (est full run ~6124s)",
+    "board_unreachable_after_run: ping 192.168.137.3 100% loss WSL",
+    "overlay_v2_bitstream_not_deployed",
+    "P4.2-LAT requires measured per_sample_ms<=100; baseline ~306201ms/张"
   ],
-  "stall": {
-    "keep": true,
-    "ids": ["STALL-P7-2", "STALL-P7-3", "STALL-P8-EN", "STALL-DEMO-FPGA", "STALL-4CLOSE-PERF"]
-  },
   "verdict": "FAIL_p4.2_lat",
   "p4_2_lat_ok": false,
   "p4_2_acc_ok": false,

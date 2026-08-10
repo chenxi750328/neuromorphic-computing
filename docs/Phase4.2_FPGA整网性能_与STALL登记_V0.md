@@ -22,8 +22,8 @@
 
 | ID | 门禁 | 阈值 | 状态 |
 |----|------|------|------|
-| **P4.2-LAT** | 单张 e2e 墙钟（同 F7 网 · 板上 · 与现证据同切分口径） | **≤ 100 ms/张**（总裁 2026-08-05 接受） | ☐ **FAIL** · probe n=1 ≈267s/张 live（2026-08-10）；N=20 未完成 |
-| P4.2-ACC | 功能不回退 | board_pred_match_rate=1.0（N≥20） | ☑ 基线 1.0（4.1 gate）· 待 overlay v2 复验 |
+| **P4.2-LAT** | 单张 e2e 墙钟（同 F7 网 · 板上 · 与现证据同切分口径） | **≤ 100 ms/张**（总裁 2026-08-05 接受） | ☐ **FAIL** · live `per_sample_ms=null`（exec 2026-08-10T1651）；SSH 断 ~337s；4.1 参考 ≈306s/张 |
+| P4.2-ACC | 功能不回退 | board_pred_match_rate=1.0（N≥20） | ☐ exec 2026-08-10 N=20 未完成 · `board_pred_match_rate=0.0` |
 | P4.2-BENCH | 机读报告 | `docs/phase4_poc_evidence/fpga_rb_fullnet_*_perf.json` + 一页更新 | ☑ perf JSON + 一页已落盘 · lat 红 |
 | P4.2-ROOT | 根因关闭 | MMIO 细粒度踢门不再占墙钟主导（或书面豁免） | ☐ MMIO 仍主导 · RTL 草案 `fullnet_tick_scheduler.v` |
 
@@ -75,7 +75,7 @@ Phase4.1 功能可用 ──┬──► Phase5 + GWT-0/6 仿真（并行）
 | 其它业务指标 | ✅ 同意：**单独定标**（不塞进 4.2-LAT） |
 | 本 STALL 表 | ✅ 按登记执行 |
 
-下一刀：**WO-DEV-NEURO-F7-PERF** exec rework（2026-08-10T1504）：PYNQ **短暂 UP** → smoke N=1 真板 **≈267s/张**（SCP mmio_fast 修复）→ N=20 nohup 跑后板 **再 DOWN**，JSON 未回收 → **P4.2-LAT 仍 FAIL** → **STALL 保持** → PYNQ 恢复后 nohup_poll 重跑 N=20 + overlay v2。
+下一刀：**WO-DEV-NEURO-F7-PERF** exec（2026-08-10T1651）：PYNQ dispatch **UP** → v1 overlay 上板 kick OK → SSH **Broken pipe ~337s**（N=20 未完成）→ perf 脚本 **nohup_poll** 补丁 → WSL **192.168.137.x 路由丢失** 无法 poll → live `per_sample_ms=null` · **P4.2-LAT FAIL** · **STALL 保持** → 恢复 USB 以太网 + nohup 重跑 N=20 + overlay v2 bitstream。
 
 ---
 
