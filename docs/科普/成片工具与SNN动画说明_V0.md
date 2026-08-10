@@ -17,11 +17,17 @@
 
 ```bash
 cd /home/cx/neuromorphic-computing
+# 理论轨（膜电位 / raster）
 .venv/bin/python scripts/科普_snn_lif_animation.py          # → docs/科普/renders/snn_lif_run.mp4
-.venv/bin/python scripts/科普_snn_lif_animation.py --gif    # gif 备用
+
+# 形象轨 · STDP 原理（门铃戏：先来后到→变粗；次序反了→变细）
+.venv/bin/python scripts/科普_stdp_形象动画.py              # → docs/科普/renders/stdp_形象.mp4
 ```
 
-画面三轨：**输入脉冲 → 膜电位冲阈值 → 输出脉冲栅格**。
+| 成片 | 看什么 |
+|------|--------|
+| `snn_lif_run.mp4` | SNN 怎么跑（输入脉冲→膜电位→输出） |
+| **`stdp_形象.mp4`** | **STDP 原理**：相对时序决定突触增强(LTP)/减弱(LTD) |
 
 ## 与「50 年叙事」关系
 
@@ -29,6 +35,7 @@ cd /home/cx/neuromorphic-computing
 |------|------|
 | `docs/research/类脑计算_50年…` | 历史脉络（背景） |
 | `docs/科普/类脑50年_动画分镜…` | 年表旁白（可剪） |
-| **本动画** | **机制演示**（主片应以此为主） |
+| **STDP 形象片** | **科普主片**（时序可塑性直觉） |
+| LIF 理论轨 | 工程师补充 |
 
 *陈正共*
