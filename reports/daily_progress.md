@@ -1,3 +1,6 @@
+## 2026-08-10
+- **15:00 调研轨**：落盘类脑≈50年分析 V0 + 科普动画分镜脚本 V0（非成片）。澄清 PR#30=Phase5并行软件、非4.2替代。板已通；4.2 PERF 仍 open。
+
 ## 2026-08-05
 - **10:34 合规重合准备**：required review=1 已开；DEV/TEST IPD gate PASS；自 `402195f` 反回退恢复 F7 入链证据，开重合 PR（待 neuro-ci + 人审 Approve）。
 - **09:48 总裁裁定回退**：PR [#22](https://github.com/chenxi750328ai/neuromorphic-computing/pull/22) 因 **TEST 未过先合入** 违反 IPD，已用 [#24](https://github.com/chenxi750328ai/neuromorphic-computing/pull/24) 回退（`908f356`）。F7 实现/证据仍在 `feature/phase4.1-f7-pl-fc`；**测试沟通验收后再合**。补 `neuro-pre-merge-ipd-gate.py` + PR 模板 + [CI/CD 审计](../docs/ops/2026-08-05-质量流程与CICD审计_PR22.md)。缺口：GitHub 无 required review；CI 不读 WO-TEST。Phase8 仍等 F2。
