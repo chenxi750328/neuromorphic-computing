@@ -1,0 +1,21 @@
+{
+  "schema": "phase5-p5-3-feature-export-v1",
+  "generated_at": "2026-08-10T16:54:05.112753+08:00",
+  "agent": "ag-chenzhenggong",
+  "ok": true,
+  "feat_dim": 256,
+  "n": 64,
+  "T": 8,
+  "shape": [
+    64,
+    256
+  ],
+  "mean_l2": 1.2025765180587769,
+  "ckpt_loaded": true,
+  "ckpt": "/home/cx/neuromorphic-computing/runs/m1_perception/perception_snn_smoke.pt",
+  "npz": "runs/m1_perception/features.npz",
+  "wall_ms": 4.501,
+  "board_independent": true,
+  "aligns_gwt0_D": true,
+  "note": "P5-3 fixed-dim perception features for GWT M1→workspace"
+}

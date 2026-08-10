@@ -58,6 +58,16 @@
 | 证据 | ✅ `docs/phase5_poc_evidence/p5_2_perception_smoke.json` |
 | 说明 | 1 epoch smoke 通即可；正式 acc KPI 另定，不绑板上 |
 
+
+### P5-3 落地（2026-08-10）
+
+| 项 | 状态 |
+|----|------|
+| 脚本 | ✅ `scripts/phase5_export_m1_features.py` |
+| 输出 | ✅ `runs/m1_perception/features.npz` + `metrics.json`（feat_dim=256） |
+| 证据 | ✅ `docs/phase5_poc_evidence/p5_3_feature_export.json` |
+| 对齐 | ✅ 与 GWT-0 D=256 |
+
 ### GWT-0 机检（同日）
 
 | 项 | 状态 |
