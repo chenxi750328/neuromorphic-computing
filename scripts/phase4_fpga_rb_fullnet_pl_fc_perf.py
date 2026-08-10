@@ -42,6 +42,7 @@ from train_mnist_snn import loaders  # noqa: E402
 GATE_BASELINE = ROOT / "docs" / "phase4_poc_evidence" / "fpga_rb_fullnet_pl_fc_gate.json"
 OUT_DEFAULT = ROOT / "docs" / "phase4_poc_evidence" / "fpga_rb_fullnet_pl_fc_perf.json"
 BOARD_FAST = ROOT / "scripts" / "phase4_fpga_rb_fullnet_pl_fc_board.py"
+MMIO_FAST = ROOT / "scripts" / "phase4_fpga_f7_mmio_fast.py"
 LAT_THRESHOLD_MS = 100.0
 
 
@@ -88,6 +89,7 @@ def _run_board_fast(
     remote_bit = "/tmp/f7_fullnet_overlay.bit"
     remote_npz = "/tmp/f7_fullnet_bundle.npz"
     remote_py = "/tmp/phase4_fpga_rb_fullnet_pl_fc_board.py"
+    remote_mmio = "/tmp/phase4_fpga_f7_mmio_fast.py"
     remote_out = "/tmp/f7_fullnet_perf.json"
     hwh = bit.with_suffix(".hwh")
     board: dict = {}
@@ -116,27 +118,78 @@ def _run_board_fast(
                 )
             subprocess.run(scp + [str(npz), f"{target}:{remote_npz}"], check=True, capture_output=True)
             subprocess.run(scp + [str(BOARD_FAST), f"{target}:{remote_py}"], check=True, capture_output=True)
+            subprocess.run(scp + [str(MMIO_FAST), f"{target}:{remote_mmio}"], check=True, capture_output=True)
         except subprocess.CalledProcessError as e:
             ssh_meta = {"ok": False, "error": "scp_failed", "detail": str(e)[-400:]}
             return False, board, ssh_meta
-        cmd = (
-            f"echo {password} | sudo -S /usr/local/share/pynq-venv/bin/python3 "
-            f"{remote_py} {remote_bit} {remote_npz} {remote_out}"
+        remote_log = "/tmp/f7_fullnet_perf.log"
+        remote_pid = "/tmp/f7_fullnet_perf.pid"
+        # Long N=20 runs exceed default SSH idle timeout (~5min); detach on board + poll.
+        start_cmd = (
+            f"echo {password} | sudo -S bash -c '"
+            f"pkill -f phase4_fpga_rb_fullnet_pl_fc_board.py || true; "
+            f"rm -f {remote_out} {remote_log} {remote_pid}; "
+            f"nohup env PYTHONPATH=/tmp /usr/local/share/pynq-venv/bin/python3 "
+            f"{remote_py} {remote_bit} {remote_npz} {remote_out} "
+            f">{remote_log} 2>&1 & echo $! > {remote_pid}'"
         )
         t0 = time.perf_counter()
-        proc = subprocess.run(ssh + [cmd], capture_output=True, text=True)
+        kick = subprocess.run(ssh + [start_cmd], capture_output=True, text=True)
+        if kick.returncode != 0:
+            ssh_meta = {
+                "ok": False,
+                "returncode": kick.returncode,
+                "wall_ms": round((time.perf_counter() - t0) * 1000, 3),
+                "stderr_tail": (kick.stderr or "")[-1200:],
+                "stdout_tail": (kick.stdout or "")[-1200:],
+                "error": "board_start_failed",
+            }
+            return False, board, ssh_meta
+
+        poll_sec = 30
+        deadline = time.perf_counter() + 7200
+        status = "RUNNING"
+        while time.perf_counter() < deadline:
+            poll = subprocess.run(
+                ssh
+                + [
+                    f"test -f {remote_out} && grep -q F7_FULLNET_PL_FC_OK {remote_log} && echo DONE "
+                    f"|| (pgrep -f phase4_fpga_rb_fullnet_pl_fc_board.py >/dev/null && echo RUNNING || echo FAIL)"
+                ],
+                capture_output=True,
+                text=True,
+            )
+            status = (poll.stdout or "").strip() or "UNKNOWN"
+            if status == "DONE":
+                break
+            if status in ("FAIL", "UNKNOWN"):
+                break
+            time.sleep(poll_sec)
+
+        local_out = Path(td) / "board_perf.json"
+        local_log = Path(td) / "board_perf.log"
+        try:
+            subprocess.run(scp + [f"{target}:{remote_out}", str(local_out)], check=False, capture_output=True)
+            subprocess.run(scp + [f"{target}:{remote_log}", str(local_log)], check=False, capture_output=True)
+        except subprocess.CalledProcessError:
+            pass
+
+        log_tail = local_log.read_text(encoding="utf-8", errors="replace") if local_log.is_file() else ""
+        ok_marker = "F7_FULLNET_PL_FC_OK" in log_tail
+        if local_out.is_file():
+            try:
+                board = json.loads(local_out.read_text(encoding="utf-8"))
+            except json.JSONDecodeError:
+                board = {}
         ssh_meta = {
-            "ok": proc.returncode == 0 and "F7_FULLNET_PL_FC_OK" in (proc.stdout or ""),
-            "returncode": proc.returncode,
+            "ok": ok_marker and bool(board.get("ok")),
+            "returncode": 0 if ok_marker else 1,
             "wall_ms": round((time.perf_counter() - t0) * 1000, 3),
-            "stderr_tail": (proc.stderr or "")[-1200:],
-            "stdout_tail": (proc.stdout or "")[-1200:],
+            "poll_status": status,
+            "stderr_tail": log_tail[-1200:],
+            "stdout_tail": (json.dumps(board, ensure_ascii=False) if board else "")[-1200:],
+            "mode": "nohup_poll",
         }
-        if ssh_meta["ok"]:
-            for ln in (proc.stdout or "").splitlines():
-                if ln.strip().startswith("{"):
-                    board = json.loads(ln)
-                    break
     return bool(ssh_meta["ok"]), board, ssh_meta
 
 
@@ -256,7 +309,7 @@ def main() -> int:
         reachable = _board_reachable(args.host)
         if not reachable:
             blockers.append(f"board_unreachable: ping {args.host} failed")
-            if args.use_baseline or baseline:
+            if args.use_baseline and baseline:
                 b0 = dict(baseline.get("board") or {})
                 board = b0
                 board_ssh = {"ok": False, "skipped": True, "reason": "board_unreachable", **(baseline.get("board_ssh") or {})}
@@ -264,6 +317,9 @@ def main() -> int:
                 blockers.append("latency from Phase4.1 gate baseline — not re-measured on board")
             else:
                 source = "board_unreachable_no_baseline"
+                board = {"status": "unreachable", "host": args.host, "probe": "device-lab-20260810-rework"}
+                board_ssh = {"ok": False, "reason": "board_unreachable"}
+                blockers.append("no --use-baseline; perf lat not filled from 4.1 gate")
         else:
             board_ok, board, board_ssh = _run_board_fast(
                 net, x_fp, y, args.host, args.user, password, args.bit
