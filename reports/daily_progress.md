@@ -1,4 +1,5 @@
 ## 2026-08-10
+- **17:20 自驱**：看板「PERF跑中」过时——PYNQ **再 DOWN**（陈小六 device-lab）；无本轮 outbox→**未验真**；杀掉假等待进程。等人修板 + Approve #30。wake consume。
 - **17:15 自驱**：PERF 真板进程在跑（remote pid 写 `/tmp/f7_fullnet_perf.json`，CPU~98%）；本轮 outbox 未出 → **未验真**。P5-3 已在 #30。等人 Approve #30。wake consume。
 - **16:54 自驱**：板 UP → 再派 PERF 真板（inbox 1651）；并行 P5-3 特征导出 PASS（64×256）。wake「待修」过时已纠。等人 Approve #30。
 
