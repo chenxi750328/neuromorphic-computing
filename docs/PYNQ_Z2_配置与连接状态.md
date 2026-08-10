@@ -91,6 +91,26 @@ sshpass -p "$PYNQ_PASS" ssh xilinx@192.168.137.3 \
 > 狗不能代替正确的 AXI 从机；只是挂死后少人工按 RESET。  
 > **2026-08-04**：本机已 `enable --now neuro-hw-watchdog.service`（active）。
 
+### 网口自愈看门狗（防掉线后无人复位 · 2026-08-10）
+
+硬狗管「CPU 硬挂停喂」；**管不了**「网卡死了但进程还在喂硬狗」。另装：
+
+```bash
+export PYNQ_PASS=xilinx
+sshpass -p "$PYNQ_PASS" scp scripts/fpga_pynq_enable_net_watchdog.sh xilinx@192.168.137.3:/tmp/
+sshpass -p "$PYNQ_PASS" ssh xilinx@192.168.137.3 \
+  'PYNQ_SUDO_PASS=xilinx bash /tmp/fpga_pynq_enable_net_watchdog.sh'
+```
+
+主机侧掉线记账（可 loop）：
+
+```bash
+python3 scripts/neuro_pynq_health_loop.py --loop 60
+# 事件：vcompany/data/ops/pynq-drop-events.jsonl
+```
+
+详见 [PYNQ_掉线归因与可靠性_V0.md](./PYNQ_掉线归因与可靠性_V0.md)。
+
 ---
 
 ## 4. 修复说明
