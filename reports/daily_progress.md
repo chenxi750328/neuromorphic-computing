@@ -1,4 +1,5 @@
 ## 2026-08-10
+- **18:21 自驱**：仍 DOWN；#30/#32 OPEN；health_loop pid 210979；未派 PERF；wake consume。
 - **18:20 自驱**：PYNQ 仍 DOWN；未派 PERF；#30/#32 待人 Approve；health_loop --loop 60 已挂；wake consume。
 - **17:36 自驱**：板仍 DOWN；人修板/Approve #30+#32 机尽；health_loop --once=DOWN；未派 PERF；wake consume。
 
