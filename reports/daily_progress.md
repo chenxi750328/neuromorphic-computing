@@ -1,3 +1,6 @@
+## 2026-08-11
+- **11:24 自驱**：PYNQ 仍 DOWN；STDP/文档分支 **已 push**（d3381bf..6ef85e7）；gh API 限流未查 PR；health_loop 210979；未派 PERF；wake consume。
+
 ## 2026-08-10
 - **18:37 自驱**：PYNQ DOWN；#30/#32 OPEN；health_loop 210979；STDP片本地 8a946dc 待 push；未派 PERF；wake consume。
 - **18:21 自驱**：仍 DOWN；#30/#32 OPEN；health_loop pid 210979；未派 PERF；wake consume。
