@@ -1,3 +1,6 @@
+## 2026-08-12
+- **09:58 自驱**：PYNQ UP+SSH；装 neuro-net-watchdog=active；经 checker 派 PERF `dispatch-20260812T1000`（禁旧outbox判绿）；PR 等人；wake consume。
+
 ## 2026-08-11
 - **15:15 自驱**：PYNQ DOWN；gh API 限流未查 PR；health_loop 210979；未派 PERF；机尽；wake consume。
 - **11:24 自驱**：PYNQ 仍 DOWN；STDP/文档分支 **已 push**（d3381bf..6ef85e7）；gh API 限流未查 PR；health_loop 210979；未派 PERF；wake consume。
