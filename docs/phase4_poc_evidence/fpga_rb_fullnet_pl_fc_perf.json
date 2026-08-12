@@ -1,6 +1,6 @@
 {
   "schema": "phase4.2-fpga-rb-fullnet-pl-fc-perf-v1",
-  "generated_at": "2026-08-10T17:27:01+08:00",
+  "generated_at": "2026-08-12T10:08:00+08:00",
   "agent": "ag-chenzhengfei",
   "wo_id": "WO-DEV-NEURO-F7-PERF",
   "route": "F7 time-mux fc+LIF on PL · Phase4.2 LAT",
@@ -26,24 +26,32 @@
     "overlay_bit": "f7_fullnet_pl_fc_overlay.bit",
     "overlay_version": "v1",
     "overlay_v2_deployed": false,
-    "note": "N=20 kick OK; inference started on PL; SSH session dropped before completion"
+    "remote_pid_observed": 7517,
+    "note": "nohup kick OK via remote kick script; python runner alive ~93s then board unreachable"
   },
   "board_ssh": {
     "ok": false,
-    "mode": "direct_ssh_then_nohup_fix",
-    "returncode": 255,
-    "wall_ms": 337422.804,
-    "stderr_tail": "[sudo] password for xilinx: client_loop: send disconnect: Broken pipe",
+    "mode": "nohup_poll",
+    "returncode": 1,
+    "wall_ms": 11261.885,
+    "poll_status": "FAIL",
+    "kick_ok": true,
+    "stderr_tail": "",
     "stdout_tail": "",
-    "board_cpu_observed": "97% during sample-1 phase",
-    "reason": "ssh_broken_pipe_mid_run"
+    "fixes_applied_this_round": [
+      "remote_kick_script_avoids_pkill_self_kill_on_ssh_argv",
+      "poll_uses_proc_pid_not_kill0_for_root_runner"
+    ],
+    "reason": "poll_fail_then_board_unreachable"
   },
   "board_probe": {
-    "dispatch_up": "2026-08-10T16:51:40+08:00",
-    "exec_start_up": "2026-08-10T17:12:00+08:00",
-    "exec_mid_up": "2026-08-10T17:12:37+08:00",
-    "exec_end_down": "2026-08-10T17:19:00+08:00",
-    "wsl_route_missing": "no 192.168.137.0/24 via eth0 after mid-run",
+    "dispatch_up": "2026-08-12T10:01:00+08:00",
+    "exec_start_up": "2026-08-12T10:02:00+08:00",
+    "exec_kick_ok": "2026-08-12T10:04:38+08:00",
+    "exec_mid_runner_alive": "2026-08-12T10:06:00+08:00",
+    "exec_end_down": "2026-08-12T10:07:00+08:00",
+    "wsl_route_restored_attempt": "192.168.137.0/24 via 172.28.16.1 — ping still 100% loss",
+    "windows_ping": false,
     "ping_loss_pct": 100
   },
   "baseline_ref": "/home/cx/neuromorphic-computing-wt-f7-perf/docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json",
@@ -51,11 +59,13 @@
   "baseline_note": "4.1 reference only; not used as live per_sample_ms (no --skip-board)",
   "optimizations_applied": [
     "phase4.2_fast_mmio_helpers",
-    "nohup_poll_board_runner_20260810"
+    "nohup_poll_board_runner_20260810",
+    "remote_kick_script_20260812",
+    "proc_pid_poll_20260812"
   ],
   "blockers": [
-    "board_run_incomplete: SSH broken pipe ~337s into N=20 (est full run ~6124s)",
-    "board_unreachable_after_run: ping 192.168.137.3 100% loss WSL",
+    "board_run_incomplete: N=20 e2e not finished; per_sample_ms not measured",
+    "board_unreachable_after_kick: Windows+WSL ping 192.168.137.3 100% loss",
     "overlay_v2_bitstream_not_deployed",
     "P4.2-LAT requires measured per_sample_ms<=100; baseline ~306201ms/张"
   ],

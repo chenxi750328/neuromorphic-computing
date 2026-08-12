@@ -124,15 +124,32 @@ def _run_board_fast(
             return False, board, ssh_meta
         remote_log = "/tmp/f7_fullnet_perf.log"
         remote_pid = "/tmp/f7_fullnet_perf.pid"
+        remote_kick = "/tmp/f7_kick_perf.sh"
         # Long N=20 runs exceed default SSH idle timeout (~5min); detach on board + poll.
-        start_cmd = (
-            f"echo {password} | sudo -S bash -c '"
-            f"pkill -f phase4_fpga_rb_fullnet_pl_fc_board.py || true; "
-            f"rm -f {remote_out} {remote_log} {remote_pid}; "
+        # pkill in the same argv as nohup matches the SSH/bash wrapper and kills the session;
+        # use a remote kick script so pgrep/pkill only sees board python, not this SSH line.
+        kick_script = (
+            "#!/bin/bash\n"
+            "set -e\n"
+            f"pkill -f 'python3 {remote_py}' 2>/dev/null || true\n"
+            f"rm -f {remote_out} {remote_log} {remote_pid}\n"
             f"nohup env PYTHONPATH=/tmp /usr/local/share/pynq-venv/bin/python3 "
             f"{remote_py} {remote_bit} {remote_npz} {remote_out} "
-            f">{remote_log} 2>&1 & echo $! > {remote_pid}'"
+            f">{remote_log} 2>&1 &\n"
+            f"echo $! > {remote_pid}\n"
         )
+        kick_local = Path(td) / "f7_kick_perf.sh"
+        kick_local.write_text(kick_script, encoding="utf-8")
+        try:
+            subprocess.run(
+                scp + [str(kick_local), f"{target}:{remote_kick}"],
+                check=True,
+                capture_output=True,
+            )
+        except subprocess.CalledProcessError as e:
+            ssh_meta = {"ok": False, "error": "kick_scp_failed", "detail": str(e)[-400:]}
+            return False, board, ssh_meta
+        start_cmd = f"chmod +x {remote_kick} && echo {password} | sudo -S {remote_kick}"
         t0 = time.perf_counter()
         kick = subprocess.run(ssh + [start_cmd], capture_output=True, text=True)
         if kick.returncode != 0:
@@ -154,7 +171,7 @@ def _run_board_fast(
                 ssh
                 + [
                     f"test -f {remote_out} && grep -q F7_FULLNET_PL_FC_OK {remote_log} && echo DONE "
-                    f"|| (pgrep -f phase4_fpga_rb_fullnet_pl_fc_board.py >/dev/null && echo RUNNING || echo FAIL)"
+                    f"|| (test -f {remote_pid} && test -d /proc/$(cat {remote_pid}) && echo RUNNING || echo FAIL)"
                 ],
                 capture_output=True,
                 text=True,
