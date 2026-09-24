@@ -145,6 +145,31 @@ def test_logits_shape() -> None:
     assert stats["acc10_logits"].shape == (1, 20)
 
 
+def test_third_factor_signed_pulls_in_both_directions() -> None:
+    """修法 b（总裁已批准修改措施，公式来源见设计文档 §7.4 正文补记）：
+    第三因子从"只有非负的惊讶量级"（1-softmax[y]，恒>=0，Wf 只能单向变大）
+    改成有符号版本 `third_factor_signed`（恒 in [-1,1]）——信息源不变，仍是
+    直接从当前分类器读出来的量，不引入新的可学习参数，只是重新映射到有正负
+    的区间：网络已经答对(softmax[y]>0.5)为正(LTP)，答错得离谱(softmax[y]<0.5)
+    为负(LTD，此前完全没有这个方向)。测的是真实的源码函数，不是重新实现一遍。
+    """
+    from s5_arch_blackboard import third_factor_signed
+
+    acc10_confident = torch.zeros(1, 20)
+    acc10_confident[0, 5] = 8.0  # 全部脉冲押在类5，其余类为0
+
+    m_correct = third_factor_signed(acc10_confident, y=5)  # 真值恰好是5：高置信度答对
+    assert m_correct > 0.9, f"高置信度答对时应接近 +1，实测 {m_correct}"
+
+    m_wrong = third_factor_signed(acc10_confident, y=7)  # 真值是7：模型全押错在5
+    assert m_wrong < -0.9, f"高置信度答错时应接近 -1（旧公式做不到负值），实测 {m_wrong}"
+
+    # 恒 in [-1,1]，随机多测几组不越界
+    for y in range(20):
+        m = third_factor_signed(acc10_confident, y=y)
+        assert -1.0 <= m <= 1.0
+
+
 def test_c3_cumsum_is_not_constant_across_different_inputs() -> None:
     """c3_cumsum_abs（B14 的 c3_k 原料）必须真的携带输入信息，不能是常数向量。
 
@@ -244,6 +269,7 @@ def main() -> int:
     test_exam_mode_does_not_move_wf()
     test_t_info_full_pipeline_changes_with_true_time_reversal()
     test_logits_shape()
+    test_third_factor_signed_pulls_in_both_directions()
     test_c3_cumsum_is_not_constant_across_different_inputs()
     test_local_update_eligibility_trace_matches_forward_index_convention()
     test_b10_freeze_fc_rows_blocks_grad_on_frozen_rows()

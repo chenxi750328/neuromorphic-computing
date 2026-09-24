@@ -119,6 +119,20 @@ def _score(vec64: torch.Tensor) -> float:
     return float(vec64.norm() / 8.0)
 
 
+def third_factor_signed(acc10: torch.Tensor, y: int) -> float:
+    """B6 局部规则第三因子（修法b，2026-09-24 总裁已批准修改措施，公式来源与
+    设计理由见设计文档§7.4正文"为什么这里是一个手写公式"一节，不在此重复）。
+
+    从"只有非负惊讶量级" `1-softmax(acc10)[y]`（恒>=0，Wf 只能单向增大，
+    LTP-only，无法抑制/去相关）改成有符号版本：`2*softmax(acc10)[y]-1`
+    （恒 in [-1,1]）。信息源不变，仍是直接从当前分类器 logits 读出来的量，
+    不引入新的可学习参数：网络已答对(softmax[y]>0.5)为正(LTP，跟旧行为一致)，
+    答错得离谱(softmax[y]<0.5)为负(LTD，此前完全没有这个方向)。
+    """
+    p_y = float(torch.softmax(acc10, dim=-1)[0, y])
+    return 2.0 * p_y - 1.0
+
+
 class B10Readout(nn.Module):
     """B10：64→20 读出突触 + LIF2，跟随同一个 8 拍全局循环持续注入。"""
 
@@ -308,7 +322,7 @@ def run_one_sample_tick_loop(
                 )
 
         if teach and y is not None:
-            m_t = float(1.0 - torch.softmax(acc10, dim=-1)[0, y])
+            m_t = third_factor_signed(acc10, y)
         else:
             m_t = 0.0
         e = b6.local_update(s1, mem_f, e, m_t)
