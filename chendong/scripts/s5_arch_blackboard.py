@@ -277,4 +277,5 @@ def run_one_sample_tick_loop(
         "slots_used": int(ever_active.sum()),
         "new_or_replaced_slots": sorted(new_or_replaced),
         "c3_cumsum_abs": c3_cumsum,
+        "last_m_t": m_t,  # 本次 8 拍最后一拍的 m(t)，供 B15/Wg 局部规则"同一个m"复用
     }

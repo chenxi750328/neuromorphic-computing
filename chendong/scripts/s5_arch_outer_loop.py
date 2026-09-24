@@ -18,7 +18,7 @@ import torch
 import torch.nn as nn
 from torch.nn import functional as F
 
-from s5_arch_blackboard import run_one_sample_tick_loop
+from s5_arch_blackboard import GAMMA_ELIGIBILITY, ETA_FAST, CLIP_FAST, run_one_sample_tick_loop
 
 PROP_GATE_TAU = 0.15
 K_LOOP = 6
@@ -104,16 +104,37 @@ class B15OuterLoop(nn.Module):
         self.register_buffer("h_bias", torch.tensor([h_bias]))
 
         self.t_steps = t_steps
+        self.e_g = torch.zeros(64, 128)  # Wg 的资格迹，形状同 Wg.weight [out=64,in=128]
 
-    def mix(self, q_k: torch.Tensor, p_k: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    def mix(
+        self, q_k: torch.Tensor, p_k: torch.Tensor, m_t: float = 0.0, update: bool = False
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        """update=True 时同拍局部规则改 Wg（§6.6.3：与 B6 同一套规则、同一个 m；
+        本实现按"与Wf同构"合理外推——文档没给出 Wg 资格迹的显式输入配对公式，
+        用 [q_k;p_k]（Wg 的前突触输入）⊗ σ(LIF_g 膜电位) 作资格迹，是 Wf 那套
+        规则（s1⊗σ(mem_f)）在 Wg 输入维度上的直接类推，不是凭空发明新机制。
+        """
         x = torch.cat([q_k, p_k]).unsqueeze(0)  # [1,128]
-        cur = self.Wg(x) + self.g_bias.unsqueeze(0)
+        # 同 B6 的 Wf：局部规则会就地改 Wg.weight，若外层反传图（Wp/B2a/B10）
+        # 保存了 Wg.weight 的引用，就地修改会触发 autograd 版本号冲突。用
+        # detach().clone() 独立复制一份参与前向，不影响 Wg 自己的局部更新。
+        wg_snapshot = self.Wg.weight.detach().clone()
+        cur = F.linear(x, wg_snapshot) + self.g_bias.unsqueeze(0)
         mem = self.lif_g.init_leaky()
         acc = torch.zeros(1, 64)
         for _ in range(self.t_steps):
             spk, mem = self.lif_g(cur, mem)
             acc = acc + spk
         g_k = (acc / self.t_steps).squeeze(0)  # [64] ∈ [0,1] 逐维混合比例
+
+        if update:
+            sig = torch.sigmoid(mem).detach().squeeze(0)  # [64]
+            x_d = x.detach().squeeze(0)  # [128]
+            self.e_g = GAMMA_ELIGIBILITY * self.e_g + torch.outer(sig, x_d)  # [64,128]
+            with torch.no_grad():
+                self.Wg.weight.add_(ETA_FAST * m_t * self.e_g)
+                self.Wg.weight.clamp_(-CLIP_FAST, CLIP_FAST)
+
         q_next = (1.0 - g_k) * q_k + g_k * p_k
         n = q_next.norm()
         q_next = q_next / n if float(n) > 0 else q_next
@@ -128,6 +149,27 @@ class B15OuterLoop(nn.Module):
             acc = acc + spk
         return float((acc / self.t_steps).item())
 
+    def halt_train_step(
+        self, h_k_features: torch.Tensor, converged_target: float, opt: torch.optim.Optimizer
+    ) -> tuple[float, float]:
+        """Wh 自监督反传：教师信号是"命题相对上一步不再变"（converged_target，
+        [0,1] 连续值，1=很像上一条命题=该停，调用方按 cos_sim(p_k,p_{k-1}) 算，
+        不用标签、不用验收三数）。二元交叉熵，走一步。返回 (loss, 预测发放率)。
+        """
+        cur = self.Wh(h_k_features.unsqueeze(0)) + self.h_bias.unsqueeze(0)
+        mem = self.lif_h.init_leaky()
+        acc = torch.zeros(1, 1)
+        for _ in range(self.t_steps):
+            spk, mem = self.lif_h(cur, mem)
+            acc = acc + spk
+        rate = (acc / self.t_steps).clamp(1e-6, 1.0 - 1e-6)
+        target = torch.tensor([[converged_target]], dtype=torch.float32).clamp(1e-6, 1.0 - 1e-6)
+        loss = F.binary_cross_entropy(rate, target)
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        opt.step()
+        return float(loss.detach()), float(rate.detach().item())
+
 
 def run_outer_loop(
     v64_initial: torch.Tensor,
@@ -140,6 +182,9 @@ def run_outer_loop(
     y: int | None,
     teach: bool = True,
     k_loop: int = K_LOOP,
+    train_wp_opt: torch.optim.Optimizer | None = None,
+    train_wh_opt: torch.optim.Optimizer | None = None,
+    update_wg: bool = False,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
@@ -200,9 +245,22 @@ def run_outer_loop(
         feat8 = k / k_loop
 
         h_k = torch.tensor([feat1, feat2, feat3, feat4, feat5, feat6, feat7, feat8], dtype=torch.float32)
+
+        step_record: dict = {"k": k}
+
+        # Wh 自监督训练："命题相对上一步不再变"当教师信号，不用标签、不用验收三数
+        if train_wh_opt is not None and len(p_history) >= 2:
+            cos_prev = float(
+                F.cosine_similarity(p_k.unsqueeze(0), p_history[-2].unsqueeze(0)).item()
+            )
+            converged_target = max(0.0, cos_prev)  # 越像上一条命题=越该停
+            wh_loss, _wh_rate = b15.halt_train_step(h_k.detach(), converged_target, train_wh_opt)
+            step_record["wh_train_loss"] = wh_loss
+
         halt_k = b15.halt(h_k)
         halt_hist.append(halt_k)
-        per_step.append({"k": k, "halt_k": halt_k, "h_k": h_k.tolist()})
+        step_record.update({"halt_k": halt_k, "h_k": h_k.tolist()})
+        per_step.append(step_record)
 
         if halt_k >= HALT_THRESHOLD:
             stop_reason, k_stop = "H1", k
@@ -212,7 +270,13 @@ def run_outer_loop(
             stop_reason, k_stop = "H3", k
             break
 
-        q_k, _g_k = b15.mix(q_k, p_k)
+        q_k, _g_k = b15.mix(q_k, p_k, m_t=stats["last_m_t"], update=update_wg)
+
+    if train_wp_opt is not None and teach and y is not None and last_logits is not None:
+        loss = F.cross_entropy(last_logits, torch.tensor([y]))
+        train_wp_opt.zero_grad(set_to_none=True)
+        loss.backward()
+        train_wp_opt.step()
 
     return {
         "k_stop": k_stop,

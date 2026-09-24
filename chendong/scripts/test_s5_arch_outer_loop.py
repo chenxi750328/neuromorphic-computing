@@ -1,7 +1,9 @@
-"""B14+B15 外层循环测试：形状/门控/停机机制基础正确性 + LOOP-LIVE (a)(b)(c) 雏形。
+"""B14+B15 外层循环测试：形状/门控/停机机制基础正确性 + LOOP-LIVE 全四条判据。
 
-LOOP-LIVE (d)（Wp/Wg/Wh 相对初值真的变了）需要训练循环，本文件未接训练，
-不在这里断言，如实留白（见 s5_arch_outer_loop.py 头部说明）。
+(a)(b)(c) 用纯前向随机样本核；(d)（Wp/Wg/Wh 相对初值真的变了）接了三条训练回路：
+Wp 走慢核反传（同 B2a/B10 一个 Adam 组）、Wh 走自监督反传（教师=命题收敛度）、
+Wg 走快层同拍局部规则（同构外推自 B6 的 Wf，见 s5_arch_outer_loop.py 说明）。
+黑板每句独立重开，Wp/Wg/Wh/B10 跨句子持久（同 FAST-LIVE 的架构点）。
 """
 from __future__ import annotations
 
@@ -98,6 +100,64 @@ def test_loop_live_abc_across_samples() -> None:
     assert len(multi_step) >= 1, "LOOP-LIVE(c)未过：没有样本走了多于1步"
 
 
+def test_loop_live_d_wp_wg_wh_all_change_after_training() -> None:
+    """LOOP-LIVE (d)：教学阶段结束时 Wp/Wg/Wh 相对初值必须真的变了。
+    Wp 走慢核反传那条路（同 B2a/B10 一个 Adam 组）；Wh 走自监督反传（教师=命题
+    收敛与否，不用标签）；Wg 走快层同拍局部规则（与 B6 的 Wf 同一个 m，同构外推，
+    详见 s5_arch_outer_loop.py::B15OuterLoop.mix 的说明，不是凭空发明）。
+    """
+    import torch.optim as optim
+
+    from s5_arch_stage1 import ArchStage1
+    from s5_vocab import build_vocab
+    from chendong_exam_facts import _facts
+
+    torch.manual_seed(9)
+    rows = _facts()[:6]  # 小批量，够触发训练即可，不追求整卷收敛
+    vocab = build_vocab([r["teach"] for r in rows])
+    stage1 = ArchStage1(vocab, d_h=64, t_steps=8, beta=0.9)
+    torch.manual_seed(9)
+    b6, b10, b14, b15 = B6FastLayer(), B10Readout(), B14Proposition(), B15OuterLoop()
+
+    wp_init = b14.Wp.weight.clone()
+    wg_init = b15.Wg.weight.clone()
+    wh_init = b15.Wh.weight.clone()
+
+    opt_wp = optim.Adam(
+        list(stage1.syn.parameters()) + list(b10.parameters()) + list(b14.Wp.parameters()), lr=3e-3
+    )
+    opt_wh = optim.Adam(b15.Wh.parameters(), lr=1e-2)
+
+    device = torch.device("cpu")
+    for rec in rows:
+        bb = Blackboard()  # 黑板每句独立重开，不跨句子共享（同 FAST-LIVE 的架构点）
+        v = stage1._b1a_b2a_b3(rec["teach"], device)
+        run_outer_loop(
+            v,
+            b6,
+            b10,
+            b14,
+            b15,
+            lambda: make_b5_lif(beta=0.9),
+            bb,
+            y=int(rec["label"]),
+            teach=True,
+            k_loop=6,
+            train_wp_opt=opt_wp,
+            train_wh_opt=opt_wh,
+            update_wg=True,
+        )
+
+    wp_changed = float((b14.Wp.weight - wp_init).norm())
+    wg_changed = float((b15.Wg.weight - wg_init).norm())
+    wh_changed = float((b15.Wh.weight - wh_init).norm())
+    print("wp_changed", wp_changed, "wg_changed", wg_changed, "wh_changed", wh_changed)
+
+    assert wp_changed > 0.0, "LOOP-LIVE(d) 未过：Wp 未变"
+    assert wg_changed > 0.0, "LOOP-LIVE(d) 未过：Wg 未变"
+    assert wh_changed > 0.0, "LOOP-LIVE(d) 未过：Wh 未变"
+
+
 def main() -> int:
     test_b14_propose_shape_and_l2norm()
     test_prop_gate_identical_vectors_never_pass()
@@ -105,6 +165,7 @@ def main() -> int:
     test_b15_halt_initial_bias_near_quarter()
     test_outer_loop_runs_and_stays_within_k_loop()
     test_loop_live_abc_across_samples()
+    test_loop_live_d_wp_wg_wh_all_change_after_training()
     print("PASS test_s5_arch_outer_loop")
     return 0
 
