@@ -7,10 +7,11 @@ B14：从本外层步新写入/换牌的黑板槽（NEW_k）里挑分最高的�
 B15：混合门 Wg+LIF_g 算 q_{k+1}=（1−g）q_k+g·p_k，回注 B4；停机门 Wh+LIF_h 算
 halt_k，H1（halt≥0.5）/H2（无命题）/H3（安全帽 K_loop=6）三态停机。
 
-本文件只搭前向：Wp/Wg/Wh 目前是随机初值，未接训练（Wp 走慢核反传那条路、
-Wg/Wh 走快层局部规则/自监督反传，均未接——留给下一步，不在本文件冒领）。
-LOOP-LIVE 四条判据里，(a)(b)(c) 只需前向真实随机性即可核；(d)（三块新突触
-相对初值真的变了）需要训练循环，本文件未做，如实标注。
+本文件已接训练：Wp 走慢核反传（同 B2a/B10 一个 Adam 组）、Wh 走自监督反传
+（教师=命题收敛度）、Wg 走快层同拍局部规则（同构外推自 B6 的 Wf）。
+LOOP-LIVE 四条判据 (a)(b)(c)(d) 均已过（见 test_s5_arch_outer_loop.py）。
+run_outer_loop 支持可选 write_log 透传，供调用方攒阶段级写日志做睡眠回灌
+（§7.5，见 chendong_n0_full_arch_train.py 的接线）。
 """
 from __future__ import annotations
 
@@ -185,10 +186,14 @@ def run_outer_loop(
     train_wp_opt: torch.optim.Optimizer | None = None,
     train_wh_opt: torch.optim.Optimizer | None = None,
     update_wg: bool = False,
+    write_log: list[dict] | None = None,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
     黑板不清空：跨外层步继续用同一块（由调用方传入的 blackboard 实例负责）。
+    write_log：透传给每个外层步内部的 run_one_sample_tick_loop，累计本条样本
+    全部外层步的黑板写日志（§7.5 阶段末睡眠回灌用）。调用方传同一个 list 进来，
+    跨样本继续 append 即可攒出整个教学阶段的写日志。
     """
     q_k = v64_initial.squeeze(0) if v64_initial.dim() > 1 else v64_initial
     prev_argmax: int | None = None
@@ -202,7 +207,15 @@ def run_outer_loop(
     for k in range(1, k_loop + 1):
         lif5 = lif5_factory()
         stats = run_one_sample_tick_loop(
-            q_k.unsqueeze(0), b6, b10, blackboard, lif5, y=y, t_steps=8, teach=teach
+            q_k.unsqueeze(0),
+            b6,
+            b10,
+            blackboard,
+            lif5,
+            y=y,
+            t_steps=8,
+            teach=teach,
+            write_log=write_log,
         )
         last_logits = stats["acc10_logits"]
         new_k = stats["new_or_replaced_slots"]

@@ -158,6 +158,34 @@ def test_loop_live_d_wp_wg_wh_all_change_after_training() -> None:
     assert wh_changed > 0.0, "LOOP-LIVE(d) 未过：Wh 未变"
 
 
+def test_run_outer_loop_write_log_passthrough() -> None:
+    """run_outer_loop 必须把 write_log 透传进 run_one_sample_tick_loop，
+    使外层调用方能收集本条样本全部外层步的黑板写日志，供阶段末睡眠回灌用
+    （§7.5）。之前版本未透传，本测试先红后绿，把这块补上。
+    """
+    b6, b10, b14, b15, bb = _fresh_pieces(4)
+    v = torch.randn(1, 64)
+    v = v / v.norm()
+    write_log: list[dict] = []
+    run_outer_loop(
+        v,
+        b6,
+        b10,
+        b14,
+        b15,
+        lambda: make_b5_lif(beta=0.9),
+        bb,
+        y=7,
+        teach=True,
+        k_loop=6,
+        write_log=write_log,
+    )
+    assert len(write_log) > 0, "write_log 未透传：外层循环跑完后应留下至少一条写日志"
+    for entry in write_log:
+        assert entry["vec64"].shape == (64,)
+        assert "score" in entry and "logits_at_broadcast" in entry
+
+
 def main() -> int:
     test_b14_propose_shape_and_l2norm()
     test_prop_gate_identical_vectors_never_pass()
@@ -166,6 +194,7 @@ def main() -> int:
     test_outer_loop_runs_and_stays_within_k_loop()
     test_loop_live_abc_across_samples()
     test_loop_live_d_wp_wg_wh_all_change_after_training()
+    test_run_outer_loop_write_log_passthrough()
     print("PASS test_s5_arch_outer_loop")
     return 0
 

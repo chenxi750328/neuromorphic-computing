@@ -21,7 +21,7 @@ from torch.nn import functional as F
 from _paths import OUTBOX
 from chendong_exam_facts import _acc, _facts, _train
 from s5_arch_blackboard import B6FastLayer, B10Readout, Blackboard
-from s5_arch_consolidate import run_dual_track_consolidation
+from s5_arch_consolidate import run_dual_track_consolidation, TOP_K as CONSOL_TOP_K
 from s5_arch_outer_loop import B14Proposition, B15OuterLoop, run_outer_loop
 from s5_arch_stage1 import ArchStage1
 from s5_b4_latency import make_b5_lif
@@ -94,16 +94,28 @@ def run_stage1(seed: int) -> dict:
                 train_wp_opt=opt_wp,
                 train_wh_opt=opt_wh,
                 update_wg=True,
+                write_log=write_log,
             )
             k_stops.append(out["k_stop"])
             stop_reasons.append(out["stop_reason"])
-            # 把这条样本 8 拍内的黑板写日志接进阶段级 write_log（睡眠回灌用）
-            # run_outer_loop 内部没直接暴露 write_log，这里用近似：重跑一次同输入
-            # 收集写日志代价不小，改为在 run_one_sample_tick_loop 层级已支持
-            # write_log 参数，但 run_outer_loop 目前未透传——如实标注，本轮
-            # 睡眠回灌暂缺教前10阶段的真实写日志，跳过阶段末巩固，留給下一步。
+
+    exam_first_pre_consolidate = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam")
+
+    # 阶段末睡眠回灌（§7.5）：write_log 现已从 run_outer_loop 透传收集，
+    # 之前"本轮未接"的缺口在此补上。双轨记账：gate 轨验收数不含回灌增益，
+    # diag 轨改动只进诊断栏，不进①号过门判据。
+    consol = run_dual_track_consolidation(b10, write_log)
+    b10.load_state_dict(consol["gate_state"])  # 显式确认 exam_first 走 gate 轨（未回灌）
 
     exam_first = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam")
+    assert abs(exam_first - exam_first_pre_consolidate) < 1e-9, (
+        "gate 轨 exam_first 应与回灌前一致（consol_state 未正确恢复）"
+    )
+
+    # diag 轨只为诊断栏看回灌增益/掉分，不进①号过门判据
+    b10.load_state_dict(consol["diag_state"])
+    exam_first_diag_after_consolidate = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam")
+    b10.load_state_dict(consol["gate_state"])  # 用完立刻切回 gate 轨，避免污染下一 seed
 
     # 并排哈希基准①（同 seed 同协议）
     net_hash, opt_hash = _fresh_hash(seed, device)
@@ -118,6 +130,15 @@ def run_stage1(seed: int) -> dict:
         "k_stop_distribution": sorted(set(k_stops)),
         "stop_reason_counts": {r: stop_reasons.count(r) for r in set(stop_reasons)},
         "vocab_size": vocab.size,
+        "consolidate": {
+            "write_log_entries": len(write_log),
+            "consol_live_pass": consol["consol_live_pass"],
+            "n_entries_used": consol["consolidation"].get("n_entries", 0),
+            "top_k_cap": CONSOL_TOP_K,
+            "total_kl": consol["consolidation"].get("total_kl"),
+            "diag_exam_first_after_replay": exam_first_diag_after_consolidate,
+            "note": "diag_exam_first_after_replay 只是回灌增益诊断栏，不进①号过门判据（exam_first 走 gate 轨）",
+        },
     }
 
 
@@ -130,14 +151,18 @@ def main() -> int:
         "ok": True,
         "has_neural_substrate": False,
         "decides_complete_architecture": False,
-        "stage": "阶段一（教前10条），阶段二/EWC/旧行冻结/阶段末睡眠回灌未接，下一步做",
+        "stage": "阶段一（教前10条）+阶段末睡眠回灌已接；阶段二/EWC/旧行冻结未接，下一步做",
         "spec": "docs/ops/完备类脑架构_N0规模实例_高级模型设计_V0.md §7.6",
         "seeds": seeds,
         "results": results,
         "note": (
             "第一次把B1a-B15+巩固串成一条真训练流水线跑①号数（不是六条自检"
-            "各自独立验证）。阶段末睡眠回灌本轮未接（write_log未从run_outer_loop"
-            "透传），如实标注不装已做。三数只出①，②③要接阶段二才有。"
+            "各自独立验证）。本轮补上此前标注的缺口：write_log 已从"
+            "run_outer_loop 透传（s5_arch_outer_loop.py），阶段末睡眠回灌"
+            "（run_dual_track_consolidation）已接进阶段一，双轨记账——①号"
+            "exam_first 走 gate 轨（不含回灌增益），diag_exam_first_after_replay"
+            "只进 results[].consolidate 诊断栏，不进过门判据。三数仍只出①，"
+            "②③要接阶段二才有。"
             "不改s5_encode.py/s5_substrate.py/s5_slow_fast.py/chendong_pack_jia.py。"
             "不翻hasNeuralSubstrate，不预设结论。"
         ),
