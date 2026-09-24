@@ -52,8 +52,10 @@ def run_stage1_with_wf_std(seed: int, wf_init_std: float) -> dict:
 
     stage1 = ArchStage1(vocab, d_h=64, t_steps=8, beta=0.9)
     torch.manual_seed(seed)
-    b6, b10, b14, b15 = B6FastLayer(), B10Readout(), B14Proposition(), B15OuterLoop()
-    torch.nn.init.normal_(b6.Wf, std=wf_init_std)  # 实验覆盖，不改文件默认值
+    # 干净写法：std 在构造时一次性采样，不像"构造后再覆盖"那样多消耗一次
+    # 随机数流、扰动 b10/b14/b15 的初值（上一轮实验的方法论问题已在文档记录）。
+    b6 = B6FastLayer(wf_init_std=wf_init_std)
+    b10, b14, b15 = B10Readout(), B14Proposition(), B15OuterLoop()
 
     opt_wp = optim.Adam(
         list(stage1.syn.parameters()) + list(b10.parameters()) + list(b14.Wp.parameters()), lr=3e-3

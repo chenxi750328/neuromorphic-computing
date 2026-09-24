@@ -138,14 +138,20 @@ class B10Readout(nn.Module):
 
 
 class B6FastLayer(nn.Module):
-    """B6：Wf[64,64] 同拍局部三因子规则，不进 Adam。"""
+    """B6：Wf[64,64] 同拍局部三因子规则，不进 Adam。
 
-    def __init__(self, beta: float = 0.9) -> None:
+    wf_init_std：设计稿 §7.4 写死为 0.05，此处保留为可传参数只为对照实验
+    （在同一次 manual_seed 内一次性按目标方差采样，不会像"构造后再覆盖"
+    那样多消耗一次随机数流、扰动后续模块的初值）。不传时严格等于设计默认值，
+    不算改批准常数。
+    """
+
+    def __init__(self, beta: float = 0.9, wf_init_std: float = 0.05) -> None:
         super().__init__()
         import snntorch as snn
 
         self.Wf = torch.zeros(64, 64)
-        nn.init.normal_(self.Wf, std=0.05)
+        nn.init.normal_(self.Wf, std=wf_init_std)
         self.Wf.requires_grad_(False)
         self.lif_f = snn.Leaky(beta=beta)
 
