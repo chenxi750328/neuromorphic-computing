@@ -30,6 +30,8 @@ from s5_vocab import build_vocab
 
 EPOCHS = 8
 N_CLS = 20
+LAMBDA_EWC = 100.0  # 同 chendong_n0_train.py 已批用值，不是新常数
+OLD_ROWS = range(0, 10)
 
 
 def _acc_full_arch(stage1, b6, b10, b14, b15, rows: list[dict], field: str) -> float:
@@ -59,7 +61,7 @@ def _fresh_hash(seed: int, device: torch.device) -> tuple[SmallLifReadout, torch
 def run_stage1(seed: int) -> dict:
     torch.manual_seed(seed)
     rows = _facts()
-    first = rows[:10]
+    first, second = rows[:10], rows[10:]
     vocab = build_vocab([r["teach"] for r in rows])
 
     stage1 = ArchStage1(vocab, d_h=64, t_steps=8, beta=0.9)
@@ -122,11 +124,83 @@ def run_stage1(seed: int) -> dict:
     _train(net_hash, opt_hash, first, "teach", device, EPOCHS)
     hash_exam_first = _acc(net_hash, first, "exam", device)
 
+    # --- 阶段二（G4 已批手段：旧行冻结 + EWC，继续在同一张网上打开更新，不重开）---
+    # Fisher 用第一阶段结束后的当前权重、对教前10（first）的 CE loss 梯度平方算，
+    # teach=False：不触发 Wf/Wg 的同拍局部规则，只借这条前向拿可反传的 final_logits。
+    named_ewc = {
+        "syn": stage1.syn.weight,
+        "b10.fc.weight": b10.fc.weight,
+        "b10.fc.bias": b10.fc.bias,
+        "b14.Wp.weight": b14.Wp.weight,
+    }
+    fisher = {n: torch.zeros_like(p) for n, p in named_ewc.items()}
+    for rec in first:
+        for p in named_ewc.values():
+            p.grad = None
+        bb = Blackboard()
+        v = stage1._b1a_b2a_b3(rec["teach"], device)
+        out = run_outer_loop(
+            v, b6, b10, b14, b15, lambda: make_b5_lif(beta=0.9), bb,
+            y=int(rec["label"]), teach=False, k_loop=6,
+        )
+        loss = F.cross_entropy(out["final_logits"], torch.tensor([int(rec["label"])]))
+        loss.backward()
+        for n, p in named_ewc.items():
+            if p.grad is not None:
+                fisher[n] = fisher[n] + p.grad.detach() ** 2
+    for n in fisher:
+        fisher[n] = fisher[n] / max(len(first), 1)
+    theta_star = {n: p.detach().clone() for n, p in named_ewc.items()}
+    opt_wp.zero_grad(set_to_none=True)  # fisher 那趟 backward 留下的 .grad 用完就清
+
+    b10.freeze_fc_rows(OLD_ROWS)  # 旧类输出行冻结：从此往后 b10.fc 对旧10类的梯度恒为0
+
+    write_log_stage2: list[dict] = []
+    for _epoch in range(EPOCHS):
+        for rec in second:
+            bb = Blackboard()
+            v = stage1._b1a_b2a_b3(rec["teach"], device)
+            run_outer_loop(
+                v,
+                b6,
+                b10,
+                b14,
+                b15,
+                lambda: make_b5_lif(beta=0.9),
+                bb,
+                y=int(rec["label"]),
+                teach=True,
+                k_loop=6,
+                train_wp_opt=opt_wp,
+                train_wh_opt=opt_wh,
+                update_wg=True,
+                write_log=write_log_stage2,
+                ewc={"fisher": fisher, "theta_star": theta_star, "lambda": LAMBDA_EWC, "named_params": named_ewc},
+            )
+
+    exam_second = _acc_full_arch(stage1, b6, b10, b14, b15, second, "exam")
+    retest_first = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam")
+
+    # 并排哈希顺序学基准②③（同 seed 同协议，无旧行冻结/EWC，纯顺序训练当基准）
+    net_hash_seq, opt_hash_seq = _fresh_hash(seed, device)
+    _train(net_hash_seq, opt_hash_seq, first, "teach", device, EPOCHS)
+    _train(net_hash_seq, opt_hash_seq, second, "teach", device, EPOCHS)
+    hash_exam_second = _acc(net_hash_seq, second, "exam", device)
+    hash_retest_first = _acc(net_hash_seq, first, "exam", device)
+
     return {
         "seed": seed,
         "exam_first_full_arch": exam_first,
         "exam_first_hash_paired": hash_exam_first,
         "line1_pass": exam_first >= hash_exam_first,
+        "exam_second_full_arch": exam_second,
+        "exam_second_hash_paired": hash_exam_second,
+        "line2_pass": exam_second > hash_exam_second,
+        "retest_first_full_arch": retest_first,
+        "retest_first_hash_paired": hash_retest_first,
+        "line3_pass": retest_first > hash_retest_first,
+        "lambda_ewc": LAMBDA_EWC,
+        "stage2_write_log_entries": len(write_log_stage2),
         "k_stop_distribution": sorted(set(k_stops)),
         "stop_reason_counts": {r: stop_reasons.count(r) for r in set(stop_reasons)},
         "vocab_size": vocab.size,
@@ -151,20 +225,20 @@ def main() -> int:
         "ok": True,
         "has_neural_substrate": False,
         "decides_complete_architecture": False,
-        "stage": "阶段一（教前10条）+阶段末睡眠回灌已接；阶段二/EWC/旧行冻结未接，下一步做",
+        "stage": "阶段一+阶段末睡眠回灌+阶段二(旧行冻结+EWC)全接，①②③三数首次一起出",
         "spec": "docs/ops/完备类脑架构_N0规模实例_高级模型设计_V0.md §7.6",
         "seeds": seeds,
         "results": results,
         "note": (
-            "第一次把B1a-B15+巩固串成一条真训练流水线跑①号数（不是六条自检"
-            "各自独立验证）。本轮补上此前标注的缺口：write_log 已从"
-            "run_outer_loop 透传（s5_arch_outer_loop.py），阶段末睡眠回灌"
-            "（run_dual_track_consolidation）已接进阶段一，双轨记账——①号"
-            "exam_first 走 gate 轨（不含回灌增益），diag_exam_first_after_replay"
-            "只进 results[].consolidate 诊断栏，不进过门判据。三数仍只出①，"
-            "②③要接阶段二才有。"
+            "第一次把B1a-B15+巩固+阶段二串成一条真训练流水线，①②③三数首次一起"
+            "出（此前只有①）。阶段二：Fisher 用阶段一结束后当前权重对教前10算"
+            "（teach=False，不碰Wf/Wg局部规则），冻b10旧10类输出行，教后10用"
+            "EWC(λ=100，同chendong_n0_train.py已批值)继续在同一套权重上训练"
+            "（不重开网络），G4\"旧行冻结+EWC已批手段\"字面落地。②③并排哈希基准"
+            "为无冻结/EWC的纯顺序训练（同chendong_n0_train.py的hash_seq）。"
+            "三数不预设结论，照实报，不因为想让它过就调判据。"
             "不改s5_encode.py/s5_substrate.py/s5_slow_fast.py/chendong_pack_jia.py。"
-            "不翻hasNeuralSubstrate，不预设结论。"
+            "不翻hasNeuralSubstrate。"
         ),
         "logged_at": datetime.now(timezone.utc).astimezone().isoformat(),
     }
