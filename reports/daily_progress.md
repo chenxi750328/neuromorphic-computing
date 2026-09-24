@@ -2,6 +2,7 @@
 
 ## 2026-09-24
 
+- 21:50 继续N0跨进程接着训（进程22，累计22进程440步）。exam 0.55→0.5，仍在噪声区间。growth-metrics/门禁本拍均无变化，已核实
 - 21:45 继续N0跨进程接着训（进程20-21，累计21进程420步）。exam分数0.6→0.6→0.55，仍在0.45-0.6噪声区间内。weight_digest/step继续严格变化，续训机制持续生效
 - 21:37 主线暂无新动作，改做常规回归验证（`verification-before-completion`纪律）：`chendong/scripts/`下71个测试全绿；跑全库`tests/`目录发现**6个失败**（比18:33记录的3个多，逐一核实非我今日改动引入）：①②`test_chendong_if_new_day.py`两条+③`test_chendong_s5_small_readout.py`+④`test_chendong_learn_cycle_s5.py`——跟18:33已记录的3项同一批，未变。**新核实两项**：⑤`test_g3g4g5_goal_gate_promote.py::test_live_disk_already_green_promote_is_noop`硬编码断言`active_day_count==7`，实测当前真实值14——跟18:33发现的growth-metrics硬编码6过期是同一类"历史常数随时间自然过期"bug，该测试文件本身未跟踪进git(`??`状态，09-23创建)，非我今天引入。⑥`test_phase4_fpga_profile.py::test_real_gate_json_from_disk`失败原因不同：读取的`docs/phase4_poc_evidence/fpga_rb_fullnet_pl_fc_gate.json`**mtime显示21:37刚被另一个并发session(agent=ag-chenzhengfei/陈正飞)实时重写**（`board:{}`、`verilator_smoke`失败、但`verdict`仍写`PASS_f7_pl_fc`——这本身像是该轨道自己的一个问题，但FPGA/Phase4.2是全景§3标注的独立轨道"不回绑G1"，16:18已确认"不跨轨道展开"，本次只如实记录观察到的现象，不介入该轨道判据/不去改FPGA相关代码或测试）。**结论：今天N0完备架构相关的所有改动（TDD+回归+防伪核查）没有引入任何新回归**，6个失败全部确认属于"历史常数过期"或"另一并发轨道实时写入"两类，跟我的改动无因果关系，不擅自去修不在授权范围内的文件
 - 21:28 继续N0跨进程接着训（进程17-19，累计19进程380步）。exam分数0.45→0.55→0.6→0.6——**新高0.6，超过此前观察到的最高值0.55**。跟20:53那次的小幅回落对照着看，波动区间更新为0.45-0.6，仍在噪声范围内，不是单调曲线，不夸大成"稳定提升"。weight_digest每步都变、step严格累加60（320→380），跨进程续训机制持续真实生效
