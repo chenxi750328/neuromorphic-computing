@@ -2,6 +2,7 @@
 
 ## 2026-09-24
 
+- 13:10 CONSOL-LIVE（睡眠回灌）真搭真过，双轨记账。六条arch-live自检：5条全过（T-INFO/WS-LIVE/NG-LIVE/FAST-LIVE/CONSOL-LIVE），LOOP-LIVE部分过（只差Wp/Wg/Wh训练回路）。全量回归8个套件无退化。
 - 13:02 真搭B14+B15外层循环，LOOP-LIVE(a)(b)(c)首次真过（10样本k_stop分布不塌缩、全靠H2提前停、多样本走2步以上）。(d)未接训练如实标注。六条arch-live自检：4条全过、1条部分过、剩CONSOL-LIVE未碰。
 - 12:47 接慢核反传后FAST-LIVE v2三种子全过，验证v1猜测。抓到并修真autograd bug（Wf.detach()共享内存，需clone()）。六条arch-live自检现4条真过（T-INFO/WS-LIVE/NG-LIVE/FAST-LIVE），剩CONSOL-LIVE、LOOP-LIVE（B14/B15外层循环未建）。
 - 12:38 FAST-LIVE真跑，2/3种子未过，如实报。Wf跨教前10条8遍持久，‖Wf-Wf_init‖>0三种子全过，但m逐轮均值随扫遍下降只seed2成立。可能原因（未验证）：B2a/B10本探针未训，分类能力没提升。下一步接慢核反传再测，不强行凑过。

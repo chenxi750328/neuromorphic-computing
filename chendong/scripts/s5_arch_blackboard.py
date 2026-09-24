@@ -192,6 +192,7 @@ def run_one_sample_tick_loop(
     g: float = 1.0,
     teach: bool = True,
     spikes4_override: torch.Tensor | None = None,
+    write_log: list[dict] | None = None,
 ) -> dict:
     """跑一条样本的 8 拍全局循环，返回 WS-LIVE / NG-LIVE 统计与 20 类累计 logits。
 
@@ -247,6 +248,18 @@ def run_one_sample_tick_loop(
         r64 = blackboard.broadcast64()
         spk10, mem10 = b10.step(r64, mem10)
         acc10 = acc10 + spk10
+
+        if write_log is not None and stats["touched_slots"]:
+            # 睡眠回灌用的写日志（§7.5）：记这一拍新写入/换牌的槽内容 + 当时广播
+            # 产生的 logits。只存向量，不存原文、不存标签。
+            for idx in stats["touched_slots"]:
+                write_log.append(
+                    {
+                        "vec64": blackboard.slot_vec[idx, :64].clone().detach(),
+                        "score": float(blackboard.slot_score[idx]),
+                        "logits_at_broadcast": acc10.clone().detach(),
+                    }
+                )
 
         if teach and y is not None:
             m_t = float(1.0 - torch.softmax(acc10, dim=-1)[0, y])
