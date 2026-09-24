@@ -152,16 +152,27 @@ class B6FastLayer(nn.Module):
     def step(
         self, s1: torch.Tensor, blackboard_feedback: torch.Tensor, mem_f: torch.Tensor
     ) -> tuple[torch.Tensor, torch.Tensor]:
-        wf_in = s1 @ self.Wf.T + blackboard_feedback.unsqueeze(0)
+        # Wf 用 detach+clone 的只读快照参与本拍前向：仅 detach 仍与 Wf 共享底层
+        # 存储，之后 local_update 就地改 Wf 会让 matmul backward 保存的那份「同一块
+        # 内存」在 backward 执行时已经不是前向时的值，PyTorch 会报「modified by an
+        # inplace operation」。clone() 复制一份独立内存，backward 时读到的还是前向
+        # 那一刻的值，Wf 自己的局部规则更新不受影响。
+        wf_in = s1 @ self.Wf.detach().clone().T + blackboard_feedback.unsqueeze(0)
         sf, mem_f = self.lif_f(wf_in, mem_f)
         return sf, mem_f
 
     def local_update(
         self, s1: torch.Tensor, mem_f: torch.Tensor, e: torch.Tensor, m_t: float
     ) -> torch.Tensor:
-        """资格迹 e ← γe + s1⊗σ(mem_f)；同拍改权 Wf ← clip(Wf + η·m·e, ±1)。返回新的 e。"""
-        sig = torch.sigmoid(mem_f).squeeze(0)  # [64]
-        e = GAMMA_ELIGIBILITY * e + torch.outer(s1.squeeze(0), sig)
+        """资格迹 e ← γe + s1⊗σ(mem_f)；同拍改权 Wf ← clip(Wf + η·m·e, ±1)。返回新的 e。
+
+        s1/mem_f 可能带梯度（来自 B2a/B5 或更外层的反传图），资格迹与就地改权本身
+        不进 Adam、不参与反传，这里用 .detach() 明确切断，避免 in-place 写入触发
+        autograd 版本号冲突，也避免意外把梯度带进局部规则。
+        """
+        sig = torch.sigmoid(mem_f).detach().squeeze(0)  # [64]
+        s1_d = s1.detach().squeeze(0)
+        e = GAMMA_ELIGIBILITY * e + torch.outer(s1_d, sig)
         self.Wf.add_(ETA_FAST * m_t * e)
         self.Wf.clamp_(-CLIP_FAST, CLIP_FAST)
         return e

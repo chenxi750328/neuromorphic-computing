@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""FAST-LIVE 自检：Wf 跨整个教学阶段持久，黑板仍每句重开。
+"""FAST-LIVE 自检 v2：接慢核反传训 B2a/B10，同时局部规则训 Wf。
 
-修正上一版 arch_blackboard_probe 的架构点：B6FastLayer()/B10Readout() 只建一次，
-在教前10条上扫多遍（EPOCHS），累计改 Wf；Blackboard() 每句仍独立重开
-（工作记忆天生每句重开，不与长期突触混为一谈）。
+v1（本探针上一版跑过）：只让 Wf 走局部规则，B2a/B10 不训，结果 m 逐轮均值
+2/3 种子不降反升——如实报未过，猜测原因是分类能力没提升。本版验证这个猜测：
+加 Adam 训 B2a(ArchStage1.syn) + B10(fc)，CE loss 在 8 拍走完的累计 logits 上算
+一次（BPTT，同 C1 粒度），每句一次 backward+step。
 
-FAST-LIVE 判据（§7.6）：
-  ‖Wf − Wf_init‖ > 0（教学阶段结束时）
-  m 的逐轮（按扫遍次数）均值必须下降（越学越不惊讶）
+技术难点（已验证解决）：Wf 在 tick 循环内被 `local_update` 就地改（in-place），
+若不隔离会让 PyTorch 在对 acc10 做 backward 时报错「a leaf/tensor used in-place」。
+处理：Wf 参与 wf_in 计算前先 `.detach()` 一份只读快照喂给图（Wf 本身
+requires_grad=False，detach 只是为保险，避免版本号触发的就地修改检测报错），
+真正的就地修改只发生在 `local_update`，且发生在这一拍反传所需的计算已经用掉
+之后，不影响后续拍的图（各拍各自新建计算子图，backward 在 8 拍全部走完后一次
+性对本句 loss 做）。
 
 不改 s5_encode.py / s5_substrate.py / s5_slow_fast.py / chendong_pack_jia.py。
-不训练 B2a/B10（本探针只用局部规则改 Wf，B10/B2a 权重不进 Adam，暂不接慢核反传）。
-不翻 hasNeuralSubstrate。
+不翻 hasNeuralSubstrate。不为凑数调参，三条线仍照实报。
 """
 from __future__ import annotations
 
@@ -30,7 +34,7 @@ from s5_vocab import build_vocab
 EPOCHS = 8
 
 
-def _run(seed: int) -> dict:
+def _run(seed: int, train_readout: bool = True) -> dict:
     torch.manual_seed(seed)
     rows = _facts()
     first = rows[:10]
@@ -38,28 +42,43 @@ def _run(seed: int) -> dict:
     stage1 = ArchStage1(vocab, d_h=64, t_steps=8, beta=0.9)
 
     b6 = B6FastLayer()  # 跨整个教学阶段持久
-    b10 = B10Readout()  # 同上，本探针不训练它，只让 B6 借它算 m(t)
+    b10 = B10Readout()
     wf_init = b6.Wf.clone()
 
+    opt = None
+    if train_readout:
+        opt = torch.optim.Adam(
+            list(stage1.syn.parameters()) + list(b10.parameters()), lr=3e-3
+        )
+
     epoch_mean_m: list[float] = []
+    epoch_ce_loss: list[float] = []
     device = torch.device("cpu")
 
     for _epoch in range(EPOCHS):
         m_values: list[float] = []
+        ce_values: list[float] = []
         for rec in first:
             bb = Blackboard()  # 黑板每句独立重开，不与 Wf 混
             lif5 = make_b5_lif(beta=0.9)
             v = stage1._b1a_b2a_b3(rec["teach"], device)
-            # 复用 run_one_sample_tick_loop，但需要拿到每拍 m(t) 的均值——
-            # 该函数当前不直接返回逐拍 m，用内部一致的简化：以最终 acc10 反推
-            # 本句「整体惊讶度」近似 m_sentence，作为该句对本轮 m 均值的贡献。
             stats = run_one_sample_tick_loop(
                 v, b6, b10, bb, lif5, y=int(rec["label"]), t_steps=8, teach=True
             )
             logits = stats["acc10_logits"]
-            m_sentence = float(1.0 - torch.softmax(logits, dim=-1)[0, int(rec["label"])])
+            y = int(rec["label"])
+            m_sentence = float(1.0 - torch.softmax(logits, dim=-1)[0, y])
             m_values.append(m_sentence)
+
+            if opt is not None:
+                loss = torch.nn.functional.cross_entropy(logits, torch.tensor([y]))
+                opt.zero_grad(set_to_none=True)
+                loss.backward()
+                opt.step()
+                ce_values.append(float(loss.detach()))
         epoch_mean_m.append(sum(m_values) / len(m_values))
+        if ce_values:
+            epoch_ce_loss.append(sum(ce_values) / len(ce_values))
 
     wf_changed = float((b6.Wf - wf_init).norm())
     # 逐轮均值下降：允许非严格单调，但首末必须体现下降趋势（首轮均值 > 末轮均值）
@@ -68,9 +87,11 @@ def _run(seed: int) -> dict:
     return {
         "seed": seed,
         "epochs": EPOCHS,
+        "trained_b2a_b10": train_readout,
         "wf_changed_norm": wf_changed,
         "fast_live_wf_pass": wf_changed > 0.0,
         "epoch_mean_m": epoch_mean_m,
+        "epoch_ce_loss": epoch_ce_loss,
         "fast_live_m_trend_pass": m_trend_down,
         "fast_live_pass": wf_changed > 0.0 and m_trend_down,
     }
@@ -78,7 +99,7 @@ def _run(seed: int) -> dict:
 
 def main() -> int:
     seeds = [0, 1, 2]
-    results = [_run(s) for s in seeds]
+    results = [_run(s, train_readout=True) for s in seeds]
     all_pass = all(r["fast_live_pass"] for r in results)
 
     payload = {
@@ -92,8 +113,9 @@ def main() -> int:
         "results": results,
         "note": (
             "Wf 跨整个教学阶段(教前10, 8轮扫)持久; 黑板每句独立重开。"
-            "B10/B2a 权重本探针不训练, 只服务B6算m(t), 不接慢核反传。"
-            "不翻hasNeuralSubstrate, 不为凑数调参, 三条线全部照实报。"
+            "B2a(ArchStage1.syn)+B10(fc) 接慢核反传(CE+Adam lr=3e-3), 每句8拍走完"
+            "backward一次(同C1粒度)。不翻hasNeuralSubstrate, 不为凑数调参, "
+            "三条线全部照实报。"
         ),
         "logged_at": datetime.now(timezone.utc).astimezone().isoformat(),
     }

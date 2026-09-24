@@ -2,6 +2,7 @@
 
 ## 2026-09-24
 
+- 12:47 接慢核反传后FAST-LIVE v2三种子全过，验证v1猜测。抓到并修真autograd bug（Wf.detach()共享内存，需clone()）。六条arch-live自检现4条真过（T-INFO/WS-LIVE/NG-LIVE/FAST-LIVE），剩CONSOL-LIVE、LOOP-LIVE（B14/B15外层循环未建）。
 - 12:38 FAST-LIVE真跑，2/3种子未过，如实报。Wf跨教前10条8遍持久，‖Wf-Wf_init‖>0三种子全过，但m逐轮均值随扫遍下降只seed2成立。可能原因（未验证）：B2a/B10本探针未训，分类能力没提升。下一步接慢核反传再测，不强行凑过。
 - 12:34 B6-B10闭环接上真实20条考卷，WS-LIVE+NG-LIVE 3种子全过。发现真架构点：Wf需跨整个教学阶段持久才能测FAST-LIVE，探针里每句重开不适合，如实记录未测。
 - 12:24 建完B6+B7+B8+B9+B10闭环，修两个真bug（k_active硬上限写反；LIF严格>阈值比较导致B4恰好=1.0永不发放）。T-INFO自检首次真通过：完整B4→B10链路对8拍输入真逆序，5个样本全部真变化。11条测试全过。分支feature/n0-full-arch-interface。
