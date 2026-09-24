@@ -1,0 +1,139 @@
+{
+  "schema": "n0-full-arch-interface-v0",
+  "source": "docs/ops/\u5b8c\u5907\u7c7b\u8111\u67b6\u6784_N0\u89c4\u6a21\u5b9e\u4f8b_\u9ad8\u7ea7\u6a21\u578b\u8bbe\u8ba1_V0.md \u00a7\u4e5d\u7b2c1\u6b65\u3002\u53ea\u51bb\u63a5\u53e3\u5e38\u6570\uff0c\u4e0d\u5efa\u7f51\u3001\u4e0d\u8bad\u3002",
+  "frozen_at": "2026-09-24T11:52:00+08:00",
+  "note": "\u672c\u6587\u4ef6\u53ea\u5b58\u5e38\u6570\uff0c\u4e0d\u4ee3\u8868\u67b6\u6784\u5df2\u5b9e\u73b0\u3002hasNeuralSubstrate \u4ecd\u4e3a false\u3002",
+
+  "IF1": {
+    "d_mod": 64,
+    "note": "\u5355\u6a21\u6001\uff08\u6587\u672c\uff09\u6c42\u548c\u9879\u6570\u4e3a 1\uff0c\u591a\u6a21\u6001\u540e\u6bcf\u4e2a\u524d\u7aef\u52a0\u4e00\u9879"
+  },
+
+  "blackboard": {
+    "K": 32,
+    "D": 256,
+    "k_active": 8,
+    "decay": 0.9,
+    "release_below": 0.05,
+    "note": "\u6bcf\u62cd\u771f\u7ade\u4e89\uff1b\u4f18\u5148\u7a7a\u69fd\uff0c\u5426\u5219\u6362\u6389\u6700\u4f4e\u5206\u6d3b\u8dc3\u69fd\uff1b\u6a2a\u8de8\u5916\u5c42\u6b65\u4e0d\u6e05\u7a7a"
+  },
+
+  "global_tick": {
+    "T": 8
+  },
+
+  "score": {
+    "formula": "score = norm2(s1) / 8",
+    "candidate_pad_dim": 256,
+    "note": "\u5019\u9009\u96f6\u586b\u5145\u5230 256 \u7ef4\u540e\u518d\u7b97 score\uff0c\u96f6\u586b\u5145\u672c\u8eab\u4e0d\u662f\u5220\u9664\u8be5\u5757"
+  },
+
+  "B4_encoder": {
+    "kind": "latency_single_spike",
+    "g": 1.0,
+    "steps": 8,
+    "note": "\u7b2c t_i \u62cd\u6ce8\u5165 sign(v_i)*g\uff0c\u5176\u4f59 7 \u62cd\u8be5\u7ef4\u4e3a 0\uff08T-INFO \u81ea\u68c0\u9760\u8fd9\u4e00\u6761\uff09"
+  },
+
+  "B6_fast_layer": {
+    "gamma": 0.8,
+    "eta": 0.02,
+    "clip": [-1.0, 1.0],
+    "note": "\u8d44\u683c\u8ff9\u4e24\u56e0\u5b50\uff0cB12 \u7b2c\u4e09\u56e0\u5b50\u5e7f\u64ad m(t)\uff0c\u8003\u8bd5\u62cd m=0"
+  },
+
+  "B8_novelty_gate": {
+    "tau": 0.15,
+    "min_pass_every_n_ticks": 4,
+    "note": "gate_block_rate \u5fc5\u987b\u5728 (0,1)\u533a\u95f4\uff08NG-LIVE\uff09"
+  },
+
+  "B14_proposition": {
+    "Wp_shape": [64, 64],
+    "Wp_params": 4096,
+    "lif_p_neurons": 64,
+    "lif_p_steps": 8,
+    "prop_gate_tau": 0.15,
+    "note": "\u6bcf\u5916\u5c42\u6b65\u672b\u4ece NEW_k \u9009\u6700\u9ad8\u5206\u4e00\u6761\uff0c\u8fc7 PROP-GATE\uff08PG-1 \u5bf9 q_k\u3001PG-2 \u5bf9 c3_k\uff0c\u540c\u7528 tau=0.15\uff09\u624d\u8bb0\u4f5c p_k"
+  },
+
+  "B15_outer_loop": {
+    "Wg_shape": [128, 64],
+    "Wg_params": 8192,
+    "lif_g_neurons": 64,
+    "lif_g_spike_rate_calibration": {
+      "steps": 8,
+      "target_spikes": 4,
+      "target_rate": 0.5
+    },
+    "Wh_shape": [8, 1],
+    "Wh_bias": 1,
+    "Wh_params": 9,
+    "lif_h_neurons": 1,
+    "lif_h_spike_rate_calibration": {
+      "steps": 8,
+      "target_spikes": 2,
+      "target_rate": 0.25,
+      "initial_halt_k": 0.25
+    },
+    "K_loop": 6,
+    "halt_threshold": 0.5,
+    "stop_reasons": {
+      "H1": "\u5b66\u51fa\u6765\u7684\u4e3b\u505c\u673a\u8def\uff0chalt_k >= 0.5",
+      "H2": "\u65e0\u547d\u9898\u786c\u505c\uff08\u672c\u6b65\u672a\u4ea7\u51fa p_k\uff09",
+      "H3": "\u5b89\u5168\u5e3d k == K_loop\uff0c\u65e0\u6761\u4ef6\u505c"
+    },
+    "h_k_dims": [
+      "1 - cos_sim(p_k, p_{k-1})  (k=1\u65f6\u7f6e1)",
+      "1 - cos_sim(p_k, q_k)  # PG-1\u7684\u91cf",
+      "1 - cos_sim(p_k, c3_k)  # PG-2\u7684\u91cf",
+      "|NEW_k| / k_active",
+      "\u672c\u6b65\u7684 gate_block_rate",
+      "(top1 - top2) / 8  # B11",
+      "B11 argmax\u4e0e\u4e0a\u4e00\u6b65\u662f\u5426\u76f8\u540c (0/1)",
+      "k / K_loop"
+    ],
+    "note": "\u56de\u6ce8\u622a\u65ad\u5230\u4e00\u6b65\uff0c\u4e0d\u662f\u5168 detach"
+  },
+
+  "params_summary": {
+    "slow_backprop_path": {
+      "B2a": 32768,
+      "B10": 1300,
+      "Wp": 4096,
+      "total": 38164
+    },
+    "self_supervised_backprop_path": {
+      "Wh_plus_bias": 9
+    },
+    "local_rule_path": {
+      "Wf": 4096,
+      "Wg": 8192,
+      "total": 12288
+    },
+    "grand_total": 50461
+  },
+
+  "learning": {
+    "ce_epochs_per_stage": 8,
+    "adam_lr": 0.003,
+    "ewc_lambda": 100.0,
+    "weight_decay": 0.0,
+    "sleep_replay_lr": 0.0001,
+    "note": "lambda \u4e0d\u5f97\u6309\u9a8c\u6536\u6570\u9009\u70b9\uff08\u8bbe\u8ba1\u7a3f \u00a77.3 \u786c\u89c4\u5b9a\uff09"
+  },
+
+  "arch_live_checks": [
+    "T-INFO", "FAST-LIVE", "NG-LIVE", "WS-LIVE", "CONSOL-LIVE", "LOOP-LIVE"
+  ],
+
+  "not_yet_built": [
+    "B1b/B1c \u89c6\u542c\u524d\u7aef\uff08\u672c\u8f6e\u7a7a\u4f4d\uff0c\u5141\u8bb8\uff09",
+    "B4 latency \u7f16\u7801\u5b9e\u4f8b",
+    "B6/B12 \u5feb\u5c42+\u8c03\u5236\u8def\u5b9e\u4f8b",
+    "B7/B8/B9 \u9ed1\u677f\u4e0e\u65b0\u5947\u95e8",
+    "B14/B15 \u5916\u5c42\u63a8\u7406\u95ed\u73af",
+    "\u516d\u6761 arch-live \u81ea\u68c0\u811a\u672c",
+    "\u7761\u7720\u56de\u704c\u53cc\u8f68\u5b9e\u4f8b"
+  ]
+}

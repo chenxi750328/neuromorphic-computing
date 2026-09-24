@@ -2,6 +2,7 @@
 
 ## 2026-09-24
 
+- 11:53 查已批准未接项：`完备类脑架构_N0规模实例_高级模型设计_V0.md`（B1–B15+GWT，重审通过）比上午那份大很多，只做§九第1步——接口常数冻进 `chendong/config/n0-arch-interface.json`，12条一致性测试全过。第2步已由上午 s5_vocab.py 满足。第3–8步（真建主干）未做，如实写「未做」不装已建。O8 仍按标准未经用户明确要求不启动。分支 `feature/n0-full-arch-interface`。
 - 11:35 实现 N0 已评审设计的下一任清单 1–4（`s5_vocab.py` / `s5_embed_readout.py` / `chendong_n0_train.py`，13 条单测全过）。判据按评审 4 条必改全改成同 seed 并排哈希基准。seed 0/1/2 三条线全过：exam_first 0.9/0.8/1.0 vs 0.7/0.5/0.5；exam_second 0.4/0.3/0.5 vs 0/0/0.2；retest_first 0.6/0.8/0.9 vs 0.4/0.6/0.4。分支 `feature/n0-embed-readout`。`hasNeuralSubstrate` 仍 false，等独立评审/总裁裁示，不当官方过门声明。
 - 11:05 守门 wake（11:01，hook 11:05）核盘后消耗。§3 仍绿（门禁 11:01）。活跃日 14。基底 false。
 - G3：甲 B 回考 0.4，甲 A 回考 0.4，B 未严格高于 A。乙 char-ngram：ANN 换问法 0.5、回考 0.0。不翻基底，不为 B>A 调参。
