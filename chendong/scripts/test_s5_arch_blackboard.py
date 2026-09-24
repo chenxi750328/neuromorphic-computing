@@ -145,6 +145,42 @@ def test_logits_shape() -> None:
     assert stats["acc10_logits"].shape == (1, 20)
 
 
+def test_c3_cumsum_is_not_constant_across_different_inputs() -> None:
+    """c3_cumsum_abs（B14 的 c3_k 原料）必须真的携带输入信息，不能是常数向量。
+
+    Fable架构评审 2026-09-24 指出的真结构问题：latency 单脉冲编码下，逐维
+    "绝对值累加"恒等于 1（每维只在各自的 t_i 发一次、幅值恒为 g），跟输入
+    内容完全无关——已用 E1 验证过（5 次独立随机试验标准差精确为 0）。总裁
+    已批准的修法 a：改成"按发放时刻加权"累加，早发（幅值大）权重高、晚发
+    权重低，还原 latency 编码里真正携带信息的"发放时刻早晚"。
+
+    本测试核修复后的效果：两个方向不同的随机输入，各自的 c3_cumsum_abs
+    必须不同（改之前二者都是全 1 向量，必然相同）。
+    """
+    torch.manual_seed(0)
+    b6_a = B6FastLayer()
+    b10_a = B10Readout()
+    bb_a = Blackboard()
+    lif5_a = _fresh_lif5()
+    v_a = torch.randn(1, 64)
+    v_a = v_a / v_a.norm()
+    stats_a = run_one_sample_tick_loop(v_a, b6_a, b10_a, bb_a, lif5_a, y=None, t_steps=8, teach=False)
+
+    torch.manual_seed(0)
+    b6_b = B6FastLayer()
+    b10_b = B10Readout()
+    bb_b = Blackboard()
+    lif5_b = _fresh_lif5()
+    v_b = torch.randn(1, 64) + 5.0  # 刻意用差异很大的另一份输入
+    v_b = v_b / v_b.norm()
+    stats_b = run_one_sample_tick_loop(v_b, b6_b, b10_b, bb_b, lif5_b, y=None, t_steps=8, teach=False)
+
+    c3_a = stats_a["c3_cumsum_abs"]
+    c3_b = stats_b["c3_cumsum_abs"]
+    assert float(c3_a.std()) > 1e-4, "c3_cumsum_abs 修复后必须不是常数向量（标准差应远大于0）"
+    assert not torch.allclose(c3_a, c3_b, atol=1e-4), "不同输入的 c3_cumsum_abs 必须不同"
+
+
 def test_local_update_eligibility_trace_matches_forward_index_convention() -> None:
     """资格迹下标必须跟前向传播的 Wf 索引约定一致（Fable架构评审 2026-09-24 指出
     的真bug）：前向 `wf_in = s1 @ Wf.T`，即 `wf_in[j] = Σ_i s1[i]·Wf[j,i]`，
@@ -208,6 +244,7 @@ def main() -> int:
     test_exam_mode_does_not_move_wf()
     test_t_info_full_pipeline_changes_with_true_time_reversal()
     test_logits_shape()
+    test_c3_cumsum_is_not_constant_across_different_inputs()
     test_local_update_eligibility_trace_matches_forward_index_convention()
     test_b10_freeze_fc_rows_blocks_grad_on_frozen_rows()
     print("PASS test_s5_arch_blackboard")

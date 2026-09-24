@@ -257,7 +257,15 @@ def run_one_sample_tick_loop(
     active_counts: list[int] = []
     ever_active = torch.zeros(K_SLOTS, dtype=torch.bool)
     new_or_replaced: set[int] = set()  # 本次 8 拍内新写入/换牌过的槽位号（B14 的 NEW_k）
-    c3_cumsum = torch.zeros(64)  # 本步 8 拍 C3 注入向量绝对值的累计和（B14 的 c3_k 用）
+    # 本步 8 拍 C3 注入向量的"按发放时刻加权"累计（B14 的 c3_k 用）。
+    #
+    # 2026-09-24 修法a（总裁已批准）：此前是纯 |x4_t| 逐拍累加，在 latency
+    # 单脉冲编码下每维恰好发一次、幅值恒为 g，累加后逐维恒等于 g——是个跟
+    # 输入内容完全无关的常数向量（Fable架构评审+E1实测确认，标准差精确为0）。
+    # 改成按发放时刻加权：早发（原始幅值大，见 s5_b4_latency.py 的
+    # t_i=round((1-u_i)*(T-1))）权重高、晚发权重低，还原 latency 编码里真正
+    # 携带信息的"发放时刻早晚"，使 c3_k 重新携带输入内容。
+    c3_cumsum = torch.zeros(64)
 
     for t in range(t_steps):
         x4 = spikes4[t]  # [1,64]
@@ -267,7 +275,8 @@ def run_one_sample_tick_loop(
         acc1 = acc1 + s1
         acc_f = acc_f + sf
         c3_vec = x4.squeeze(0).abs()
-        c3_cumsum = c3_cumsum + c3_vec.detach()
+        time_weight = 1.0 - t / max(t_steps - 1, 1)  # t=0(早发/强)权重1，t=T-1(晚发/弱)权重0
+        c3_cumsum = c3_cumsum + time_weight * c3_vec.detach()
 
         candidates = {
             "C1": (_score(acc1.squeeze(0)), acc1.squeeze(0)),
