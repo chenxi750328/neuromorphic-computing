@@ -194,15 +194,25 @@ class B6FastLayer(nn.Module):
     def local_update(
         self, s1: torch.Tensor, mem_f: torch.Tensor, e: torch.Tensor, m_t: float
     ) -> torch.Tensor:
-        """资格迹 e ← γe + s1⊗σ(mem_f)；同拍改权 Wf ← clip(Wf + η·m·e, ±1)。返回新的 e。
+        """资格迹 e ← γe + σ(mem_f)⊗s1；同拍改权 Wf ← clip(Wf + η·m·e, ±1)。返回新的 e。
 
         s1/mem_f 可能带梯度（来自 B2a/B5 或更外层的反传图），资格迹与就地改权本身
         不进 Adam、不参与反传，这里用 .detach() 明确切断，避免 in-place 写入触发
         autograd 版本号冲突，也避免意外把梯度带进局部规则。
+
+        下标约定必须跟前向一致（2026-09-24 Fable架构评审指出的真bug，已修）：
+        前向 `wf_in = s1 @ Wf.T`，即 `wf_in[j] = Σ_i s1[i]·Wf[j,i]`——Wf 是
+        `[post=j, pre=i]` 约定。资格迹须用 `outer(σ(mem_f), s1)`（post 在前、
+        pre 在后）才能落在同一个 `Wf[j,i]` 位置；此前写成 `outer(s1, σ(mem_f))`
+        是转置的，会把更新记到 `Wf[i,j]`（对应前向里 pre=j→post=i 这条完全
+        不同的连接）。目前因权重全正漂移看不出症状，一旦引入有符号第三因子
+        就会把学习写到错的突触上，见 `test_local_update_eligibility_trace_
+        matches_forward_index_convention`。同构的 B15.Wg 用的
+        `outer(sig, x_d)` 顺序是对的，本次只是让 B6 跟它对齐。
         """
-        sig = torch.sigmoid(mem_f).detach().squeeze(0)  # [64]
-        s1_d = s1.detach().squeeze(0)
-        e = GAMMA_ELIGIBILITY * e + torch.outer(s1_d, sig)
+        sig = torch.sigmoid(mem_f).detach().squeeze(0)  # [64], post
+        s1_d = s1.detach().squeeze(0)  # [64], pre
+        e = GAMMA_ELIGIBILITY * e + torch.outer(sig, s1_d)
         self.Wf.add_(ETA_FAST * m_t * e)
         self.Wf.clamp_(-CLIP_FAST, CLIP_FAST)
         return e

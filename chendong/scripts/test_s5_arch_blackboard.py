@@ -145,6 +145,37 @@ def test_logits_shape() -> None:
     assert stats["acc10_logits"].shape == (1, 20)
 
 
+def test_local_update_eligibility_trace_matches_forward_index_convention() -> None:
+    """资格迹下标必须跟前向传播的 Wf 索引约定一致（Fable架构评审 2026-09-24 指出
+    的真bug）：前向 `wf_in = s1 @ Wf.T`，即 `wf_in[j] = Σ_i s1[i]·Wf[j,i]`，
+    Wf 是 [post=j, pre=i] 约定。局部规则的资格迹若写反（写成 outer(s1,sig) 而
+    非 outer(sig,s1)），会把"pre=i0 一起活、post=j0 一起活"这条连接的更新
+    错记到 Wf[i0,j0]（该位置实际对应 pre=j0→post=i0，跟真实活跃的连接不是
+    同一条），而不是正确的 Wf[j0,i0]。
+
+    用构造性输入核：s1 只在 i0 处为 1（其余 0），mem_f 只在 j0 处取很大正值
+    （其余取很大负值，使 sigmoid 只在 j0 接近 1、其余接近 0）。更新后 Wf 里
+    绝对值最大的元素应落在 [j0, i0]（前向里这条连接真正对应的位置）。
+    """
+    torch.manual_seed(7)
+    b6 = B6FastLayer()
+    b6.Wf.zero_()
+    i0, j0 = 3, 50  # 刻意选两个不同的下标，转置 bug 才能被区分出来
+    s1 = torch.zeros(1, 64)
+    s1[0, i0] = 1.0
+    mem_f = torch.full((1, 64), -20.0)
+    mem_f[0, j0] = 20.0
+    e = torch.zeros(64, 64)
+    b6.local_update(s1, mem_f, e, m_t=1.0)
+
+    flat_idx = int(b6.Wf.abs().argmax())
+    got_j, got_i = divmod(flat_idx, 64)
+    assert (got_j, got_i) == (j0, i0), (
+        f"资格迹下标应落在 Wf[post={j0}, pre={i0}]（前向索引约定），"
+        f"实测最大幅值落在 Wf[{got_j}, {got_i}]——下标跟前向传播不一致"
+    )
+
+
 def test_b10_freeze_fc_rows_blocks_grad_on_frozen_rows() -> None:
     """B10Readout.freeze_fc_rows(rows)：反传后这些行梯度须为 0（旧类输出行冻结，
     §十/G4"已批手段"之一），未冻的行梯度不受影响。对齐 s5_embed_readout.py 的
@@ -177,6 +208,7 @@ def main() -> int:
     test_exam_mode_does_not_move_wf()
     test_t_info_full_pipeline_changes_with_true_time_reversal()
     test_logits_shape()
+    test_local_update_eligibility_trace_matches_forward_index_convention()
     test_b10_freeze_fc_rows_blocks_grad_on_frozen_rows()
     print("PASS test_s5_arch_blackboard")
     return 0
