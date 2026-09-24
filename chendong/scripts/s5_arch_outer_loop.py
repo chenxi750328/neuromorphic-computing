@@ -187,6 +187,7 @@ def run_outer_loop(
     train_wh_opt: torch.optim.Optimizer | None = None,
     update_wg: bool = False,
     write_log: list[dict] | None = None,
+    ewc: dict | None = None,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
@@ -194,6 +195,12 @@ def run_outer_loop(
     write_log：透传给每个外层步内部的 run_one_sample_tick_loop，累计本条样本
     全部外层步的黑板写日志（§7.5 阶段末睡眠回灌用）。调用方传同一个 list 进来，
     跨样本继续 append 即可攒出整个教学阶段的写日志。
+    ewc：可选，{"fisher": {name: tensor}, "theta_star": {name: tensor},
+    "lambda": float, "named_params": {name: Parameter}}。给慢核反传那条路
+    （train_wp_opt 覆盖的参数）加 EWC 惩罚项，λ·Σ fisher·(θ-θ*)²，跟
+    chendong_n0_train.py 的 _train_embed_ewc 同一套公式，用在完备架构的
+    阶段二（G4"已批手段"：旧行冻结+EWC）。named_params 须与 train_wp_opt
+    绑定的是同一批 Parameter 对象。
     """
     q_k = v64_initial.squeeze(0) if v64_initial.dim() > 1 else v64_initial
     prev_argmax: int | None = None
@@ -287,6 +294,16 @@ def run_outer_loop(
 
     if train_wp_opt is not None and teach and y is not None and last_logits is not None:
         loss = F.cross_entropy(last_logits, torch.tensor([y]))
+        if ewc is not None:
+            fisher = ewc["fisher"]
+            theta_star = ewc["theta_star"]
+            lam = ewc["lambda"]
+            named = ewc["named_params"]
+            ewc_pen = torch.zeros(())
+            for n, f in fisher.items():
+                p = named[n]
+                ewc_pen = ewc_pen + (f * (p - theta_star[n]) ** 2).sum()
+            loss = loss + lam * ewc_pen
         train_wp_opt.zero_grad(set_to_none=True)
         loss.backward()
         train_wp_opt.step()

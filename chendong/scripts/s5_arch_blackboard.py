@@ -136,6 +136,27 @@ class B10Readout(nn.Module):
         spk, mem = self.lif(self.fc(r64.unsqueeze(0)), mem)
         return spk, mem
 
+    def freeze_fc_rows(self, rows: range) -> None:
+        """冻旧类输出行：反传后清零这些行的梯度（同 s5_embed_readout.py 的
+        EmbedLifReadout.freeze_fc2_rows 同一套 hook 机制，用在 B10 读出上）。
+        G4"已批手段"之一：阶段二只学新类输出行，不改旧类输出行的权重。
+        """
+        mask = torch.ones(self.fc.out_features, dtype=torch.bool)
+        mask[list(rows)] = False  # False = 该行冻结
+
+        def _hook_w(grad: torch.Tensor) -> torch.Tensor:
+            g = grad.clone()
+            g[~mask] = 0.0
+            return g
+
+        def _hook_b(grad: torch.Tensor) -> torch.Tensor:
+            g = grad.clone()
+            g[~mask] = 0.0
+            return g
+
+        self.fc.weight.register_hook(_hook_w)
+        self.fc.bias.register_hook(_hook_b)
+
 
 class B6FastLayer(nn.Module):
     """B6：Wf[64,64] 同拍局部三因子规则，不进 Adam。

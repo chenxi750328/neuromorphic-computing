@@ -186,6 +186,66 @@ def test_run_outer_loop_write_log_passthrough() -> None:
         assert "score" in entry and "logits_at_broadcast" in entry
 
 
+def test_run_outer_loop_ewc_penalty_pulls_gradient_toward_theta_star() -> None:
+    """run_outer_loop 的 ewc 参数：CE loss 加上 λ·Σ fisher·(θ-θ*)²。检查反传后
+    梯度方向（不做完整 optimizer.step()，避免 lr/λ 数值搭配导致 SGD 越过
+    theta_star 反而变远——那是步长选择问题，不是本测试要核的东西）：
+    fisher 全 1、λ 取到远大于 CE 梯度量级，此时 grad ≈ 2λ(θ-θ*)，跟 (θ-θ*)
+    同向，说明梯度下降一步（-lr·grad）确实会把参数往 theta_star 拉。
+    """
+    torch.manual_seed(11)
+    b6, b10, b14, b15, bb = _fresh_pieces(11)
+    from s5_arch_stage1 import ArchStage1
+    from s5_vocab import build_vocab
+    from chendong_exam_facts import _facts
+
+    rows = _facts()[:1]
+    vocab = build_vocab([r["teach"] for r in rows])
+    stage1 = ArchStage1(vocab, d_h=64, t_steps=8, beta=0.9)
+
+    named = {f"b10.{n}": p for n, p in b10.named_parameters()}
+    theta_star = {n: p.detach().clone() - 1.0 for n, p in named.items()}  # 故意偏移
+    fisher = {n: torch.ones_like(p) for n, p in named.items()}
+
+    opt_wp = torch.optim.SGD(list(named.values()), lr=1e-6)  # 只为拿 .grad，不看 step 后效果
+
+    device = torch.device("cpu")
+    v = stage1._b1a_b2a_b3(rows[0]["teach"], device)
+
+    # run_outer_loop 内部会真的调 opt_wp.step()（就地改 p），所以要在调用前先存一份
+    # p_before：.grad 记的是 backward 那一刻（p 还是 p_before）算出来的梯度，
+    # dot 要用 p_before，不能用 step() 之后已经变过的 p，否则测的是 step 后效果
+    # 而不是梯度方向本身（这也是上一版失败的原因：lr=1e-6 配 λ=1e6 时 step 幅度
+    # 其实不小，读 step 后的 p 会把"越过 theta_star"误判成"梯度方向错"）。
+    p_before = {n: p.detach().clone() for n, p in named.items()}
+
+    run_outer_loop(
+        v,
+        b6,
+        b10,
+        b14,
+        b15,
+        lambda: make_b5_lif(beta=0.9),
+        bb,
+        y=int(rows[0]["label"]),
+        teach=True,
+        k_loop=6,
+        train_wp_opt=opt_wp,
+        ewc={"fisher": fisher, "theta_star": theta_star, "lambda": 1.0e6, "named_params": named},
+    )
+
+    dots = [
+        float((p.grad.detach() * (p_before[n] - theta_star[n])).sum())
+        for n, p in named.items()
+        if p.grad is not None
+    ]
+    assert dots, "没有拿到任一冻结参数的梯度，EWC 分支可能没跑到"
+    assert all(d > 0.0 for d in dots), (
+        "grad 应与 (θ-θ*) 同向（λ 远大于 CE 项时），说明梯度下降会把参数拉回 "
+        f"theta_star；实测 dots={dots}"
+    )
+
+
 def main() -> int:
     test_b14_propose_shape_and_l2norm()
     test_prop_gate_identical_vectors_never_pass()
@@ -195,6 +255,7 @@ def main() -> int:
     test_loop_live_abc_across_samples()
     test_loop_live_d_wp_wg_wh_all_change_after_training()
     test_run_outer_loop_write_log_passthrough()
+    test_run_outer_loop_ewc_penalty_pulls_gradient_toward_theta_star()
     print("PASS test_s5_arch_outer_loop")
     return 0
 

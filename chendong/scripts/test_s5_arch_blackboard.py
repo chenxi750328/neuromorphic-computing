@@ -145,6 +145,30 @@ def test_logits_shape() -> None:
     assert stats["acc10_logits"].shape == (1, 20)
 
 
+def test_b10_freeze_fc_rows_blocks_grad_on_frozen_rows() -> None:
+    """B10Readout.freeze_fc_rows(rows)：反传后这些行梯度须为 0（旧类输出行冻结，
+    §十/G4"已批手段"之一），未冻的行梯度不受影响。对齐 s5_embed_readout.py 的
+    EmbedLifReadout.freeze_fc2_rows 同一套 hook 机制，用在 B10 上。
+    """
+    torch.manual_seed(6)
+    b10 = B10Readout(n_cls=20)
+    b10.freeze_fc_rows(range(0, 10))
+
+    r64 = torch.randn(64)
+    mem = b10.init_state()
+    acc = torch.zeros(1, 20)
+    for _ in range(8):
+        spk, mem = b10.step(r64, mem)
+        acc = acc + spk
+    loss = acc.sum()
+    loss.backward()
+
+    assert b10.fc.weight.grad is not None
+    assert torch.all(b10.fc.weight.grad[0:10] == 0.0), "冻结行梯度应为 0"
+    assert torch.any(b10.fc.weight.grad[10:20] != 0.0), "未冻行梯度不应全为 0"
+    assert torch.all(b10.fc.bias.grad[0:10] == 0.0)
+
+
 def main() -> int:
     test_blackboard_never_exceeds_capacity()
     test_ng_live_gate_block_rate_in_open_interval()
@@ -153,6 +177,7 @@ def main() -> int:
     test_exam_mode_does_not_move_wf()
     test_t_info_full_pipeline_changes_with_true_time_reversal()
     test_logits_shape()
+    test_b10_freeze_fc_rows_blocks_grad_on_frozen_rows()
     print("PASS test_s5_arch_blackboard")
     return 0
 
