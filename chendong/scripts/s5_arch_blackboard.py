@@ -67,6 +67,7 @@ class Blackboard:
         order = sorted(passed.items(), key=lambda kv: -kv[1][0])
         replacements = 0
         new_writes = 0
+        touched_slots: list[int] = []
         for _src, (score, vec64) in order:
             padded = torch.zeros(D_SLOT)
             padded[:64] = vec64
@@ -79,6 +80,7 @@ class Blackboard:
                 self.slot_score[idx] = score
                 self.slot_active[idx] = True
                 new_writes += 1
+                touched_slots.append(idx)
             else:
                 active_idx = self.slot_active.nonzero(as_tuple=False).view(-1)
                 scores = self.slot_score[active_idx]
@@ -88,6 +90,7 @@ class Blackboard:
                     self.slot_vec[min_idx] = padded
                     self.slot_score[min_idx] = score
                     replacements += 1
+                    touched_slots.append(min_idx)
 
         self.slot_score = torch.where(self.slot_active, self.slot_score * DECAY, self.slot_score)
         release = self.slot_active & (self.slot_score < RELEASE_BELOW)
@@ -100,7 +103,7 @@ class Blackboard:
             "replacements": replacements,
             "new_writes": new_writes,
             "active_count": int(self.slot_active.sum()),
-            "slots_used_ever": None,  # 由调用方跨拍累计
+            "touched_slots": touched_slots,
         }
 
     def broadcast64(self) -> torch.Tensor:
@@ -215,6 +218,8 @@ def run_one_sample_tick_loop(
     replacements_total = 0
     active_counts: list[int] = []
     ever_active = torch.zeros(K_SLOTS, dtype=torch.bool)
+    new_or_replaced: set[int] = set()  # 本次 8 拍内新写入/换牌过的槽位号（B14 的 NEW_k）
+    c3_cumsum = torch.zeros(64)  # 本步 8 拍 C3 注入向量绝对值的累计和（B14 的 c3_k 用）
 
     for t in range(t_steps):
         x4 = spikes4[t]  # [1,64]
@@ -224,6 +229,7 @@ def run_one_sample_tick_loop(
         acc1 = acc1 + s1
         acc_f = acc_f + sf
         c3_vec = x4.squeeze(0).abs()
+        c3_cumsum = c3_cumsum + c3_vec.detach()
 
         candidates = {
             "C1": (_score(acc1.squeeze(0)), acc1.squeeze(0)),
@@ -236,6 +242,7 @@ def run_one_sample_tick_loop(
         replacements_total += stats["replacements"]
         active_counts.append(stats["active_count"])
         ever_active |= blackboard.slot_active
+        new_or_replaced.update(stats["touched_slots"])
 
         r64 = blackboard.broadcast64()
         spk10, mem10 = b10.step(r64, mem10)
@@ -255,4 +262,6 @@ def run_one_sample_tick_loop(
         "replacements": replacements_total,
         "max_active": max(active_counts) if active_counts else 0,
         "slots_used": int(ever_active.sum()),
+        "new_or_replaced_slots": sorted(new_or_replaced),
+        "c3_cumsum_abs": c3_cumsum,
     }
