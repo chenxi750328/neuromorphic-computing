@@ -22,7 +22,7 @@ class ArchStage1(nn.Module):
 
     def __init__(self, vocab: Vocab, d_h: int = 64, t_steps: int = 8, beta: float = 0.9, g: float = 1.0):
         super().__init__()
-        import snntorch as snn
+        from s5_b4_latency import make_b5_lif
 
         self.vocab = vocab
         self.d_h = d_h
@@ -42,7 +42,7 @@ class ArchStage1(nn.Module):
             idf[i] = vocab.idf(ch)
         self.register_buffer("idf_by_id", idf)
 
-        self.lif5 = snn.Leaky(beta=beta)
+        self.lif5 = make_b5_lif(beta)
 
     @staticmethod
     def _zero_row0_grad(grad: torch.Tensor) -> torch.Tensor:

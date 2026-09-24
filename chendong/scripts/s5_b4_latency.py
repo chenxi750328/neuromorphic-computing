@@ -14,6 +14,20 @@ from __future__ import annotations
 
 import torch
 
+# snntorch Leaky 的发放条件是严格 `mem > threshold`（非 >=）。B4 注入幅值恰好等于
+# g=1.0，若下游 LIF 用默认 threshold=1.0，mem 精确等于阈值时永不发放——这是浮点
+# 边界问题，不是设计常数错。用极小 epsilon 把阈值下调，保持 g=1.0 的配平结论不变。
+B5_THRESHOLD_EPS = 1e-6
+
+
+def make_b5_lif(beta: float = 0.9):
+    """B5 慢核 LIF：接收 B4 的单脉冲直接注入（幅值恰配阈值），阈值须减去极小 epsilon
+    才能真正发放，否则 mem==threshold 时 snntorch 判定不发放，慢核永远输出全零。
+    """
+    import snntorch as snn
+
+    return snn.Leaky(beta=beta, threshold=1.0 - B5_THRESHOLD_EPS)
+
 
 def latency_ticks(v: torch.Tensor, t_steps: int = 8) -> torch.Tensor:
     """按幅值算每维的发放拍 t_i（整数，不参与反传）。v: [..., 64] -> ticks: [..., 64] long。"""

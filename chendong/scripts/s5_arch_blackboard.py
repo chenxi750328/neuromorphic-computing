@@ -1,0 +1,247 @@
+"""完备架构 B6 快层 + B7 写候选 + B8 新奇门 + B9 黑板 + B10 读出。
+
+真源：docs/ops/完备类脑架构_N0规模实例_高级模型设计_V0.md §6.1/6.2/6.3/7.4。
+一个全局拍的流程（严格按文档顺序）：
+  1. B5/B6/B4 各走一步，产出 C1/C2/C3
+  2. B8 新奇门：novelty < 0.15 本拍出局；每源每 4 拍保底放行 1 次
+  3. B9 竞争写：按分降序取前 min(n,8)，优先填空槽，否则换掉分最低的活跃槽
+  4. 槽衰减：×0.9；低于 0.05 释放
+  5. 广播：快照发给 B5、B6（下一拍回灌）与 B10
+B6 权重 Wf 用同拍局部三因子规则改（不进 Adam），第三因子来自 B10 累计 logits。
+
+本模块只实现单条样本的前向 + B6 局部更新；不含 B14/B15 外层循环、不含慢核反传训练。
+"""
+from __future__ import annotations
+
+import torch
+import torch.nn as nn
+from torch.nn import functional as F
+
+K_SLOTS = 32
+D_SLOT = 256
+K_ACTIVE = 8
+DECAY = 0.9
+RELEASE_BELOW = 0.05
+NOVELTY_TAU = 0.15
+MIN_PASS_EVERY_N = 4
+GAMMA_ELIGIBILITY = 0.8
+ETA_FAST = 0.02
+CLIP_FAST = 1.0
+
+
+class Blackboard:
+    """B9：32 槽 × 256 维，同时亮 ≤ 8，竞争写 + 衰减释放。"""
+
+    def __init__(self) -> None:
+        self.slot_vec = torch.zeros(K_SLOTS, D_SLOT)
+        self.slot_score = torch.zeros(K_SLOTS)
+        self.slot_active = torch.zeros(K_SLOTS, dtype=torch.bool)
+        self._since_pass = {"C1": 0, "C2": 0, "C3": 0}
+
+    def _active_mean64(self) -> torch.Tensor | None:
+        if not bool(self.slot_active.any()):
+            return None
+        return self.slot_vec[self.slot_active, :64].mean(dim=0)
+
+    def _novelty(self, cand64: torch.Tensor) -> float:
+        mean64 = self._active_mean64()
+        if mean64 is None:
+            return 1.0
+        cos = F.cosine_similarity(cand64.unsqueeze(0), mean64.unsqueeze(0)).item()
+        return 1.0 - cos
+
+    def step(self, candidates: dict[str, tuple[float, torch.Tensor]]) -> dict:
+        """candidates: {src: (score, vec64)}。返回本拍统计，供 WS-LIVE / NG-LIVE 用。"""
+        passed: dict[str, tuple[float, torch.Tensor]] = {}
+        blocked: list[str] = []
+        for src, (score, vec64) in candidates.items():
+            nov = self._novelty(vec64)
+            self._since_pass[src] = self._since_pass.get(src, 0) + 1
+            forced = self._since_pass[src] >= MIN_PASS_EVERY_N
+            if nov < NOVELTY_TAU and not forced:
+                blocked.append(src)
+                continue
+            passed[src] = (score, vec64)
+            self._since_pass[src] = 0
+
+        order = sorted(passed.items(), key=lambda kv: -kv[1][0])
+        replacements = 0
+        new_writes = 0
+        for _src, (score, vec64) in order:
+            padded = torch.zeros(D_SLOT)
+            padded[:64] = vec64
+            active_count = int(self.slot_active.sum())
+            # k_active=8 是同时亮的硬上限（跨 32 个物理槽位复用），不是「有没有空物理槽」
+            if active_count < K_ACTIVE:
+                empty = (~self.slot_active).nonzero(as_tuple=False).view(-1)
+                idx = int(empty[0])
+                self.slot_vec[idx] = padded
+                self.slot_score[idx] = score
+                self.slot_active[idx] = True
+                new_writes += 1
+            else:
+                active_idx = self.slot_active.nonzero(as_tuple=False).view(-1)
+                scores = self.slot_score[active_idx]
+                min_j = int(scores.argmin())
+                min_idx = int(active_idx[min_j])
+                if score > float(self.slot_score[min_idx]):
+                    self.slot_vec[min_idx] = padded
+                    self.slot_score[min_idx] = score
+                    replacements += 1
+
+        self.slot_score = torch.where(self.slot_active, self.slot_score * DECAY, self.slot_score)
+        release = self.slot_active & (self.slot_score < RELEASE_BELOW)
+        self.slot_active = self.slot_active & ~release
+        self.slot_score = torch.where(release, torch.zeros_like(self.slot_score), self.slot_score)
+
+        return {
+            "blocked": blocked,
+            "passed": list(passed.keys()),
+            "replacements": replacements,
+            "new_writes": new_writes,
+            "active_count": int(self.slot_active.sum()),
+            "slots_used_ever": None,  # 由调用方跨拍累计
+        }
+
+    def broadcast64(self) -> torch.Tensor:
+        if not bool(self.slot_active.any()):
+            return torch.zeros(64)
+        idx = self.slot_active.nonzero(as_tuple=False).view(-1)
+        scores = self.slot_score[idx]
+        w = scores / (scores.sum() + 1e-8)
+        return (self.slot_vec[idx, :64] * w.unsqueeze(-1)).sum(dim=0)
+
+
+def _score(vec64: torch.Tensor) -> float:
+    return float(vec64.norm() / 8.0)
+
+
+class B10Readout(nn.Module):
+    """B10：64→20 读出突触 + LIF2，跟随同一个 8 拍全局循环持续注入。"""
+
+    def __init__(self, n_cls: int = 20, beta: float = 0.9) -> None:
+        super().__init__()
+        import snntorch as snn
+
+        self.fc = nn.Linear(64, n_cls)
+        self.lif = snn.Leaky(beta=beta)
+
+    def init_state(self) -> torch.Tensor:
+        return self.lif.init_leaky()
+
+    def step(self, r64: torch.Tensor, mem: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+        spk, mem = self.lif(self.fc(r64.unsqueeze(0)), mem)
+        return spk, mem
+
+
+class B6FastLayer(nn.Module):
+    """B6：Wf[64,64] 同拍局部三因子规则，不进 Adam。"""
+
+    def __init__(self, beta: float = 0.9) -> None:
+        super().__init__()
+        import snntorch as snn
+
+        self.Wf = torch.zeros(64, 64)
+        nn.init.normal_(self.Wf, std=0.05)
+        self.Wf.requires_grad_(False)
+        self.lif_f = snn.Leaky(beta=beta)
+
+    def init_state(self) -> tuple[torch.Tensor, torch.Tensor]:
+        return self.lif_f.init_leaky(), torch.zeros(64, 64)
+
+    def step(
+        self, s1: torch.Tensor, blackboard_feedback: torch.Tensor, mem_f: torch.Tensor
+    ) -> tuple[torch.Tensor, torch.Tensor]:
+        wf_in = s1 @ self.Wf.T + blackboard_feedback.unsqueeze(0)
+        sf, mem_f = self.lif_f(wf_in, mem_f)
+        return sf, mem_f
+
+    def local_update(
+        self, s1: torch.Tensor, mem_f: torch.Tensor, e: torch.Tensor, m_t: float
+    ) -> torch.Tensor:
+        """资格迹 e ← γe + s1⊗σ(mem_f)；同拍改权 Wf ← clip(Wf + η·m·e, ±1)。返回新的 e。"""
+        sig = torch.sigmoid(mem_f).squeeze(0)  # [64]
+        e = GAMMA_ELIGIBILITY * e + torch.outer(s1.squeeze(0), sig)
+        self.Wf.add_(ETA_FAST * m_t * e)
+        self.Wf.clamp_(-CLIP_FAST, CLIP_FAST)
+        return e
+
+
+def run_one_sample_tick_loop(
+    v64: torch.Tensor,
+    b6: B6FastLayer,
+    b10: B10Readout,
+    blackboard: Blackboard,
+    lif5,
+    y: int | None,
+    t_steps: int = 8,
+    g: float = 1.0,
+    teach: bool = True,
+    spikes4_override: torch.Tensor | None = None,
+) -> dict:
+    """跑一条样本的 8 拍全局循环，返回 WS-LIVE / NG-LIVE 统计与 20 类累计 logits。
+
+    v64: B3 输出的实值电流 [1,64]。teach=True 时按 y 计算 m(t) 并同拍改 Wf；
+    teach=False（考试/观察拍）m=0，Wf 不动。
+    spikes4_override：若给定，跳过 v64→latency_encode，直接用这份 [T,1,64] 脉冲序列
+    （T-INFO 自检需要"同一条样本、逆序后的脉冲序列"，不能重新从 v64 编码）。
+    """
+    from s5_b4_latency import latency_encode
+
+    spikes4 = spikes4_override if spikes4_override is not None else latency_encode(v64, t_steps, g)
+
+    mem5 = lif5.init_leaky()
+    mem_f, e = b6.init_state()
+    mem10 = b10.init_state()
+
+    acc1 = torch.zeros(1, 64)  # C1 累计脉冲计数
+    acc_f = torch.zeros(1, 64)  # C2 累计脉冲计数
+    acc10 = torch.zeros(1, 20)  # B10 累计 logits
+    prev_broadcast = torch.zeros(64)
+
+    blocked_count = 0
+    total_candidates = 0
+    replacements_total = 0
+    active_counts: list[int] = []
+    ever_active = torch.zeros(K_SLOTS, dtype=torch.bool)
+
+    for t in range(t_steps):
+        x4 = spikes4[t]  # [1,64]
+        s1, mem5 = lif5(x4, mem5)
+        sf, mem_f = b6.step(s1, prev_broadcast, mem_f)
+
+        acc1 = acc1 + s1
+        acc_f = acc_f + sf
+        c3_vec = x4.squeeze(0).abs()
+
+        candidates = {
+            "C1": (_score(acc1.squeeze(0)), acc1.squeeze(0)),
+            "C2": (_score(acc_f.squeeze(0)), acc_f.squeeze(0)),
+            "C3": (_score(c3_vec), c3_vec),
+        }
+        total_candidates += len(candidates)
+        stats = blackboard.step(candidates)
+        blocked_count += len(stats["blocked"])
+        replacements_total += stats["replacements"]
+        active_counts.append(stats["active_count"])
+        ever_active |= blackboard.slot_active
+
+        r64 = blackboard.broadcast64()
+        spk10, mem10 = b10.step(r64, mem10)
+        acc10 = acc10 + spk10
+
+        if teach and y is not None:
+            m_t = float(1.0 - torch.softmax(acc10, dim=-1)[0, y])
+        else:
+            m_t = 0.0
+        e = b6.local_update(s1, mem_f, e, m_t)
+
+        prev_broadcast = r64
+
+    return {
+        "acc10_logits": acc10,
+        "gate_block_rate": blocked_count / max(total_candidates, 1),
+        "replacements": replacements_total,
+        "max_active": max(active_counts) if active_counts else 0,
+        "slots_used": int(ever_active.sum()),
+    }
