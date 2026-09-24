@@ -145,6 +145,34 @@ def test_logits_shape() -> None:
     assert stats["acc10_logits"].shape == (1, 20)
 
 
+def test_build_candidates_c3_uses_cumulative_not_instantaneous() -> None:
+    """修法d（总裁已批准修改措施，反事实证据见 chendong_n0_score_fairness_probe.py：
+    真跑3种子80拍循环，现稿口径(C1/C2累计、C3瞬时) vs 统一口径(三路都累计)
+    选出的黑板竞争赢家，24-29%的拍次不一致——不是可忽略的量级，值得修）。
+
+    直接测负责构造候选字典的函数 `_build_candidates`：C1/C2 用累计脉冲计数
+    打分，C3 此前用当拍瞬时向量（latency单脉冲编码下每拍只有1维非零，非常
+    稀疏），量纲和信息量都不对等。改成C3也用累计量（c3_cumsum）打分和取值，
+    三路统一。
+
+    核：`_build_candidates` 返回的 `candidates["C3"]` 里的向量，非零维数应该
+    > 1（累计多拍后有多维非零），不该等于瞬时向量那种恰好1维非零的稀疏模式。
+    """
+    from s5_arch_blackboard import _build_candidates
+
+    acc1 = torch.rand(64)
+    acc_f = torch.rand(64)
+    c3_cumsum = torch.rand(64) + 0.1  # 模拟累计多拍后的稠密向量：全部非零
+
+    candidates = _build_candidates(acc1, acc_f, c3_cumsum)
+    c3_candidate_vec = candidates["C3"][1]
+    nnz = int((c3_candidate_vec.abs() > 1e-6).sum())
+    assert nnz > 1, (
+        f"candidates['C3'] 的向量应该用累计量(c3_cumsum，稠密)而不是瞬时量"
+        f"(c3_vec，恰好1维非零)，实测非零维数={nnz}"
+    )
+
+
 def test_third_factor_signed_pulls_in_both_directions() -> None:
     """修法 b（总裁已批准修改措施，公式来源见设计文档 §7.4 正文补记）：
     第三因子从"只有非负的惊讶量级"（1-softmax[y]，恒>=0，Wf 只能单向变大）
@@ -269,6 +297,7 @@ def main() -> int:
     test_exam_mode_does_not_move_wf()
     test_t_info_full_pipeline_changes_with_true_time_reversal()
     test_logits_shape()
+    test_build_candidates_c3_uses_cumulative_not_instantaneous()
     test_third_factor_signed_pulls_in_both_directions()
     test_c3_cumsum_is_not_constant_across_different_inputs()
     test_local_update_eligibility_trace_matches_forward_index_convention()

@@ -119,6 +119,27 @@ def _score(vec64: torch.Tensor) -> float:
     return float(vec64.norm() / 8.0)
 
 
+def _build_candidates(
+    acc1: torch.Tensor, acc_f: torch.Tensor, c3_cumsum: torch.Tensor
+) -> dict[str, tuple[float, torch.Tensor]]:
+    """构造本拍三路竞争候选（修法d，2026-09-24 总裁已批准修改措施，反事实证据
+    见 chendong_n0_score_fairness_probe.py：真跑3种子80拍循环，现稿口径
+    (C1/C2用累计脉冲计数、C3用当拍瞬时向量) vs 统一口径(三路都用累计量)选出
+    的黑板竞争赢家，24-29%的拍次不一致——量级不小，值得修）。
+
+    此前 C3 用 `c3_vec`（当拍瞬时向量，latency单脉冲编码下每拍只有1维非零，
+    极度稀疏）打分和取值，跟 C1/C2 用累计脉冲计数（随拍数增长、多维非零）
+    量纲和信息量都不对等，C3 在竞争里天然处于劣势。改成 C3 也用累计量
+    `c3_cumsum`（修法a已经算好的、按发放时刻加权的累计和，本身携带输入
+    信息）参与打分和取值，三路统一为"累计"口径。
+    """
+    return {
+        "C1": (_score(acc1.squeeze(0) if acc1.dim() > 1 else acc1), acc1.squeeze(0) if acc1.dim() > 1 else acc1),
+        "C2": (_score(acc_f.squeeze(0) if acc_f.dim() > 1 else acc_f), acc_f.squeeze(0) if acc_f.dim() > 1 else acc_f),
+        "C3": (_score(c3_cumsum), c3_cumsum),
+    }
+
+
 def third_factor_signed(acc10: torch.Tensor, y: int) -> float:
     """B6 局部规则第三因子（修法b，2026-09-24 总裁已批准修改措施，公式来源与
     设计理由见设计文档§7.4正文"为什么这里是一个手写公式"一节，不在此重复）。
@@ -292,11 +313,7 @@ def run_one_sample_tick_loop(
         time_weight = 1.0 - t / max(t_steps - 1, 1)  # t=0(早发/强)权重1，t=T-1(晚发/弱)权重0
         c3_cumsum = c3_cumsum + time_weight * c3_vec.detach()
 
-        candidates = {
-            "C1": (_score(acc1.squeeze(0)), acc1.squeeze(0)),
-            "C2": (_score(acc_f.squeeze(0)), acc_f.squeeze(0)),
-            "C3": (_score(c3_vec), c3_vec),
-        }
+        candidates = _build_candidates(acc1, acc_f, c3_cumsum)
         total_candidates += len(candidates)
         stats = blackboard.step(candidates)
         blocked_count += len(stats["blocked"])
