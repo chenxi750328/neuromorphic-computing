@@ -2,6 +2,7 @@
 
 ## 2026-09-25
 
+- 23:20 【自驱唤醒 wake 处理】核盘P0清单1-3（G3甲B未优A/G4 O5+O34已过不烧PL/G5测不清不下单）：均为已裁守住状态，无变化，无需动作。F7（P0-4）：仍⏳等测试沟通/验收，人侧未接，机侧不代办。TR2 VP栏/US-EN（P1可选）跳过。G2−3.4（P3）已归票`ISSUE-20260917-G2-SACCADE-GAP-DEFER`降优先，跳过。**排查发现并修复**：本轮 shell 会话裸`python3`缺torch（`ModuleNotFoundError`），排查确认仓库有`.venv`（torch 2.6.0+cu124），此前多轮训练成功是因shell env曾带venv、本次新会话丢失——**改用`/home/cx/neuromorphic-computing/.venv/bin/python3`**跑通，无功能倒退。**新证据**：顺手核对陈东SYS-M4（P1-8，"L1咿呀非套壳"）依赖链GWT-2，跑`scripts/gwt_mvp_exam.py --stage 2 --gate`→**PASS**（32 writes across M1-M4, T=8），即GWT-2门已过，SYS-M4依赖不再卡；但M4 D1验收判卷脚本本身仍未写（搜索确认无`M4`/`D1`专用judge），非本轮临时改，标记为下一候选任务，不擅自新写判据。跑`neuro-g3g4g5-goal-gate.py --write-latest --promote-milestones`→`already_promoted`（milestones已是最新，无需手改`vcompany/data/neuromorphic-milestones.json`）。继续N0跨进程接着训（进程154，累计154进程3080步）。exam 0.5→0.5，持平
 - 09:20 门禁自动重扫（g3/g4/g5.ok仍True，active_day_count仍15，无实质变化）后继续N0跨进程接着训（进程153，累计153进程3060步）。exam 0.5→0.5，持平
 - 09:13 继续N0跨进程接着训（进程152，累计152进程3040步）。exam 0.5→0.5，持平
 - 09:08 继续N0跨进程接着训（进程151，累计151进程3020步）。exam 0.5→0.5，持平
