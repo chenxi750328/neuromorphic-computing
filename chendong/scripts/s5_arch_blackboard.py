@@ -111,6 +111,14 @@ class Blackboard:
         w = scores / (scores.sum() + 1e-8)
         return (self.slot_vec[idx, :64] * w.unsqueeze(-1)).sum(dim=0)
 
+    def top_slot64(self) -> torch.Tensor:
+        """当拍分最高的那个亮槽的原始 64 维内容（未经加权混合），给答案头读干净事实。"""
+        if not bool(self.slot_active.any()):
+            return torch.zeros(64)
+        idx = self.slot_active.nonzero(as_tuple=False).view(-1)
+        best = idx[int(self.slot_score[idx].argmax())]
+        return self.slot_vec[best, :64].clone()
+
 
 def _score(vec64: torch.Tensor) -> float:
     return float(vec64.norm() / 8.0)
@@ -307,6 +315,7 @@ def run_one_sample_tick_loop(
     answer_head=None,
     answer_text: str | None = None,
     answer_extra: torch.Tensor | None = None,
+    answer_slot_extra: bool = False,
 ) -> dict:
     """跑一条样本的 8 拍全局循环，返回 WS-LIVE / NG-LIVE 统计与 20 类累计 logits。
 
@@ -396,7 +405,11 @@ def run_one_sample_tick_loop(
         spk10, mem10 = b10.step(r64, mem10)
         logits_ans = None
         if answer_head is not None:
-            logits_ans = answer_head.scores(r64, t, answer_prev, answer_extra)
+            extra_t = answer_extra
+            if answer_slot_extra:
+                slot = blackboard.top_slot64().reshape(1, -1)
+                extra_t = slot if extra_t is None else torch.cat([extra_t, slot], dim=-1)
+            logits_ans = answer_head.scores(r64, t, answer_prev, extra_t)
             _spk_ans, mem_ans = answer_head.lif(logits_ans, mem_ans)
             sym_t = int(logits_ans.argmax(dim=-1).item())
             answer_ids.append(sym_t)

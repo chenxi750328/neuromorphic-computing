@@ -36,6 +36,7 @@ def main() -> None:
     m_idfp = re.search(r"-idfp([0-9.]+)", suffix)
     idf_pow = float(m_idfp.group(1)) if m_idfp else 1.0
     front = "hash" if "-hash" in suffix else ("charmix" if "-charmix" in suffix else "char")
+    slot_extra = "-slot" in suffix
     tag = f"n0-answer-spell-20261002-seed{seed}-e{epochs}{suffix}"
     new = DATA / "body" / f"{tag}.pt"
     report = OUTBOX / f"{tag}.json"
@@ -50,6 +51,7 @@ def main() -> None:
         contrast_w=contrast_w,
         contrast_margin=contrast_margin,
         idf_pow=idf_pow,
+        slot_extra=slot_extra,
     )
     state = trained.pop("state")
     new.parent.mkdir(parents=True, exist_ok=True)
@@ -66,8 +68,10 @@ def main() -> None:
     b15.load_state_dict(state["b15"])
     head = AnswerReadout(state["symbols"], extra_dim=int(state.get("extra_dim", 0)))
     head.load_state_dict(state["answer_head"])
-    exam_all = _acc_full_arch(stage1, b6, b10, b14, b15, rows, "exam", head)
-    teach_all = _acc_full_arch(stage1, b6, b10, b14, b15, rows, "teach", head)
+    _slot = bool(state.get("slot_extra", False))
+    _uf = bool(state.get("use_front", True))
+    exam_all = _acc_full_arch(stage1, b6, b10, b14, b15, rows, "exam", head, slot_extra=_slot, use_front=_uf)
+    teach_all = _acc_full_arch(stage1, b6, b10, b14, b15, rows, "teach", head, slot_extra=_slot, use_front=_uf)
     after = OLD.stat().st_mtime_ns
     if before != after:
         raise SystemExit("old checkpoint mtime changed")
@@ -81,6 +85,7 @@ def main() -> None:
         "checkpoint": new.name,
         "class_weighted": "-w" in suffix,
         "front": front,
+        "slot_extra": slot_extra,
         "contrast_w": contrast_w,
         "contrast_margin": contrast_margin,
         "idf_pow": idf_pow,

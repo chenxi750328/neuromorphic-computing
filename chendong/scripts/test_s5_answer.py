@@ -261,6 +261,46 @@ def test_outer_loop_keeps_the_front_end_gradient_path_to_the_answer_head() -> No
     assert seen_requires_grad(True) is False, "detach 开关应把前端电流切断梯度"
 
 
+def test_slot_extra_feeds_the_top_slot_content_to_the_head() -> None:
+    """answer_slot_extra 时，头每拍多读一份「当拍最高分亮槽的原始内容」。"""
+    from s5_vocab import build_vocab
+    from chendong_n0_full_arch_train import _fresh_same_arch
+
+    rows = _facts()
+    vocab = build_vocab([r["teach"] for r in rows])
+    s1, b6, b10, b14, b15, *_ = _fresh_same_arch(0, vocab, "char")
+    head = AnswerReadout(answer_symbols(rows), extra_dim=128)  # 64 前端 + 64 亮槽
+    seen: dict[str, int] = {}
+    orig = head.scores
+
+    def spy(r64, t, prev=None, extra=None):
+        if extra is not None:
+            seen["dim"] = int(extra.shape[-1])
+        return orig(r64, t, prev, extra)
+
+    head.scores = spy  # type: ignore[assignment]
+    v = s1._b1a_b2a_b3(rows[0]["teach"], torch.device("cpu"))
+    run_outer_loop(
+        v, b6, b10, b14, b15, lambda: make_b5_lif(beta=0.9), Blackboard(),
+        y=None, teach=True, k_loop=6, answer_head=head, answer_text=rows[0]["answer"],
+        answer_slot_extra=True,
+    )
+    assert seen.get("dim") == 128
+
+
+def test_blackboard_top_slot_is_the_highest_scoring_active_slot() -> None:
+    bb = Blackboard()
+    bb.slot_vec[3, :64] = torch.ones(64)
+    bb.slot_score[3] = 0.2
+    bb.slot_active[3] = True
+    bb.slot_vec[5, :64] = torch.full((64,), 2.0)
+    bb.slot_score[5] = 0.9
+    bb.slot_active[5] = True
+    top = bb.top_slot64()
+    assert float(top[0]) == 2.0  # 取最高分那条，不是加权平均
+    assert float(bb.broadcast64()[0]) != 2.0
+
+
 def test_front_contrast_loss_is_optimizable_through_the_encoder() -> None:
     """显式对比约束要能反传到前端编码器（syn），把 loss 压下去。"""
     from s5_vocab import build_vocab
@@ -328,4 +368,6 @@ if __name__ == "__main__":
     test_outer_loop_keeps_the_front_end_gradient_path_to_the_answer_head()
     test_front_contrast_loss_is_optimizable_through_the_encoder()
     test_front_contrast_margin_pushes_the_nearest_other_teach_down()
+    test_slot_extra_feeds_the_top_slot_content_to_the_head()
+    test_blackboard_top_slot_is_the_highest_scoring_active_slot()
     print("PASS")
