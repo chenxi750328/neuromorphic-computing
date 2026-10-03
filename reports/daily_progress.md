@@ -2,6 +2,7 @@
 
 ## 2026-10-03
 
+- 18:22 查换问法首字。探针 `chendong/scripts/chendong_n0_answer_first_char_probe.py`：首字对 10/20。突触在第 0 拍偏高频字（北京广播离自己教句 0.87 首字仍出「3」）；部分事实考卷广播离别的教句更近（f08 7 最近 f13 0.62、自己 0.54）。证据 `chendong/data/outbox/n0-answer-first-char-probe.json`。推进面，09-29 检查点未改。
 - 18:10 自驱唤醒收工。看板非套壳接上真字头：`chendong_n0_board_ask.py` 改成整份装今天训好的写字网（body+字头），不再拿 09-29 body 配没训过的字头；多带 `trained_head` 照实标。「水的沸点是多少度」写「10」、「光速是多少」写「30」，不再是类别号；`test_chendong_n0_board_ask.py` 通过。P0 1–3 核盘无新动作（G3 甲 B 不优于 A、乙换问法 0.5 回考 0；G4 不烧 PL 未交网；G5 测不清不下单）。F7 未重开 PR，SYS-M4 D1 判据未定稿不解锁。09-29 检查点未改。
 - 18:01 带「上一拍写的字」训 80 遍（`-prev`）：教句 17/20（原 11/20），「4」→「44」那类基本没了；换问法仍 4/20（8、1、60、32）；回头考 0.0。存 `chendong/data/body/n0-answer-spell-20261002-seed0-e80-prev.pt`，证据 `chendong/data/outbox/n0-answer-spell-20261002-seed0-e80-prev.json`。推进面。09-29 检查点未改。下一刀是换问法首字。
 - 17:56 240 遍长训换问法 2/20、教句 9/20，比 80 遍更差，确认「写完一个字不停」是结构不是欠训。修法落地：答案突触每拍输入再拼「上一拍写的字」独热，教喂卷上字、考喂自己刚写的字。`test_s5_answer.py` 加两条通过。证据 `chendong/data/outbox/n0-answer-spell-20261002-seed0-e240-margin240.json`。09-29 检查点未改。已起 80 遍 `-prev` 训练。
