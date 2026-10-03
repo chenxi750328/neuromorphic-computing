@@ -23,7 +23,8 @@ OLD = DATA / "body" / "n0-full-arch-rerun-20260929-seed0-char.pt"
 def main() -> None:
     epochs = int(sys.argv[1]) if len(sys.argv) > 1 else 40
     suffix = sys.argv[2] if len(sys.argv) > 2 else ""
-    tag = f"n0-answer-spell-20261002-seed0-e{epochs}{suffix}"
+    seed = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    tag = f"n0-answer-spell-20261002-seed{seed}-e{epochs}{suffix}"
     new = DATA / "body" / f"{tag}.pt"
     report = OUTBOX / f"{tag}.json"
     before = OLD.stat().st_mtime_ns
@@ -31,14 +32,14 @@ def main() -> None:
     first, second = rows[:10], rows[10:]
     vocab = build_vocab([r["teach"] for r in rows])
     trained = _run_protocol(
-        0, vocab, first, second, "char", keep_state=True, epochs=epochs,
+        seed, vocab, first, second, "char", keep_state=True, epochs=epochs,
         class_weighted="-w" in suffix,
     )
     state = trained.pop("state")
     new.parent.mkdir(parents=True, exist_ok=True)
     torch.save(state, new)
 
-    stage1, b6, b10, b14, b15, _opt, _opt_wh, _device = _fresh_same_arch(0, vocab, "char")
+    stage1, b6, b10, b14, b15, _opt, _opt_wh, _device = _fresh_same_arch(seed, vocab, "char")
     stage1.load_state_dict(state["stage1"])
     b6.load_state_dict(state["b6"])
     b10.load_state_dict(state["b10"])
@@ -55,8 +56,9 @@ def main() -> None:
         "schema": "n0-answer-spell-train-v0",
         "has_neural_substrate": False,
         "official_gate": False,
-        "note": "推进面。从初值按写字损失训种子 0。不是官方门小读出。",
+        "note": "推进面。从初值按写字损失训一个种子。不是官方门小读出。",
         "epochs": epochs,
+        "seed": seed,
         "checkpoint": new.name,
         "class_weighted": "-w" in suffix,
         "old_checkpoint_mtime_unchanged": True,
