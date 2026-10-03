@@ -1,7 +1,12 @@
 # 类脑 · 日进展（陈正共）
 
+## 2026-10-04
+
+- 01:25 自驱唤醒核盘。**P0 1–3 守**：G3 活跃日 **24**（含 10-04）/L0 rc=0/书面无网 → ✅；G4 N0 门 `has_neural_substrate=false`/O5=`PASS`/小读出 0.37625 → 不烧 PL、未交网；G5 四格「测不清」/Lava 0.10.0 ≠ 片上 → 不下单。证据 `data/g3g4g5-goal-gate-latest.json`（01:05）。**P0 4 核出陈旧项并更正**：backlog 长期写「F7 未重开 PR」，实际 **F7 功能早在 2026-08-05 已重合并入 main**——#22（09:21）TEST 未过先合 → #24（09:43）回退 → **#26（15:14）重合并**（`c49ed50`「恢复 F7 PL fc+LIF 入链（TEST已过，合规重合）」）。机读复核：F7 tip `e4d410b` 已是 `origin/main` 祖先；`fpga/rtl/linear_mac.v`、`scripts/phase4_fpga_rb_fullnet_pl_fc_gate.py`、证据 JSON 三件均在 main，其后无 revert。`neuro-pre-merge-ipd-gate.py --wo WO-TEST-NEURO-F7-PL-FC --gate` → **PASS**（awaiting_acceptance，dispatch-check PASS @ 08-05）。结论：机侧「重开 PR」已完成，剩人工验收/关单（4 张 WO 仍 awaiting_acceptance）。**P1 SYS-M4**：board **非套壳已过**（`test_chendong_n0_board_ask.py` PASS，装 `n0-answer-spell-...-ctr0.3.pt`）；L1 咿呀「机判」仍无判据（只有 L0 机判 `l0_grade_latest.json` pass 4/4，无 L1 卷/判分脚本）→ 不擅自新造判据，仍待验。09-29 09:27:16 检查点未改，基底 false。
+
 ## 2026-10-03
 
+- 23:05 转答案头侧，试「每拍多读一眼当拍最高分亮槽的原始内容（干净事实向量）」并**否掉**。给 `AnswerReadout` 加 `answer_slot_extra`（黑板加 `top_slot64()`，取最高分亮槽未加权混合的 64 维），头输入 = 广播 + 亮槽（slot-only）。种子0 ctr0.3+slot 实测 exam **0.35**/teach 0.65/retest **0.40** < 基线 ctr0.3 的 0.60/0.75/0.90。原因：亮槽是强信号，头过度依赖它，当拍最高分亮槽落在近邻事实时反被带错。`-slot` 保留为默认关闭旋钮；加 `answer_use_front` 区分 aux/slot 布局；加 2 单测全绿。推进面，09-29 检查点未改。
 - 23:20 对比 ctr0.3 从 3 种子扩到 **5 种子**（补跑 3/4 + 基线对照）复核方差。均值：基线 exam **6.0/20**/teach 0.75/retest 0.32；**ctr0.3 exam 8.6/20**/teach 0.71/**retest 0.54**。逐种子 exam 基线 0.30/0.30/0.35/0.25/0.30，ctr0.3 0.60/0.20/0.50/0.45/0.40 → **4/5 种子更优**，换问法 +0.13、回头考 +0.22、教句 -0.04。**增益稳健**，是本线唯一净收益配置。推进面，09-29 检查点未改。
 - 23:00 试「字袋+n-gram 相加」前端（`front="charmix"`），**否掉**：种子0 ctr0.3 exam **0.45**/teach 0.75/retest 0.70 < 纯 char 0.60/0.75/0.90。编码前端侧五种（aux/对比/边距/idf锐化/hash与charmix）**只有对比 w=0.3 净收益**，下一步转答案头侧。推进面，09-29 检查点未改。
 - 22:45 换 n-gram 前端（`front="hash"`），**否掉**：种子0 ctr0.3 exam **0.35**/teach 0.70/retest 0.70 < char 0.60/0.75/0.90。hash 固定不可学，char 臂嵌入可学更优。`-hash` 保留旋钮。推进面，09-29 检查点未改。
