@@ -11,7 +11,7 @@ from s5_b4_latency import make_b5_lif
 CKPT_NAME = "n0-full-arch-rerun-20260929-seed0-char.pt"
 # 写字那一步练出来的整网（body + 字头一起）。看板要用它才写得出字，
 # 09-29 那份 body 没有配过字头。这是推进面，不是官方门。
-SPELL_CKPT = "n0-answer-spell-20261002-seed1-e80-prev-w-ctr0.3-ctrspk.pt"
+SPELL_CKPT = "n0-answer-spell-20261002-seed2-e80-prev-w-ctr0.5-ctrspk-ctr2.pt"
 FALLBACK_CKPT = CKPT_NAME
 _CACHE: dict | None = None
 
