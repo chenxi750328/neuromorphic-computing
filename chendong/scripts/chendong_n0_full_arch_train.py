@@ -277,10 +277,12 @@ def _run_protocol(
     keep_state: bool = False,
     epochs: int | None = None,
     class_weighted: bool = False,
+    extra_dim: int = 0,
+    aux_detach: bool = False,
 ) -> dict:
     """同一套步骤：先教前 10、读出对照走 gate 轨、再冻旧行加 EWC 教后 10。front 只换 B2a。"""
     stage1, b6, b10, b14, b15, opt_wp, opt_wh, device = _fresh_same_arch(seed, vocab, front)
-    answer_head = AnswerReadout(answer_symbols(first + second), extra_dim=64)
+    answer_head = AnswerReadout(answer_symbols(first + second), extra_dim=int(extra_dim))
     if class_weighted:
         from s5_answer import symbol_weights
 
@@ -309,6 +311,7 @@ def _run_protocol(
                 train_wp_opt=opt_wp, train_wh_opt=opt_wh, update_wg=True,
                 write_log=write_log, wh_cap_supervise=True,
                 answer_head=answer_head, answer_text=rec["answer"],
+                answer_extra_detach=aux_detach,
             )
             consolidate_sentence(b6, b10, bb, write_log[n_log:])
             _absorb(live, out)
@@ -343,6 +346,7 @@ def _run_protocol(
             v, b6, b10, b14, b15, lambda: make_b5_lif(beta=0.9), bb,
             y=None, teach=False, k_loop=6,
             answer_head=answer_head, answer_text=rec["answer"],
+            answer_extra_detach=aux_detach,
         )
         loss = out["answer_loss"]
         bce = wh_cap_bce(v, b6, b10, b14, b15, lambda: make_b5_lif(beta=0.9))
@@ -378,6 +382,7 @@ def _run_protocol(
                 write_log=write_log_stage2, wh_cap_supervise=True,
                 ewc={"fisher": fisher, "theta_star": theta_star, "lambda": LAMBDA_EWC, "named_params": named_ewc},
                 answer_head=answer_head, answer_text=rec["answer"],
+                answer_extra_detach=aux_detach,
             )
             consolidate_sentence(b6, b10, bb, write_log_stage2[n_log:])
             _absorb(live, out)

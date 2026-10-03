@@ -20,6 +20,7 @@ from s5_answer import (
     encode_answer,
 )
 from s5_arch_blackboard import B6FastLayer, B10Readout, Blackboard, run_one_sample_tick_loop
+from s5_arch_outer_loop import B14Proposition, B15OuterLoop, run_outer_loop
 from s5_b4_latency import make_b5_lif
 
 
@@ -227,6 +228,39 @@ def test_tick_loop_threads_the_aux_front_end_into_the_answer_loss() -> None:
     assert abs(loss_of(v) - loss_of(torch.ones_like(v))) > 1e-4
 
 
+def test_outer_loop_keeps_the_front_end_gradient_path_to_the_answer_head() -> None:
+    """默认把前端电流「接上」给答案头：写字损失会顺这条反传路塑前端编码（换问法增益来源）。
+    `answer_extra_detach=True` 是只作对照的开关，detach 掉增益消失。"""
+    from s5_vocab import build_vocab
+    from chendong_n0_full_arch_train import _fresh_same_arch
+
+    rows = _facts()
+    vocab = build_vocab([r["teach"] for r in rows])
+
+    def seen_requires_grad(detach: bool) -> bool | None:
+        s1, b6, b10, b14, b15, *_ = _fresh_same_arch(0, vocab, "char")
+        head = AnswerReadout(answer_symbols(rows), extra_dim=64)
+        seen: dict[str, bool] = {}
+        orig = head.scores
+
+        def spy(r64, t, prev=None, extra=None):
+            if extra is not None:
+                seen["requires_grad"] = bool(extra.requires_grad)
+            return orig(r64, t, prev, extra)
+
+        head.scores = spy  # type: ignore[assignment]
+        v = s1._b1a_b2a_b3(rows[0]["teach"], torch.device("cpu"))
+        run_outer_loop(
+            v, b6, b10, b14, b15, lambda: make_b5_lif(beta=0.9), Blackboard(),
+            y=None, teach=True, k_loop=6, answer_head=head, answer_text=rows[0]["answer"],
+            answer_extra_detach=detach,
+        )
+        return seen.get("requires_grad")
+
+    assert seen_requires_grad(False) is True, "默认接上，前端电流带梯度"
+    assert seen_requires_grad(True) is False, "detach 开关应把前端电流切断梯度"
+
+
 if __name__ == "__main__":
     test_content_tick_must_clear_stop_by_one()
     test_symbol_table_ends_with_stop_and_covers_every_answer()
@@ -239,4 +273,5 @@ if __name__ == "__main__":
     test_tick_loop_applies_class_weight_to_answer_loss()
     test_aux_front_end_changes_the_scores_at_the_same_tick()
     test_tick_loop_threads_the_aux_front_end_into_the_answer_loss()
+    test_outer_loop_keeps_the_front_end_gradient_path_to_the_answer_head()
     print("PASS")

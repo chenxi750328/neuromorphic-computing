@@ -337,6 +337,7 @@ def run_outer_loop(
     online_ce: bool = False,
     answer_head=None,
     answer_text: str | None = None,
+    answer_extra_detach: bool = False,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
@@ -395,7 +396,9 @@ def run_outer_loop(
             online_opt=train_wp_opt,
             answer_head=answer_head,
             answer_text=answer_text,
-            answer_extra=v64_initial,
+            # 前端电流给答案头读。默认接上（不 detach）：写字损失会顺这条反传路塑前端编码，
+            # 实测这是换问法 6/20→9/20 的来源。detach 掉则增益消失（掉到 4/20），只作对照开关。
+            answer_extra=v64_initial.detach() if answer_extra_detach else v64_initial,
         )
         last_logits = stats["acc10_logits"]
         last_answer_loss = stats["answer_loss"]

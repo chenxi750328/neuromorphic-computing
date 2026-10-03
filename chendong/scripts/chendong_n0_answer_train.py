@@ -33,7 +33,8 @@ def main() -> None:
     vocab = build_vocab([r["teach"] for r in rows])
     trained = _run_protocol(
         seed, vocab, first, second, "char", keep_state=True, epochs=epochs,
-        class_weighted="-w" in suffix,
+        class_weighted="-w" in suffix, extra_dim=64 if "-aux" in suffix else 0,
+        aux_detach="-auxd" in suffix,
     )
     state = trained.pop("state")
     new.parent.mkdir(parents=True, exist_ok=True)
