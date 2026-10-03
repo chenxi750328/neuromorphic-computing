@@ -268,6 +268,21 @@ def ewc_named_params(stage1, b10, b14, b15, front: str) -> dict:
     return named
 
 
+def _front_contrast_loss(stage1, rows: list[dict], device, tau: float = 0.07) -> torch.Tensor:
+    """把前端编码器拉成「考卷问法的电流靠近自己的教句、远离别人的教句」。
+
+    前端电流已 L2 归一，余弦就是点积。每个考卷问法对全部教句做 softmax，
+    正样本是自己那条。对称一项（教句找自己考卷）一起算。
+    """
+    teach = torch.stack([stage1._b1a_b2a_b3(r["teach"], device).squeeze(0) for r in rows])
+    exam = torch.stack([stage1._b1a_b2a_b3(r["exam"], device).squeeze(0) for r in rows])
+    teach = F.normalize(teach, dim=-1)
+    exam = F.normalize(exam, dim=-1)
+    labels = torch.arange(len(rows))
+    logits = (exam @ teach.t()) / tau
+    return F.cross_entropy(logits, labels) + F.cross_entropy(logits.t(), labels)
+
+
 def _run_protocol(
     seed: int,
     vocab,
@@ -279,6 +294,7 @@ def _run_protocol(
     class_weighted: bool = False,
     extra_dim: int = 0,
     aux_detach: bool = False,
+    contrast_w: float = 0.0,
 ) -> dict:
     """同一套步骤：先教前 10、读出对照走 gate 轨、再冻旧行加 EWC 教后 10。front 只换 B2a。"""
     stage1, b6, b10, b14, b15, opt_wp, opt_wh, device = _fresh_same_arch(seed, vocab, front)
@@ -321,6 +337,11 @@ def _run_protocol(
             epoch_sent += 1
         live["m_epoch_means"].append(epoch_abs / epoch_n if epoch_n else 0.0)
         live["surprise_epoch_means"].append(epoch_surp / epoch_sent if epoch_sent else 0.0)
+        if contrast_w > 0:
+            # 显式把前端编码拉成「同事实近、异事实远」，不再只靠写字损失间接去塑。
+            opt_wp.zero_grad(set_to_none=True)
+            (_front_contrast_loss(stage1, first, device) * contrast_w).backward()
+            opt_wp.step()
 
     exam_first_pre = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head)
     consol = run_dual_track_consolidation(b10, write_log)

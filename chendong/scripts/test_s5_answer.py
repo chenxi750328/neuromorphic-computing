@@ -261,6 +261,26 @@ def test_outer_loop_keeps_the_front_end_gradient_path_to_the_answer_head() -> No
     assert seen_requires_grad(True) is False, "detach 开关应把前端电流切断梯度"
 
 
+def test_front_contrast_loss_is_optimizable_through_the_encoder() -> None:
+    """显式对比约束要能反传到前端编码器（syn），把 loss 压下去。"""
+    from s5_vocab import build_vocab
+    from chendong_n0_full_arch_train import _fresh_same_arch, _front_contrast_loss
+
+    rows = _facts()
+    vocab = build_vocab([r["teach"] for r in rows])
+    s1, *_ = _fresh_same_arch(0, vocab, "char")
+    opt = torch.optim.Adam(s1.syn.parameters(), lr=0.05)
+    dev = torch.device("cpu")
+    before = float(_front_contrast_loss(s1, rows, dev))
+    for _ in range(20):
+        opt.zero_grad(set_to_none=True)
+        loss = _front_contrast_loss(s1, rows, dev)
+        loss.backward()
+        opt.step()
+    after = float(_front_contrast_loss(s1, rows, dev))
+    assert after < before - 1e-3
+
+
 if __name__ == "__main__":
     test_content_tick_must_clear_stop_by_one()
     test_symbol_table_ends_with_stop_and_covers_every_answer()
@@ -274,4 +294,5 @@ if __name__ == "__main__":
     test_aux_front_end_changes_the_scores_at_the_same_tick()
     test_tick_loop_threads_the_aux_front_end_into_the_answer_loss()
     test_outer_loop_keeps_the_front_end_gradient_path_to_the_answer_head()
+    test_front_contrast_loss_is_optimizable_through_the_encoder()
     print("PASS")

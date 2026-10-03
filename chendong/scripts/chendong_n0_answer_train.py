@@ -6,6 +6,8 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 import sys
 from datetime import datetime, timezone
 
@@ -24,6 +26,11 @@ def main() -> None:
     epochs = int(sys.argv[1]) if len(sys.argv) > 1 else 40
     suffix = sys.argv[2] if len(sys.argv) > 2 else ""
     seed = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    m_ctr = re.search(r"-ctr([0-9.]+)", suffix)
+    if m_ctr:
+        contrast_w = float(m_ctr.group(1))
+    else:
+        contrast_w = float(os.environ.get("NEURO_CONTRAST_W", "1.0")) if "-ctr" in suffix else 0.0
     tag = f"n0-answer-spell-20261002-seed{seed}-e{epochs}{suffix}"
     new = DATA / "body" / f"{tag}.pt"
     report = OUTBOX / f"{tag}.json"
@@ -35,6 +42,7 @@ def main() -> None:
         seed, vocab, first, second, "char", keep_state=True, epochs=epochs,
         class_weighted="-w" in suffix, extra_dim=64 if "-aux" in suffix else 0,
         aux_detach="-auxd" in suffix,
+        contrast_w=contrast_w,
     )
     state = trained.pop("state")
     new.parent.mkdir(parents=True, exist_ok=True)
@@ -62,6 +70,7 @@ def main() -> None:
         "seed": seed,
         "checkpoint": new.name,
         "class_weighted": "-w" in suffix,
+        "contrast_w": contrast_w,
         "old_checkpoint_mtime_unchanged": True,
         "exam_spell": exam_all,
         "teach_spell": teach_all,
