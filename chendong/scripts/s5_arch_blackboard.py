@@ -306,6 +306,7 @@ def run_one_sample_tick_loop(
     online_opt: torch.optim.Optimizer | None = None,
     answer_head=None,
     answer_text: str | None = None,
+    answer_extra: torch.Tensor | None = None,
 ) -> dict:
     """跑一条样本的 8 拍全局循环，返回 WS-LIVE / NG-LIVE 统计与 20 类累计 logits。
 
@@ -395,7 +396,7 @@ def run_one_sample_tick_loop(
         spk10, mem10 = b10.step(r64, mem10)
         logits_ans = None
         if answer_head is not None:
-            logits_ans = answer_head.scores(r64, t, answer_prev)
+            logits_ans = answer_head.scores(r64, t, answer_prev, answer_extra)
             _spk_ans, mem_ans = answer_head.lif(logits_ans, mem_ans)
             sym_t = int(logits_ans.argmax(dim=-1).item())
             answer_ids.append(sym_t)

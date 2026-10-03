@@ -11,7 +11,7 @@ from s5_b4_latency import make_b5_lif
 CKPT_NAME = "n0-full-arch-rerun-20260929-seed0-char.pt"
 # 写字那一步练出来的整网（body + 字头一起）。看板要用它才写得出字，
 # 09-29 那份 body 没有配过字头。这是推进面，不是官方门。
-SPELL_CKPT = "n0-answer-spell-20261002-seed0-e80-prev-w.pt"
+SPELL_CKPT = "n0-answer-spell-20261002-seed2-e80-prev-w-aux.pt"
 FALLBACK_CKPT = CKPT_NAME
 _CACHE: dict | None = None
 
@@ -38,7 +38,7 @@ def _net(seed: int = 0, ckpt: str = SPELL_CKPT) -> dict:
     if "answer_head" in blob and "symbols" in blob:
         from s5_answer import AnswerReadout
 
-        head = AnswerReadout(blob["symbols"])
+        head = AnswerReadout(blob["symbols"], extra_dim=int(blob.get("extra_dim", 0)))
         head.load_state_dict(blob["answer_head"])
         head.eval()
     _CACHE = {
@@ -63,7 +63,7 @@ def _answer_head(rows: list[dict], seed: int = 0, ckpt: str = SPELL_CKPT):
         return net["head"]
     from s5_answer import AnswerReadout, answer_symbols
 
-    head = AnswerReadout(answer_symbols(rows))
+    head = AnswerReadout(answer_symbols(rows), extra_dim=64)
     head.eval()
     return head
 

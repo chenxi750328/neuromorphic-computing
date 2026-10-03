@@ -95,28 +95,43 @@ def decode_answer(ids: list[int], symbols: list[str]) -> str:
 
 
 class AnswerReadout(nn.Module):
-    """答案突触：每一拍输入是广播拼拍号，电流的 argmax 就是这一拍写出的字。"""
+    """答案突触：每一拍输入是广播拼拍号，电流的 argmax 就是这一拍写出的字。
 
-    def __init__(self, symbols: list[str], t_steps: int = T_STEPS, beta: float = 0.9) -> None:
+    extra_dim>0 时，每一拍还多读一份「原句的前端电流」（64 维）。前端电流里事实最全
+    （同事实 0.702 / 跨事实 0.059、最近邻命中 18/20），黑板广播混合后跨事实被抬到 0.512。
+    答案突触除读广播，再读一眼原句，就是给它一个不经过黑板混合的事实入口。
+    """
+
+    def __init__(
+        self, symbols: list[str], t_steps: int = T_STEPS, beta: float = 0.9, extra_dim: int = 0
+    ) -> None:
         super().__init__()
         import snntorch as snn
 
         self.symbols = list(symbols)
         self.t_steps = t_steps
+        self.extra_dim = int(extra_dim)
         # 按字频的类别权重，压高频字。训练时由调用方设（symbol_weights），考试用不到。
         self.class_weight: torch.Tensor | None = None
-        # 输入 = 广播 64 + 拍号 t_steps + 上一拍写的字（字表维独热，第一拍前全零）
-        self.fc = nn.Linear(64 + t_steps + len(symbols), len(symbols))
+        # 输入 = 广播 64 + 拍号 t_steps + 上一拍写的字（字表维独热，第一拍前全零）+ 可选原句 64
+        self.fc = nn.Linear(64 + t_steps + len(symbols) + self.extra_dim, len(symbols))
         self.lif = snn.Leaky(beta=beta)
 
     def init_state(self) -> torch.Tensor:
         return self.lif.init_leaky()
 
-    def scores(self, r64: torch.Tensor, t: int, prev=None) -> torch.Tensor:
+    def scores(self, r64: torch.Tensor, t: int, prev=None, extra=None) -> torch.Tensor:
         if r64.dim() == 1:
             r64 = r64.unsqueeze(0)
         pos = r64.new_zeros(r64.shape[0], self.t_steps)
         pos[:, t] = 1.0
         if prev is None:
             prev = r64.new_zeros(r64.shape[0], len(self.symbols))
-        return self.fc(torch.cat([r64, pos, prev], dim=-1))
+        parts = [r64, pos, prev]
+        if self.extra_dim:
+            if extra is None:
+                extra = r64.new_zeros(r64.shape[0], self.extra_dim)
+            elif extra.dim() == 1:
+                extra = extra.unsqueeze(0)
+            parts.append(extra)
+        return self.fc(torch.cat(parts, dim=-1))

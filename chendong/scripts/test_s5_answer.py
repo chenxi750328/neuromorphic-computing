@@ -195,6 +195,38 @@ def test_tick_loop_applies_class_weight_to_answer_loss() -> None:
     assert abs(loss_of(False) - loss_of(True)) > 1e-3
 
 
+def test_aux_front_end_changes_the_scores_at_the_same_tick() -> None:
+    symbols = answer_symbols(_facts())
+    torch.manual_seed(0)
+    head = AnswerReadout(symbols, extra_dim=64)
+    r = torch.randn(64)
+    a = head.scores(r, 1, None, torch.zeros(1, 64))
+    b = head.scores(r, 1, None, torch.ones(1, 64))
+    assert not torch.allclose(a, b)
+
+
+def test_tick_loop_threads_the_aux_front_end_into_the_answer_loss() -> None:
+    """答案突触多读的那份原句前端电流，必须真的进到每一拍损失里。"""
+    from s5_vocab import build_vocab
+    from chendong_n0_full_arch_train import _fresh_same_arch
+
+    rows = _facts()
+    vocab = build_vocab([r["teach"] for r in rows])
+    s1, b6, b10, b14, b15, *_ = _fresh_same_arch(0, vocab, "char")
+    v = s1._b1a_b2a_b3(rows[0]["teach"], torch.device("cpu"))
+
+    def loss_of(extra: torch.Tensor) -> float:
+        head = AnswerReadout(answer_symbols(rows), extra_dim=64)
+        st = run_one_sample_tick_loop(
+            v, b6, b10, Blackboard(), make_b5_lif(beta=0.9),
+            y=None, teach=True, t_steps=8, answer_head=head,
+            answer_text=rows[0]["answer"], answer_extra=extra,
+        )
+        return float(st["answer_loss"])
+
+    assert abs(loss_of(v) - loss_of(torch.ones_like(v))) > 1e-4
+
+
 if __name__ == "__main__":
     test_content_tick_must_clear_stop_by_one()
     test_symbol_table_ends_with_stop_and_covers_every_answer()
@@ -205,4 +237,6 @@ if __name__ == "__main__":
     test_head_can_stop_after_one_char_using_the_previous_symbol()
     test_tick_loop_loss_hits_the_answer_synapse_not_the_class_head()
     test_tick_loop_applies_class_weight_to_answer_loss()
+    test_aux_front_end_changes_the_scores_at_the_same_tick()
+    test_tick_loop_threads_the_aux_front_end_into_the_answer_loss()
     print("PASS")

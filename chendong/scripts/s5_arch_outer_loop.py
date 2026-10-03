@@ -395,6 +395,7 @@ def run_outer_loop(
             online_opt=train_wp_opt,
             answer_head=answer_head,
             answer_text=answer_text,
+            answer_extra=v64_initial,
         )
         last_logits = stats["acc10_logits"]
         last_answer_loss = stats["answer_loss"]

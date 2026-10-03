@@ -45,7 +45,7 @@ def main() -> None:
     b10.load_state_dict(state["b10"])
     b14.load_state_dict(state["b14"])
     b15.load_state_dict(state["b15"])
-    head = AnswerReadout(state["symbols"])
+    head = AnswerReadout(state["symbols"], extra_dim=int(state.get("extra_dim", 0)))
     head.load_state_dict(state["answer_head"])
     exam_all = _acc_full_arch(stage1, b6, b10, b14, b15, rows, "exam", head)
     teach_all = _acc_full_arch(stage1, b6, b10, b14, b15, rows, "teach", head)

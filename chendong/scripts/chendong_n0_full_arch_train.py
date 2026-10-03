@@ -280,7 +280,7 @@ def _run_protocol(
 ) -> dict:
     """同一套步骤：先教前 10、读出对照走 gate 轨、再冻旧行加 EWC 教后 10。front 只换 B2a。"""
     stage1, b6, b10, b14, b15, opt_wp, opt_wh, device = _fresh_same_arch(seed, vocab, front)
-    answer_head = AnswerReadout(answer_symbols(first + second))
+    answer_head = AnswerReadout(answer_symbols(first + second), extra_dim=64)
     if class_weighted:
         from s5_answer import symbol_weights
 
@@ -453,6 +453,7 @@ def _run_protocol(
             "answer_head": answer_head.state_dict(),
             "symbols": list(answer_head.symbols),
             "class_weight": answer_head.class_weight,
+            "extra_dim": int(answer_head.extra_dim),
             "front": front,
             "seed": seed,
         }
@@ -462,7 +463,7 @@ def _run_protocol(
 def _run_joint(seed: int, vocab, rows: list[dict], front: str) -> dict:
     """20 条一次教完，不分前后阶段、不冻结。每一句停后仍整理。只作参照，不进①②③。"""
     stage1, b6, b10, b14, b15, opt_wp, opt_wh, device = _fresh_same_arch(seed, vocab, front)
-    answer_head = AnswerReadout(answer_symbols(rows))
+    answer_head = AnswerReadout(answer_symbols(rows), extra_dim=64)
     opt_wp.add_param_group({"params": list(answer_head.parameters()), "lr": 3e-3, "weight_decay": 0.0})
     first, second = rows[:10], rows[10:]
     write_log: list[dict] = []

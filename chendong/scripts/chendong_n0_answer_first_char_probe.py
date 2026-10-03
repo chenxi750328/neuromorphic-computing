@@ -32,7 +32,7 @@ def _load():
     b10.load_state_dict(st["b10"])
     b14.load_state_dict(st["b14"])
     b15.load_state_dict(st["b15"])
-    head = AnswerReadout(st["symbols"])
+    head = AnswerReadout(st["symbols"], extra_dim=int(st.get("extra_dim", 0)))
     head.load_state_dict(st["answer_head"])
     return rows, s1, b6, b10, b14, b15, head
 
