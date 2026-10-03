@@ -28,6 +28,7 @@ def _load():
     st = torch.load(DATA / "body" / CKPT, map_location="cpu", weights_only=False)
     s1, b6, b10, b14, b15, *_ = _fresh_same_arch(0, vocab, "char")
     s1.load_state_dict(st["stage1"])
+    s1.idf_pow = float(st.get("idf_pow", 1.0))
     b6.load_state_dict(st["b6"])
     b10.load_state_dict(st["b10"])
     b14.load_state_dict(st["b14"])

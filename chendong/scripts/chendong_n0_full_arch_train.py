@@ -64,11 +64,11 @@ def zero_frozen_b10_moments(opt: torch.optim.Optimizer, b10: B10Readout) -> None
                 state[key][:10] = 0
 
 
-def _fresh_same_arch(seed: int, vocab, front: str):
+def _fresh_same_arch(seed: int, vocab, front: str, idf_pow: float = 1.0):
     """对照臂：B4 之后的块与字表臂相同，只换 B2a（front=hash）。"""
     device = torch.device("cpu")
     torch.manual_seed(seed)
-    stage1 = ArchStage1(vocab, d_h=64, t_steps=8, beta=0.9, front=front)
+    stage1 = ArchStage1(vocab, d_h=64, t_steps=8, beta=0.9, front=front, idf_pow=idf_pow)
     torch.manual_seed(seed)
     b6, b10, b14, b15 = B6FastLayer(), B10Readout(), B14Proposition(), B15OuterLoop()
     front_params = stage1.hash_fc.parameters() if front == "hash" else stage1.syn.parameters()
@@ -308,9 +308,12 @@ def _run_protocol(
     aux_detach: bool = False,
     contrast_w: float = 0.0,
     contrast_margin: float = 0.0,
+    idf_pow: float = 1.0,
 ) -> dict:
     """同一套步骤：先教前 10、读出对照走 gate 轨、再冻旧行加 EWC 教后 10。front 只换 B2a。"""
-    stage1, b6, b10, b14, b15, opt_wp, opt_wh, device = _fresh_same_arch(seed, vocab, front)
+    stage1, b6, b10, b14, b15, opt_wp, opt_wh, device = _fresh_same_arch(
+        seed, vocab, front, idf_pow=idf_pow
+    )
     answer_head = AnswerReadout(answer_symbols(first + second), extra_dim=int(extra_dim))
     if class_weighted:
         from s5_answer import symbol_weights
@@ -496,6 +499,7 @@ def _run_protocol(
             "class_weight": answer_head.class_weight,
             "extra_dim": int(answer_head.extra_dim),
             "front": front,
+            "idf_pow": float(getattr(stage1, "idf_pow", 1.0)),
             "seed": seed,
         }
     return out

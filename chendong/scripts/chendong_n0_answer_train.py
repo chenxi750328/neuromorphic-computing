@@ -33,6 +33,8 @@ def main() -> None:
         contrast_w = float(os.environ.get("NEURO_CONTRAST_W", "1.0")) if "-ctr" in suffix else 0.0
     m_mrg = re.search(r"-mrg([0-9.]+)", suffix)
     contrast_margin = float(m_mrg.group(1)) if m_mrg else 0.0
+    m_idfp = re.search(r"-idfp([0-9.]+)", suffix)
+    idf_pow = float(m_idfp.group(1)) if m_idfp else 1.0
     tag = f"n0-answer-spell-20261002-seed{seed}-e{epochs}{suffix}"
     new = DATA / "body" / f"{tag}.pt"
     report = OUTBOX / f"{tag}.json"
@@ -46,6 +48,7 @@ def main() -> None:
         aux_detach="-auxd" in suffix,
         contrast_w=contrast_w,
         contrast_margin=contrast_margin,
+        idf_pow=idf_pow,
     )
     state = trained.pop("state")
     new.parent.mkdir(parents=True, exist_ok=True)
@@ -53,6 +56,7 @@ def main() -> None:
 
     stage1, b6, b10, b14, b15, _opt, _opt_wh, _device = _fresh_same_arch(seed, vocab, "char")
     stage1.load_state_dict(state["stage1"])
+    stage1.idf_pow = float(state.get("idf_pow", 1.0))
     b6.load_state_dict(state["b6"])
     b10.load_state_dict(state["b10"])
     b14.load_state_dict(state["b14"])
@@ -75,6 +79,7 @@ def main() -> None:
         "class_weighted": "-w" in suffix,
         "contrast_w": contrast_w,
         "contrast_margin": contrast_margin,
+        "idf_pow": idf_pow,
         "old_checkpoint_mtime_unchanged": True,
         "exam_spell": exam_all,
         "teach_spell": teach_all,

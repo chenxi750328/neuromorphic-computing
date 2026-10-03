@@ -25,6 +25,7 @@ def _stage1(ckpt: str):
     st = torch.load(DATA / "body" / ckpt, map_location="cpu", weights_only=False)
     s1, *_ = _fresh_same_arch(0, vocab, "char")
     s1.load_state_dict(st["stage1"])
+    s1.idf_pow = float(st.get("idf_pow", 1.0))
     s1.eval()
     return rows, s1
 
