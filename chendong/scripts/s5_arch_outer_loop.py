@@ -1,17 +1,17 @@
 """B14 命题生成器 + B15 外层循环控制器（会上裁定补上的一块）。
 
-真源：docs/ops/完备类脑架构_N0规模实例_高级模型设计_V0.md §6.6.1–6.6.3。
+真源：docs/ops/完备类脑架构_N0规模实例_高级模型设计_V0.md「运行原理」。
 
 B14：从本外层步新写入/换牌的黑板槽（NEW_k）里挑分最高的一条，过 Wp+LIF_p 变成
 候选命题 cand_k，再过 PROP-GATE（PG-1/PG-2，同新奇门 τ=0.15）才记作 p_k。
 B15：混合门 Wg+LIF_g 算 q_{k+1}=（1−g）q_k+g·p_k，回注 B4；停机门 Wh+LIF_h 算
 halt_k，H1（halt≥0.5）/H2（无命题）/H3（安全帽 K_loop=6）三态停机。
 
-本文件已接训练：Wp 走慢核反传（同 B2a/B10 一个 Adam 组）、Wh 走自监督反传
-（教师=命题收敛度）、Wg 走快层同拍局部规则（同构外推自 B6 的 Wf）。
-LOOP-LIVE 四条判据 (a)(b)(c)(d) 均已过（见 test_s5_arch_outer_loop.py）。
-run_outer_loop 支持可选 write_log 透传，供调用方攒阶段级写日志做睡眠回灌
-（§7.5，见 chendong_n0_full_arch_train.py 的接线）。
+本文件已接训练：字突触、读出、Wp、Wh 共用一个 Adam。停机的教师信号来自命题自己：
+相对上一步的变化若 1−余弦 ≤ 0.15，目标是 1，否则是 0；第一步没有上一步，目标是 0。
+教学时每条样本另按最多 6 步跑一遍，只把这份二元交叉熵加进同一次更新。
+这一路不改字突触、读出、命题突触和混合门。Wg 仍走快层那套局部规则。
+run_outer_loop 支持可选 write_log，供阶段末读出对照和句后整理。
 """
 from __future__ import annotations
 
@@ -19,7 +19,13 @@ import torch
 import torch.nn as nn
 from torch.nn import functional as F
 
-from s5_arch_blackboard import GAMMA_ELIGIBILITY, ETA_FAST, CLIP_FAST, run_one_sample_tick_loop
+from s5_arch_blackboard import (
+    GAMMA_ELIGIBILITY,
+    ETA_FAST,
+    CLIP_FAST,
+    Blackboard,
+    run_one_sample_tick_loop,
+)
 
 PROP_GATE_TAU = 0.15
 K_LOOP = 6
@@ -59,29 +65,53 @@ def prop_gate(
     cos2 = float(F.cosine_similarity(cand_k.unsqueeze(0), c3_k.unsqueeze(0)).item())
     nov1 = 1.0 - cos1
     nov2 = 1.0 - cos2
-    return nov1 > tau, nov2 > tau, nov1, nov2
+    # 用余弦和 1−τ 比。恰好余弦 = 0.85 时，1−余弦在浮点里略大于 0.15，
+    # 若直接比新奇度会把这一条放行。正文要求恰好 0.15 不过。
+    limit = 1.0 - tau
+    return cos1 < limit, cos2 < limit, nov1, nov2
 
 
-def _calibrate_constant_bias(beta: float, target_spikes: int, t_steps: int = 8) -> float:
-    """用恒定输入 + 二分搜索标定 bias：使 t_steps 拍恰好发 target_spikes 个脉冲。
-    只用合成常数输入，不看考卷、不看验收三数（§6.6.3 原文纪律）。
-    """
+def _spike_count_at_bias(beta: float, bias: float, t_steps: int) -> int:
     import snntorch as snn
 
+    probe = snn.Leaky(beta=beta)
+    mem = probe.init_leaky()
+    total = 0
+    for _ in range(t_steps):
+        spk, mem = probe(torch.tensor([[bias]]), mem)
+        total += int(spk.item())
+    return total
+
+
+def _bias_lower_bound(beta: float, target_spikes: int, t_steps: int) -> float:
+    """发放数 ≥ target_spikes 的下沿。台阶函数，返回实测达到的那一侧，不取未测过的中点。"""
     lo, hi = 0.0, 5.0
     for _ in range(40):
         mid = (lo + hi) / 2.0
-        probe = snn.Leaky(beta=beta)
-        mem = probe.init_leaky()
-        total = 0.0
-        for _ in range(t_steps):
-            spk, mem = probe(torch.tensor([[mid]]), mem)
-            total += float(spk.item())
-        if total < target_spikes:
+        if _spike_count_at_bias(beta, mid, t_steps) < target_spikes:
             lo = mid
         else:
             hi = mid
-    return (lo + hi) / 2.0
+    return hi
+
+
+def _calibrate_constant_bias(beta: float, target_spikes: int, t_steps: int = 8) -> float:
+    """用恒定输入标定 bias：使 t_steps 拍恰好发 target_spikes 个脉冲。
+    只用合成常数输入，不看考卷、不看验收三数（§6.6.3 原文纪律）。
+
+    发放数随 bias 是台阶。取「恰好发这么多个」这一档的中点，不贴下沿。
+    贴下沿时浮点一舍就会掉回下一档（停机门曾因此 8 拍只发 1 个，初始停机分 0.125；
+    设计要的是 2 个、0.25）。
+    """
+    low = _bias_lower_bound(beta, target_spikes, t_steps)
+    high = _bias_lower_bound(beta, target_spikes + 1, t_steps)
+    mid = (low + high) / 2.0
+    got = _spike_count_at_bias(beta, mid, t_steps)
+    if got != target_spikes:
+        raise RuntimeError(
+            f"bias 标定没有落到恰好 {target_spikes} 个脉冲，实测 {got}（bias={mid}）"
+        )
+    return mid
 
 
 class B15OuterLoop(nn.Module):
@@ -105,7 +135,19 @@ class B15OuterLoop(nn.Module):
         self.register_buffer("h_bias", torch.tensor([h_bias]))
 
         self.t_steps = t_steps
-        self.e_g = torch.zeros(64, 128)  # Wg 的资格迹，形状同 Wg.weight [out=64,in=128]
+        # 资格迹要跟权重一起存。不登记的话，第二进程从 0 重积，和一次跑完不是同一条更新。
+        self.register_buffer("e_g", torch.zeros(64, 128))
+
+    def _load_from_state_dict(
+        self, state_dict, prefix, local_metadata, strict, missing_keys, unexpected_keys, error_msgs
+    ):
+        key = prefix + "e_g"
+        if key not in state_dict:
+            # 旧检查点没有这份迹，按零接着训。新检查点会把它存下来。
+            state_dict[key] = torch.zeros(64, 128)
+        super()._load_from_state_dict(
+            state_dict, prefix, local_metadata, strict, missing_keys, unexpected_keys, error_msgs
+        )
 
     def mix(
         self, q_k: torch.Tensor, p_k: torch.Tensor, m_t: float = 0.0, update: bool = False
@@ -171,6 +213,109 @@ class B15OuterLoop(nn.Module):
         opt.step()
         return float(loss.detach()), float(rate.detach().item())
 
+    def halt_bce(self, h_k_features: torch.Tensor, target: float) -> torch.Tensor:
+        """停机二元交叉熵，不 step。教师是 0/1：命题相对上一步已不再变则为 1。"""
+        cur = self.Wh(h_k_features.unsqueeze(0)) + self.h_bias.unsqueeze(0)
+        mem = self.lif_h.init_leaky()
+        acc = torch.zeros(1, 1)
+        for _ in range(self.t_steps):
+            spk, mem = self.lif_h(cur, mem)
+            acc = acc + spk
+        rate = (acc / self.t_steps).clamp(1e-6, 1.0 - 1e-6)
+        tgt = torch.tensor([[target]], dtype=torch.float32).clamp(1e-6, 1.0 - 1e-6)
+        return F.binary_cross_entropy(rate, tgt)
+
+
+def halt_target(feat1: float) -> float:
+    """1 − cos ≤ τ 时这一步该停。k=1 的 feat1 固定为 1，目标是 0。"""
+    return 1.0 if feat1 <= PROP_GATE_TAU else 0.0
+
+
+def halt_target_from_cosine(cos: float, tau: float = PROP_GATE_TAU) -> float:
+    """余弦不低于 1−τ 时该停。恰好 0.85 也该停。"""
+    return 1.0 if cos >= (1.0 - tau) else 0.0
+
+
+def select_live_new_slot(blackboard, new_k) -> int | None:
+    """8 拍结束时，只在仍亮着的新槽里取当前分最高的一条。
+
+    本步写过、但结束前已经掉到 0.05 以下的槽是空的，不拿来做命题。
+    分数相同的时候保留原先的次序：先遇到的那条留下。
+    """
+    best_idx = None
+    best_score = None
+    for idx in new_k:
+        if not bool(blackboard.slot_active[idx]):
+            continue
+        score = float(blackboard.slot_score[idx])
+        if best_score is None or score > best_score:
+            best_score = score
+            best_idx = int(idx)
+    return best_idx
+
+
+def wh_cap_bce(v64_initial: torch.Tensor, b6, b10, b14: B14Proposition, b15: B15OuterLoop, lif5_factory):
+    """教学期额外按安全帽跑满。只建 Wh 的损失，不改 Wf / Wg / Wp，不写黑板日志。
+
+    H2 仍是硬停：没有命题就没有下一步。H1 在这一路上不截断。
+    """
+    blackboard = Blackboard()
+    q_k = v64_initial.detach()
+    q_k = q_k.squeeze(0) if q_k.dim() > 1 else q_k
+    prev_argmax: int | None = None
+    p_history: list[torch.Tensor] = []
+    terms: list[torch.Tensor] = []
+
+    for k in range(1, K_LOOP + 1):
+        with torch.no_grad():
+            stats = run_one_sample_tick_loop(
+                q_k.unsqueeze(0), b6, b10, blackboard, lif5_factory(),
+                y=None, t_steps=8, teach=False,
+            )
+            last_logits = stats["acc10_logits"]
+            new_k = stats["new_or_replaced_slots"]
+            s_star = select_live_new_slot(blackboard, new_k)
+            if s_star is None:
+                break
+            cand_k = b14.propose(blackboard.slot_vec[s_star, :64].clone())
+            c3_k = stats["c3_cumsum_abs"]
+            c3_k = c3_k / (c3_k.norm() + 1e-8)
+            pg1, pg2, nov1, nov2 = prop_gate(cand_k, q_k, c3_k)
+            if not (pg1 and pg2):
+                break
+            p_k = cand_k.detach()
+            p_history.append(p_k)
+            if len(p_history) < 2:
+                feat1 = 1.0
+                target = halt_target(feat1)
+            else:
+                cos_prev = float(
+                    F.cosine_similarity(p_k.unsqueeze(0), p_history[-2].unsqueeze(0)).item()
+                )
+                feat1 = 1.0 - cos_prev
+                target = halt_target_from_cosine(cos_prev)
+            feat4 = len(new_k) / 8.0
+            top2 = torch.topk(last_logits, min(2, last_logits.shape[-1]), dim=-1).values.squeeze(0)
+            feat6 = float((top2[0] - top2[-1]) / 8.0)
+            argmax_now = int(last_logits.argmax(dim=-1).item())
+            feat7 = 1.0 if (prev_argmax is not None and argmax_now == prev_argmax) else 0.0
+            prev_argmax = argmax_now
+            h_k = torch.tensor(
+                [feat1, nov1, nov2, feat4, float(stats["gate_block_rate"]), feat6, feat7, k / K_LOOP],
+                dtype=torch.float32,
+            )
+            q_next = q_k
+            if k < K_LOOP:
+                q_next, _g = b15.mix(q_k, p_k, m_t=0.0, update=False)
+        terms.append(b15.halt_bce(h_k, target))
+        if k == K_LOOP:
+            break
+        q_k = q_next
+
+    if not terms:
+        return None
+    return torch.stack(terms).sum()
+
 
 def run_outer_loop(
     v64_initial: torch.Tensor,
@@ -188,12 +333,16 @@ def run_outer_loop(
     update_wg: bool = False,
     write_log: list[dict] | None = None,
     ewc: dict | None = None,
+    wh_cap_supervise: bool = False,
+    online_ce: bool = False,
+    answer_head=None,
+    answer_text: str | None = None,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
     黑板不清空：跨外层步继续用同一块（由调用方传入的 blackboard 实例负责）。
     write_log：透传给每个外层步内部的 run_one_sample_tick_loop，累计本条样本
-    全部外层步的黑板写日志（§7.5 阶段末睡眠回灌用）。调用方传同一个 list 进来，
+    全部外层步的黑板写日志（阶段末读出对照和句后整理用）。调用方传同一个 list 进来，
     跨样本继续 append 即可攒出整个教学阶段的写日志。
     ewc：可选，{"fisher": {name: tensor}, "theta_star": {name: tensor},
     "lambda": float, "named_params": {name: Parameter}}。给慢核反传那条路
@@ -202,16 +351,35 @@ def run_outer_loop(
     阶段二（G4"已批手段"：旧行冻结+EWC）。named_params 须与 train_wp_opt
     绑定的是同一批 Parameter 对象。
     """
+    cap_bce = None
+    if wh_cap_supervise and teach and train_wp_opt is not None:
+        cap_bce = wh_cap_bce(v64_initial, b6, b10, b14, b15, lif5_factory)
+
     q_k = v64_initial.squeeze(0) if v64_initial.dim() > 1 else v64_initial
     prev_argmax: int | None = None
     p_history: list[torch.Tensor] = []
     halt_hist: list[float] = []
+    tick_blocked = 0
+    tick_candidates = 0
+    replacements = 0
+    max_active = 0
+    slots_used = 0
+    m_values: list[float] = []
+    m_abs_sum = 0.0
+    m_signed_sum = 0.0
+    m_n = 0
     stop_reason = "H3"
     k_stop = 0
     last_logits = None
+    last_answer_loss = None
+    last_answer_text = None
+    last_answer_p = None
+    last_tick_r64 = None
     per_step: list[dict] = []
 
     for k in range(1, k_loop + 1):
+        # 黑板跨步留着槽里的数，但梯度不跟着走。否则停在后面几步时，损失会沿旧槽展开到第一步。
+        blackboard.slot_vec = blackboard.slot_vec.detach()
         lif5 = lif5_factory()
         stats = run_one_sample_tick_loop(
             q_k.unsqueeze(0),
@@ -223,18 +391,35 @@ def run_outer_loop(
             t_steps=8,
             teach=teach,
             write_log=write_log,
+            online_ce=online_ce,
+            online_opt=train_wp_opt,
+            answer_head=answer_head,
+            answer_text=answer_text,
         )
         last_logits = stats["acc10_logits"]
+        last_answer_loss = stats["answer_loss"]
+        last_answer_text = stats["answer_text"]
+        last_answer_p = stats["answer_target_p"]
+        last_tick_r64 = stats["tick_r64"]
+        tick_blocked += int(stats["blocked_count"])
+        tick_candidates += int(stats["total_candidates"])
+        replacements += int(stats["replacements"])
+        max_active = max(max_active, int(stats["max_active"]))
+        slots_used = max(slots_used, int(stats["slots_used"]))
+        if teach:
+            m_values.append(float(stats["last_m_t"]))
+            m_abs_sum += float(stats["m_abs_sum"])
+            m_signed_sum += float(stats["m_signed_sum"])
+            m_n += int(stats["m_n"])
         new_k = stats["new_or_replaced_slots"]
+        s_star = select_live_new_slot(blackboard, new_k)
 
-        if not new_k:
+        if s_star is None:
             stop_reason, k_stop = "H2", k
-            per_step.append({"k": k, "stop": "H2_no_new_k"})
+            per_step.append({"k": k, "stop": "H2_no_live_new_slot"})
             break
 
-        scores = [(idx, float(blackboard.slot_score[idx])) for idx in new_k]
-        s_star = max(scores, key=lambda t: t[1])[0]
-        slot_content = blackboard.slot_vec[s_star, :64].clone()
+        slot_content = blackboard.slot_vec[s_star, :64].detach().clone()
 
         cand_k = b14.propose(slot_content)
         c3_k = stats["c3_cumsum_abs"]
@@ -243,7 +428,14 @@ def run_outer_loop(
 
         if not (pg1 and pg2):
             stop_reason, k_stop = "H2", k
-            per_step.append({"k": k, "stop": "H2_prop_gate_fail", "nov1": nov1, "nov2": nov2})
+            per_step.append({
+                "k": k,
+                "stop": "H2_prop_gate_fail",
+                "pg1": bool(pg1),
+                "pg2": bool(pg2),
+                "nov1": nov1,
+                "nov2": nov2,
+            })
             break
 
         p_k = cand_k
@@ -262,14 +454,15 @@ def run_outer_loop(
         argmax_now = int(last_logits.argmax(dim=-1).item())
         feat7 = 1.0 if (prev_argmax is not None and argmax_now == prev_argmax) else 0.0
         prev_argmax = argmax_now
-        feat8 = k / k_loop
+        feat8 = k / K_LOOP
 
         h_k = torch.tensor([feat1, feat2, feat3, feat4, feat5, feat6, feat7, feat8], dtype=torch.float32)
 
         step_record: dict = {"k": k}
 
-        # Wh 自监督训练："命题相对上一步不再变"当教师信号，不用标签、不用验收三数
-        if train_wh_opt is not None and len(p_history) >= 2:
+        # 旧的停机自监督。正式教学改走额外 6 步，这条只在 wh_cap 关掉时留下。
+        # 考试 teach=False，Adam 不走，这条也不跑。
+        if teach and train_wh_opt is not None and not wh_cap_supervise and len(p_history) >= 2:
             cos_prev = float(
                 F.cosine_similarity(p_k.unsqueeze(0), p_history[-2].unsqueeze(0)).item()
             )
@@ -282,6 +475,12 @@ def run_outer_loop(
         step_record.update({"halt_k": halt_k, "h_k": h_k.tolist()})
         per_step.append(step_record)
 
+        # 命题门过了就混合。停机分过线、走到上限，都是混合之后才停：
+        # 新前提不再往下送，混合门这一步的局部规则仍要算。
+        # 回注只留一步：旧前提切断后再混。命题用的槽内容也切断，下一步的损失
+        # 能走到这一步的命题突触，走不到再往前的前提。
+        q_k, _g_k = b15.mix(q_k.detach(), p_k, m_t=stats["last_m_t"], update=update_wg)
+
         if halt_k >= HALT_THRESHOLD:
             stop_reason, k_stop = "H1", k
             break
@@ -290,10 +489,14 @@ def run_outer_loop(
             stop_reason, k_stop = "H3", k
             break
 
-        q_k, _g_k = b15.mix(q_k, p_k, m_t=stats["last_m_t"], update=update_wg)
-
-    if train_wp_opt is not None and teach and y is not None and last_logits is not None:
-        loss = F.cross_entropy(last_logits, torch.tensor([y]))
+    loss = None
+    answer_step = train_wp_opt is not None and teach and answer_head is not None and last_answer_loss is not None
+    class_step = train_wp_opt is not None and teach and answer_head is None and y is not None and last_logits is not None
+    if answer_step:
+        loss = None if online_ce else last_answer_loss
+    elif class_step:
+        loss = None if online_ce else F.cross_entropy(last_logits, torch.tensor([y]))
+    if answer_step or class_step:
         if ewc is not None:
             fisher = ewc["fisher"]
             theta_star = ewc["theta_star"]
@@ -303,10 +506,14 @@ def run_outer_loop(
             for n, f in fisher.items():
                 p = named[n]
                 ewc_pen = ewc_pen + (f * (p - theta_star[n]) ** 2).sum()
-            loss = loss + lam * ewc_pen
-        train_wp_opt.zero_grad(set_to_none=True)
-        loss.backward()
-        train_wp_opt.step()
+            ewc_term = lam * ewc_pen
+            loss = ewc_term if loss is None else loss + ewc_term
+        if cap_bce is not None:
+            loss = cap_bce if loss is None else loss + cap_bce
+        if loss is not None:
+            train_wp_opt.zero_grad(set_to_none=True)
+            loss.backward()
+            train_wp_opt.step()
 
     return {
         "k_stop": k_stop,
@@ -315,4 +522,17 @@ def run_outer_loop(
         "final_logits": last_logits,
         "n_propositions": len(p_history),
         "per_step": per_step,
+        "tick_blocked": tick_blocked,
+        "tick_candidates": tick_candidates,
+        "replacements": replacements,
+        "max_active": max_active,
+        "slots_used": slots_used,
+        "m_values": m_values,
+        "m_abs_sum": m_abs_sum,
+        "m_signed_sum": m_signed_sum,
+        "m_n": m_n,
+        "answer_text": last_answer_text,
+        "answer_loss": last_answer_loss,
+        "answer_target_p": last_answer_p,
+        "tick_r64": last_tick_r64,
     }

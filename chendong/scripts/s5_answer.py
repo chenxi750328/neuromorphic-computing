@@ -1,0 +1,92 @@
+"""答案是一串字，不是 20 类序号。
+
+字表按考卷答案的出现顺序收集，最后是停字。停下来那一步的每一拍，把黑板广播
+（64 维）和这一拍的拍号（8 维独热）拼起来，答案突触用这一拍的电流选一个字。
+前几拍对齐答案本身，后面的拍对齐停字。
+"""
+from __future__ import annotations
+
+import torch
+from torch import nn
+from torch.nn import functional as F
+
+STOP = "停"
+T_STEPS = 8
+# 2026-10-02 广播对照：同一事实余弦已经到 0.90，首字仍翻到停字下面，两边空隙大约是 1。
+STOP_MARGIN = 1.0
+
+
+def answer_tick_loss(
+    logits: torch.Tensor, target: int, stop_id: int, margin: float = STOP_MARGIN
+) -> torch.Tensor:
+    """交叉熵。写正文的那一拍，正确字还要比停字高出 margin，不够的部分加进来。
+
+    写停字的那一拍不加这一项。2026-10-03 试过反过来也要求停字高出正文字 1，
+    换问法仍 4/20、教句从 11 落到 10，「4」照样写成「44」，所以不加。
+    """
+    ce = F.cross_entropy(logits, torch.tensor([target], device=logits.device))
+    if target == stop_id:
+        return ce
+    gap = logits[0, target] - logits[0, stop_id]
+    return ce + torch.relu(margin - gap)
+
+
+def answer_symbols(rows: list[dict]) -> list[str]:
+    seen: list[str] = []
+    ordered = sorted(rows, key=lambda rec: int(rec["label"]))
+    for rec in ordered:
+        for ch in str(rec["answer"]):
+            if ch not in seen:
+                seen.append(ch)
+    if STOP in seen:
+        raise ValueError("答案里不能含停字")
+    seen.append(STOP)
+    return seen
+
+
+def encode_answer(text: str, symbols: list[str], t_steps: int = T_STEPS) -> list[int]:
+    stop = len(symbols) - 1
+    if symbols[stop] != STOP:
+        raise ValueError("字表最后一字必须是停字")
+    ids = [symbols.index(ch) for ch in text]
+    ids.append(stop)
+    if len(ids) > t_steps:
+        raise ValueError(f"答案 {text!r} 加上停字超过 {t_steps} 拍")
+    ids.extend([stop] * (t_steps - len(ids)))
+    return ids
+
+
+def decode_answer(ids: list[int], symbols: list[str]) -> str:
+    stop = len(symbols) - 1
+    chars: list[str] = []
+    for idx in ids:
+        if idx == stop:
+            break
+        chars.append(symbols[idx])
+    return "".join(chars)
+
+
+class AnswerReadout(nn.Module):
+    """答案突触：每一拍输入是广播拼拍号，电流的 argmax 就是这一拍写出的字。"""
+
+    def __init__(self, symbols: list[str], t_steps: int = T_STEPS, beta: float = 0.9) -> None:
+        super().__init__()
+        import snntorch as snn
+
+        self.symbols = list(symbols)
+        self.t_steps = t_steps
+        # 输入 = 广播 64 + 拍号 t_steps + 上一拍写的字（字表维独热，第一拍前全零）
+        self.fc = nn.Linear(64 + t_steps + len(symbols), len(symbols))
+        self.lif = snn.Leaky(beta=beta)
+
+    def init_state(self) -> torch.Tensor:
+        return self.lif.init_leaky()
+
+    def scores(self, r64: torch.Tensor, t: int, prev=None) -> torch.Tensor:
+        if r64.dim() == 1:
+            r64 = r64.unsqueeze(0)
+        pos = r64.new_zeros(r64.shape[0], self.t_steps)
+        pos[:, t] = 1.0
+        if prev is None:
+            prev = r64.new_zeros(r64.shape[0], len(self.symbols))
+        return self.fc(torch.cat([r64, pos, prev], dim=-1))

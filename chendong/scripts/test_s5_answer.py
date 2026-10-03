@@ -1,0 +1,143 @@
+"""答案突触写的是字串，损失打在字上，不打在 20 类序号上。"""
+from __future__ import annotations
+
+import os
+
+os.environ.setdefault("PYTHONHASHSEED", "0")
+
+import torch
+import torch.optim as optim
+from torch.nn import functional as F
+
+from chendong_exam_facts import _facts
+from s5_answer import (
+    STOP,
+    STOP_MARGIN,
+    AnswerReadout,
+    answer_symbols,
+    answer_tick_loss,
+    decode_answer,
+    encode_answer,
+)
+from s5_arch_blackboard import B6FastLayer, B10Readout, Blackboard, run_one_sample_tick_loop
+from s5_b4_latency import make_b5_lif
+
+
+def test_content_tick_must_clear_stop_by_one() -> None:
+    logits = torch.zeros(1, 4)
+    stop_id = 3
+    short = answer_tick_loss(logits, 0, stop_id)
+    ce = torch.nn.functional.cross_entropy(logits, torch.tensor([0]))
+    assert abs(float(short - ce) - STOP_MARGIN) < 1e-5
+    logits2 = logits.clone()
+    logits2[0, 0] = STOP_MARGIN + 0.5
+    cleared = answer_tick_loss(logits2, 0, stop_id)
+    ce2 = torch.nn.functional.cross_entropy(logits2, torch.tensor([0]))
+    assert abs(float(cleared - ce2)) < 1e-5
+    logits3 = torch.zeros(1, 4)
+    logits3[0, 0] = 2.0  # 正文字被顶高
+    stop_loss = answer_tick_loss(logits3, stop_id, stop_id)
+    ce_stop = torch.nn.functional.cross_entropy(logits3, torch.tensor([stop_id]))
+    assert abs(float(stop_loss - ce_stop)) < 1e-5
+
+
+def test_symbol_table_ends_with_stop_and_covers_every_answer() -> None:
+    rows = _facts()
+    symbols = answer_symbols(rows)
+    assert symbols[-1] == STOP
+    for rec in rows:
+        assert encode_answer(rec["answer"], symbols)[0] == symbols.index(rec["answer"][0])
+        assert len(encode_answer(rec["answer"], symbols)) == 8
+    ids = encode_answer("12", symbols)
+    assert decode_answer(ids, symbols) == "12"
+    assert ids[2] == len(symbols) - 1
+
+
+def test_one_broadcast_can_be_taught_to_spell_an_answer() -> None:
+    symbols = answer_symbols(_facts())
+    torch.manual_seed(0)
+    head = AnswerReadout(symbols)
+    opt = optim.Adam(head.parameters(), lr=0.05)
+    broadcast = torch.randn(64)
+    target = encode_answer("12", symbols)
+    for _ in range(40):
+        opt.zero_grad(set_to_none=True)
+        loss = torch.zeros(())
+        for t, idx in enumerate(target):
+            loss = loss + F.cross_entropy(head.scores(broadcast, t), torch.tensor([idx]))
+        loss.backward()
+        opt.step()
+    pred = [int(head.scores(broadcast, t).argmax(dim=-1).item()) for t in range(8)]
+    assert decode_answer(pred, symbols) == "12"
+
+
+def test_tick_loop_loss_hits_the_answer_synapse_not_the_class_head() -> None:
+    symbols = answer_symbols(_facts())
+    torch.manual_seed(0)
+    head = AnswerReadout(symbols)
+    b6 = B6FastLayer()
+    b10 = B10Readout()
+    v = torch.randn(1, 64, requires_grad=True)
+    stats = run_one_sample_tick_loop(
+        v, b6, b10, Blackboard(), make_b5_lif(beta=0.9),
+        y=4, teach=True, t_steps=8,
+        answer_head=head, answer_text="12",
+    )
+    assert stats["answer_text"] == decode_answer(
+        [int(x) for x in stats["answer_ids"]], symbols
+    )
+    assert stats["answer_loss"] is not None
+    stats["answer_loss"].backward()
+    assert head.fc.weight.grad is not None
+    assert float(head.fc.weight.grad.abs().sum()) > 0
+    assert b10.fc.weight.grad is None
+
+
+def test_previous_symbol_changes_the_scores_at_the_same_tick() -> None:
+    symbols = answer_symbols(_facts())
+    torch.manual_seed(0)
+    head = AnswerReadout(symbols)
+    r = torch.randn(64)
+    a = head.scores(r, 1, torch.zeros(1, len(symbols)))
+    b = head.scores(r, 1, torch.nn.functional.one_hot(torch.tensor([0]), len(symbols)).float())
+    assert not torch.allclose(a, b)
+
+
+def test_head_can_stop_after_one_char_using_the_previous_symbol() -> None:
+    symbols = answer_symbols(_facts())
+    torch.manual_seed(0)
+    head = AnswerReadout(symbols)
+    opt = torch.optim.Adam(head.parameters(), lr=0.05)
+    first = symbols.index("4")
+    stop = len(symbols) - 1
+    r = torch.randn(64)
+    targets = [first, stop, stop, stop]
+    prev = None
+    for _ in range(60):
+        opt.zero_grad(set_to_none=True)
+        loss = torch.zeros(())
+        prev = None
+        for t, idx in enumerate(targets):
+            logits = head.scores(r, t, prev)
+            loss = loss + torch.nn.functional.cross_entropy(logits, torch.tensor([idx]))
+            prev = torch.nn.functional.one_hot(torch.tensor([idx]), len(symbols)).float()
+        loss.backward()
+        opt.step()
+    got = []
+    prev = None
+    for t in range(4):
+        logits = head.scores(r, t, prev)
+        idx = int(logits.argmax(dim=-1).item())
+        got.append(idx)
+        prev = torch.nn.functional.one_hot(torch.tensor([idx]), len(symbols)).float()
+    assert decode_answer(got, symbols) == "4"
+
+
+if __name__ == "__main__":
+    test_content_tick_must_clear_stop_by_one()
+    test_symbol_table_ends_with_stop_and_covers_every_answer()
+    test_one_broadcast_can_be_taught_to_spell_an_answer()
+    test_previous_symbol_changes_the_scores_at_the_same_tick()
+    test_head_can_stop_after_one_char_using_the_previous_symbol()
+    test_tick_loop_loss_hits_the_answer_synapse_not_the_class_head()
+    print("PASS")

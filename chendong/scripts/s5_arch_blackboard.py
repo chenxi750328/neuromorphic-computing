@@ -1,12 +1,12 @@
 """完备架构 B6 快层 + B7 写候选 + B8 新奇门 + B9 黑板 + B10 读出。
 
-真源：docs/ops/完备类脑架构_N0规模实例_高级模型设计_V0.md §6.1/6.2/6.3/7.4。
+真源：docs/ops/完备类脑架构_N0规模实例_高级模型设计_V0.md「运行原理」。
 一个全局拍的流程（严格按文档顺序）：
-  1. B5/B6/B4 各走一步，产出 C1/C2/C3
+  1. B4 的注入进慢核，快层吃慢核这一拍的脉冲和上一拍广播，感觉直达累加本拍注入
   2. B8 新奇门：novelty < 0.15 本拍出局；每源每 4 拍保底放行 1 次
-  3. B9 竞争写：按分降序取前 min(n,8)，优先填空槽，否则换掉分最低的活跃槽
+  3. B9 竞争写：按分从高到低写。有空槽先填，满了只有更高分才换
   4. 槽衰减：×0.9；低于 0.05 释放
-  5. 广播：快照发给 B5、B6（下一拍回灌）与 B10
+  5. 广播：下一拍回灌快层，这一拍进读出。不进慢核
 B6 权重 Wf 用同拍局部三因子规则改（不进 Adam），第三因子来自 B10 累计 logits。
 
 本模块只实现单条样本的前向 + B6 局部更新；不含 B14/B15 外层循环、不含慢核反传训练。
@@ -38,17 +38,14 @@ class Blackboard:
         self.slot_active = torch.zeros(K_SLOTS, dtype=torch.bool)
         self._since_pass = {"C1": 0, "C2": 0, "C3": 0}
 
-    def _active_mean64(self) -> torch.Tensor | None:
-        if not bool(self.slot_active.any()):
-            return None
-        return self.slot_vec[self.slot_active, :64].mean(dim=0)
-
     def _novelty(self, cand64: torch.Tensor) -> float:
-        mean64 = self._active_mean64()
-        if mean64 is None:
+        """和最近的一条亮槽比。和其中一条太像就挡。黑板还空，新奇度记 1。"""
+        if not bool(self.slot_active.any()):
             return 1.0
-        cos = F.cosine_similarity(cand64.unsqueeze(0), mean64.unsqueeze(0)).item()
-        return 1.0 - cos
+        slots = self.slot_vec[self.slot_active, :64]
+        cand = cand64.detach().reshape(1, -1).expand(slots.shape[0], -1)
+        cos = F.cosine_similarity(cand, slots, dim=-1)
+        return 1.0 - float(cos.max())
 
     def step(self, candidates: dict[str, tuple[float, torch.Tensor]]) -> dict:
         """candidates: {src: (score, vec64)}。返回本拍统计，供 WS-LIVE / NG-LIVE 用。"""
@@ -141,8 +138,7 @@ def _build_candidates(
 
 
 def third_factor_signed(acc10: torch.Tensor, y: int) -> float:
-    """B6 局部规则第三因子（修法b，2026-09-24 总裁已批准修改措施，公式来源与
-    设计理由见设计文档§7.4正文"为什么这里是一个手写公式"一节，不在此重复）。
+    """B6 局部规则第三因子。公式在设计正文「运行原理」：m = 2·softmax(累计分数)[正确类] − 1。
 
     从"只有非负惊讶量级" `1-softmax(acc10)[y]`（恒>=0，Wf 只能单向增大，
     LTP-only，无法抑制/去相关）改成有符号版本：`2*softmax(acc10)[y]-1`
@@ -176,8 +172,10 @@ class B10Readout(nn.Module):
         EmbedLifReadout.freeze_fc2_rows 同一套 hook 机制，用在 B10 读出上）。
         G4"已批手段"之一：阶段二只学新类输出行，不改旧类输出行的权重。
         """
+        self.unfreeze_fc_rows()
+        frozen = [int(i) for i in rows]
         mask = torch.ones(self.fc.out_features, dtype=torch.bool)
-        mask[list(rows)] = False  # False = 该行冻结
+        mask[frozen] = False  # False = 该行冻结
 
         def _hook_w(grad: torch.Tensor) -> torch.Tensor:
             g = grad.clone()
@@ -189,14 +187,34 @@ class B10Readout(nn.Module):
             g[~mask] = 0.0
             return g
 
-        self.fc.weight.register_hook(_hook_w)
-        self.fc.bias.register_hook(_hook_b)
+        self._frozen_rows = frozen
+        self._freeze_handles = [
+            self.fc.weight.register_hook(_hook_w),
+            self.fc.bias.register_hook(_hook_b),
+        ]
+
+    def unfreeze_fc_rows(self) -> None:
+        """摘掉冻结钩子。读出对照和整理改整份读出，不受阶段二教学冻结约束。"""
+        for handle in getattr(self, "_freeze_handles", []):
+            handle.remove()
+        self._freeze_handles = []
+        self._frozen_rows = []
+
+    def zero_frozen_adam_moments(self, opt: torch.optim.Optimizer, n_rows: int = 10) -> None:
+        """冻行钉死：清掉 Adam 对前 n_rows 行的动量。只清梯度，旧动量仍会改权。"""
+        for param in (self.fc.weight, self.fc.bias):
+            state = opt.state.get(param)
+            if not state:
+                continue
+            for key in ("exp_avg", "exp_avg_sq"):
+                if key in state:
+                    state[key][:n_rows] = 0
 
 
 class B6FastLayer(nn.Module):
     """B6：Wf[64,64] 同拍局部三因子规则，不进 Adam。
 
-    wf_init_std：设计稿 §7.4 写死为 0.05，此处保留为可传参数只为对照实验
+    wf_init_std：设计正文写死为 0.05，此处保留为可传参数只为对照实验
     （在同一次 manual_seed 内一次性按目标方差采样，不会像"构造后再覆盖"
     那样多消耗一次随机数流、扰动后续模块的初值）。不传时严格等于设计默认值，
     不算改批准常数。
@@ -206,13 +224,31 @@ class B6FastLayer(nn.Module):
         super().__init__()
         import snntorch as snn
 
-        self.Wf = torch.zeros(64, 64)
+        # 登记成 buffer：跨进程 load_state_dict 才能带回阶段一已经学过的 Wf。
+        # 普通属性不进 state_dict，第二进程会把快层突触重置成初值。
+        self.register_buffer("Wf", torch.zeros(64, 64))
         nn.init.normal_(self.Wf, std=wf_init_std)
-        self.Wf.requires_grad_(False)
+        # 资格迹跟 Wf 一起进检查点。外层下一步接着累加，不在每个外层步开头清零。
+        self.register_buffer("e", torch.zeros(64, 64))
         self.lif_f = snn.Leaky(beta=beta)
 
+    def _load_from_state_dict(
+        self, state_dict, prefix, local_metadata, strict, missing_keys, unexpected_keys, error_msgs
+    ):
+        wf_key = prefix + "Wf"
+        if wf_key not in state_dict:
+            # 更早的检查点没把快层突触存进文件。保留这次构造时的初值，不另抽一次。
+            state_dict[wf_key] = self.Wf.detach().clone()
+        key = prefix + "e"
+        if key not in state_dict:
+            # 旧检查点没有这份迹，按零接着训。新检查点会把它存下来。
+            state_dict[key] = torch.zeros(64, 64)
+        super()._load_from_state_dict(
+            state_dict, prefix, local_metadata, strict, missing_keys, unexpected_keys, error_msgs
+        )
+
     def init_state(self) -> tuple[torch.Tensor, torch.Tensor]:
-        return self.lif_f.init_leaky(), torch.zeros(64, 64)
+        return self.lif_f.init_leaky(), self.e
 
     def step(
         self, s1: torch.Tensor, blackboard_feedback: torch.Tensor, mem_f: torch.Tensor
@@ -250,6 +286,7 @@ class B6FastLayer(nn.Module):
         e = GAMMA_ELIGIBILITY * e + torch.outer(sig, s1_d)
         self.Wf.add_(ETA_FAST * m_t * e)
         self.Wf.clamp_(-CLIP_FAST, CLIP_FAST)
+        self.e.copy_(e.detach())
         return e
 
 
@@ -265,29 +302,56 @@ def run_one_sample_tick_loop(
     teach: bool = True,
     spikes4_override: torch.Tensor | None = None,
     write_log: list[dict] | None = None,
+    online_ce: bool = False,
+    online_opt: torch.optim.Optimizer | None = None,
+    answer_head=None,
+    answer_text: str | None = None,
 ) -> dict:
     """跑一条样本的 8 拍全局循环，返回 WS-LIVE / NG-LIVE 统计与 20 类累计 logits。
 
-    v64: B3 输出的实值电流 [1,64]。teach=True 时按 y 计算 m(t) 并同拍改 Wf；
-    teach=False（考试/观察拍）m=0，Wf 不动。
+    v64: B3 输出的实值电流 [1,64]。teach=True 时按 y 计算 m(t) 并同拍改 Wf，
+    资格迹写进 b6.e，下一个外层步接着累加。teach=False（考试/观察拍）不改 Wf，
+    也不改已经存下的资格迹。
     spikes4_override：若给定，跳过 v64→latency_encode，直接用这份 [T,1,64] 脉冲序列
     （T-INFO 自检需要"同一条样本、逆序后的脉冲序列"，不能重新从 v64 编码）。
     """
     from s5_b4_latency import latency_encode
 
-    spikes4 = spikes4_override if spikes4_override is not None else latency_encode(v64, t_steps, g)
+    # O8：这一步的 64 维电流是输入，不把上一拍已经反传过的图带进下一拍。
+    # 每一拍仍调用读出，图从当前权重重新长出来。截断长度 1。
+    v_for_encode = v64.detach() if online_ce and spikes4_override is None else v64
+    spikes4 = spikes4_override if spikes4_override is not None else latency_encode(v_for_encode, t_steps, g)
 
     mem5 = lif5.init_leaky()
     mem_f, e = b6.init_state()
     mem10 = b10.init_state()
+    mem_ans = answer_head.init_state() if answer_head is not None else None
+    answer_targets = None
+    if answer_head is not None and answer_text is not None:
+        from s5_answer import encode_answer
+
+        answer_targets = encode_answer(answer_text, answer_head.symbols, t_steps)
+    # 只监督到第一个停字。后面重复的停字若也进损失，停字占多数，网会每一拍都写停。
+    answer_supervise = 0
+    if answer_targets is not None:
+        answer_supervise = answer_targets.index(len(answer_head.symbols) - 1) + 1
 
     acc1 = torch.zeros(1, 64)  # C1 累计脉冲计数
     acc_f = torch.zeros(1, 64)  # C2 累计脉冲计数
-    acc10 = torch.zeros(1, 20)  # B10 累计 logits
+    acc10 = torch.zeros(1, 20)  # B10 累计 logits。临时读出，不是答案。
+    answer_ids: list[int] = []
+    tick_r64: list[torch.Tensor] = []
+    answer_losses: list[torch.Tensor] = []
+    answer_p_sum = 0.0
+    use_answer = False
+    answer_prev = None  # 上一拍写出的字（独热）。第一拍前是全零。
     prev_broadcast = torch.zeros(64)
 
     blocked_count = 0
     total_candidates = 0
+    m_abs_sum = 0.0
+    m_signed_sum = 0.0
+    m_n = 0
     replacements_total = 0
     active_counts: list[int] = []
     ever_active = torch.zeros(K_SLOTS, dtype=torch.bool)
@@ -307,8 +371,12 @@ def run_one_sample_tick_loop(
         s1, mem5 = lif5(x4, mem5)
         sf, mem_f = b6.step(s1, prev_broadcast, mem_f)
 
-        acc1 = acc1 + s1
-        acc_f = acc_f + sf
+        if online_ce:
+            acc1 = acc1.detach() + s1
+            acc_f = acc_f.detach() + sf
+        else:
+            acc1 = acc1 + s1
+            acc_f = acc_f + sf
         c3_vec = x4.squeeze(0).abs()
         time_weight = 1.0 - t / max(t_steps - 1, 1)  # t=0(早发/强)权重1，t=T-1(晚发/弱)权重0
         c3_cumsum = c3_cumsum + time_weight * c3_vec.detach()
@@ -323,36 +391,121 @@ def run_one_sample_tick_loop(
         new_or_replaced.update(stats["touched_slots"])
 
         r64 = blackboard.broadcast64()
+        tick_r64.append(r64.detach().clone())
         spk10, mem10 = b10.step(r64, mem10)
-        acc10 = acc10 + spk10
+        logits_ans = None
+        if answer_head is not None:
+            logits_ans = answer_head.scores(r64, t, answer_prev)
+            _spk_ans, mem_ans = answer_head.lif(logits_ans, mem_ans)
+            sym_t = int(logits_ans.argmax(dim=-1).item())
+            answer_ids.append(sym_t)
+            # 教的时候用卷上的字喂回（teacher forcing）；考试用自己刚写的字。
+            nxt = answer_targets[t] if answer_targets is not None else sym_t
+            answer_prev = F.one_hot(
+                torch.tensor([nxt], device=logits_ans.device), len(answer_head.symbols)
+            ).float()
+        use_answer = answer_head is not None and answer_targets is not None
+        supervise_t = use_answer and t < answer_supervise
+        if online_ce and teach and online_opt is not None and (supervise_t or (y is not None and not use_answer)):
+            if use_answer:
+                from s5_answer import answer_tick_loss
 
-        if write_log is not None and stats["touched_slots"]:
-            # 睡眠回灌用的写日志（§7.5）：记这一拍新写入/换牌的槽内容 + 当时广播
-            # 产生的 logits。只存向量，不存原文、不存标签。
-            for idx in stats["touched_slots"]:
+                loss_t = answer_tick_loss(
+                    logits_ans, answer_targets[t], len(answer_head.symbols) - 1
+                )
+            else:
+                acc10 = acc10.detach() + spk10
+                loss_t = F.cross_entropy(acc10, torch.tensor([int(y)], device=acc10.device))
+            online_opt.zero_grad(set_to_none=True)
+            loss_t.backward()
+            online_opt.step()
+            mem10 = mem10.detach()
+            mem5 = mem5.detach()
+            mem_f = mem_f.detach()
+            if mem_ans is not None:
+                mem_ans = mem_ans.detach()
+            blackboard.slot_vec = blackboard.slot_vec.detach()
+            r64 = r64.detach()
+            if use_answer:
+                acc10 = acc10.detach() + spk10.detach()
+        else:
+            acc10 = acc10 + spk10
+            if supervise_t:
+                from s5_answer import answer_tick_loss
+
+                answer_losses.append(
+                    answer_tick_loss(
+                        logits_ans, answer_targets[t], len(answer_head.symbols) - 1
+                    )
+                )
+                answer_p_sum += float(torch.softmax(logits_ans.detach(), dim=-1)[0, answer_targets[t]])
+
+        live_slots = [
+            idx for idx in stats["touched_slots"] if bool(blackboard.slot_active[idx])
+        ]
+        if write_log is not None and live_slots:
+            # 读出对照和整理只记这一拍结束时仍亮着的槽。同一拍已经空掉的槽不进日志。
+            # 只存向量、当时的分、这条槽自己的读出。不存原文，不存标签。
+            from s5_arch_consolidate import _b10_logits_for_r64
+
+            # 重跑读出会改掉 B10 神经元自己的膜电位。活路径下一拍靠传进去的 mem 接着算，
+            # 但本拍结束时膜电位必须还是活路径留下的那份。
+            saved_mem = b10.lif.mem.detach().clone()
+            for idx in live_slots:
+                vec64 = blackboard.slot_vec[idx, :64].clone().detach()
+                with torch.no_grad():
+                    slot_logits = _b10_logits_for_r64(b10, vec64)
                 write_log.append(
                     {
-                        "vec64": blackboard.slot_vec[idx, :64].clone().detach(),
+                        "vec64": vec64,
                         "score": float(blackboard.slot_score[idx]),
-                        "logits_at_broadcast": acc10.clone().detach(),
+                        "logits_at_broadcast": slot_logits.detach().clone(),
                     }
                 )
+            b10.lif.mem = saved_mem
 
-        if teach and y is not None:
+        if teach and supervise_t:
+            m_t = third_factor_signed(logits_ans.detach(), answer_targets[t])
+            m_abs_sum += abs(float(m_t))
+            m_signed_sum += float(m_t)
+            m_n += 1
+            e = b6.local_update(s1, mem_f, e, m_t)
+        elif teach and y is not None and answer_head is None:
             m_t = third_factor_signed(acc10, y)
+            m_abs_sum += abs(float(m_t))
+            m_signed_sum += float(m_t)
+            m_n += 1
+            e = b6.local_update(s1, mem_f, e, m_t)
         else:
+            # 考试不改 Wf，也不改已经存下的资格迹。
             m_t = 0.0
-        e = b6.local_update(s1, mem_f, e, m_t)
 
         prev_broadcast = r64
 
+    answer_text_out = None
+    if answer_head is not None:
+        from s5_answer import decode_answer
+
+        answer_text_out = decode_answer(answer_ids, answer_head.symbols)
     return {
         "acc10_logits": acc10,
+        "acc1_spikes": acc1,
+        "acc_f_spikes": acc_f,
         "gate_block_rate": blocked_count / max(total_candidates, 1),
+        "blocked_count": blocked_count,
+        "total_candidates": total_candidates,
         "replacements": replacements_total,
         "max_active": max(active_counts) if active_counts else 0,
         "slots_used": int(ever_active.sum()),
         "new_or_replaced_slots": sorted(new_or_replaced),
         "c3_cumsum_abs": c3_cumsum,
         "last_m_t": m_t,  # 本次 8 拍最后一拍的 m(t)，供 B15/Wg 局部规则"同一个m"复用
+        "m_abs_sum": m_abs_sum,
+        "m_signed_sum": m_signed_sum,
+        "m_n": m_n,
+        "answer_ids": answer_ids,
+        "answer_text": answer_text_out,
+        "answer_loss": torch.stack(answer_losses).sum() if answer_losses else None,
+        "answer_target_p": (answer_p_sum / len(answer_losses)) if answer_losses else None,
+        "tick_r64": tick_r64,
     }
