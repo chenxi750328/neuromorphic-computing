@@ -72,6 +72,8 @@ def _fresh_same_arch(seed: int, vocab, front: str, idf_pow: float = 1.0):
     torch.manual_seed(seed)
     b6, b10, b14, b15 = B6FastLayer(), B10Readout(), B14Proposition(), B15OuterLoop()
     front_params = stage1.hash_fc.parameters() if front == "hash" else stage1.syn.parameters()
+    if front == "charmix":
+        front_params = list(stage1.syn.parameters()) + list(stage1.hash_fc.parameters())
     opt_wp = optim.Adam(
         list(front_params)
         + list(b10.parameters())

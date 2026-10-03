@@ -44,10 +44,11 @@ class ArchStage1(nn.Module):
             # 同一张网的对照：只换 B2a。128 维哈希特征接 128→64 突触，后面的块不动。
             self.hash_fc = nn.Linear(128, d_h)
             self.syn = None
-        elif front != "char":
+        elif front not in ("char", "charmix"):
             raise ValueError(front)
         else:
-            self.hash_fc = None
+            # char：可学字嵌入 + idf 池化。charmix：再加一路可学的 n-gram 哈希投影（保字序）。
+            self.hash_fc = nn.Linear(128, d_h) if front == "charmix" else None
             # B2a：行数等于字表。上限 512，这 20 句是 108，不预填空行。
             self.syn = nn.Embedding(vocab.size, d_h)
             with torch.no_grad():
@@ -70,7 +71,7 @@ class ArchStage1(nn.Module):
         return g
 
     def _b1a_b2a_b3(self, text: str, device: torch.device) -> torch.Tensor:
-        """B1a + B2a + B3。front=char 走字突触；front=hash 只换 B2a，仍得到 64 维电流。"""
+        """B1a + B2a + B3。char 走字突触；hash 用固定 n-gram；charmix=字突触+可学 n-gram 投影。"""
         if self.front == "hash":
             from s5_encode import encode_text
 
@@ -82,6 +83,10 @@ class ArchStage1(nn.Module):
             vecs = self.syn(ids)  # [L, 64]
             w = (self.idf_by_id.to(device)[ids] ** self.idf_pow).unsqueeze(-1)  # [L, 1]
             pooled = (vecs * w).sum(dim=0, keepdim=True)  # [1, 64] —— B2a 突触后电流在慢核上自然累加
+            if self.front == "charmix":
+                from s5_encode import encode_text
+
+                pooled = pooled + self.hash_fc(encode_text(text, 128, device))  # 再叠一路可学 n-gram
         n = pooled.norm()
         if float(n) > 0:
             pooled = pooled / n

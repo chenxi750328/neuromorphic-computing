@@ -35,6 +35,7 @@ def main() -> None:
     contrast_margin = float(m_mrg.group(1)) if m_mrg else 0.0
     m_idfp = re.search(r"-idfp([0-9.]+)", suffix)
     idf_pow = float(m_idfp.group(1)) if m_idfp else 1.0
+    front = "hash" if "-hash" in suffix else ("charmix" if "-charmix" in suffix else "char")
     tag = f"n0-answer-spell-20261002-seed{seed}-e{epochs}{suffix}"
     new = DATA / "body" / f"{tag}.pt"
     report = OUTBOX / f"{tag}.json"
@@ -43,7 +44,7 @@ def main() -> None:
     first, second = rows[:10], rows[10:]
     vocab = build_vocab([r["teach"] for r in rows])
     trained = _run_protocol(
-        seed, vocab, first, second, "char", keep_state=True, epochs=epochs,
+        seed, vocab, first, second, front, keep_state=True, epochs=epochs,
         class_weighted="-w" in suffix, extra_dim=64 if "-aux" in suffix else 0,
         aux_detach="-auxd" in suffix,
         contrast_w=contrast_w,
@@ -54,7 +55,9 @@ def main() -> None:
     new.parent.mkdir(parents=True, exist_ok=True)
     torch.save(state, new)
 
-    stage1, b6, b10, b14, b15, _opt, _opt_wh, _device = _fresh_same_arch(seed, vocab, "char")
+    stage1, b6, b10, b14, b15, _opt, _opt_wh, _device = _fresh_same_arch(
+        seed, vocab, state.get("front", "char")
+    )
     stage1.load_state_dict(state["stage1"])
     stage1.idf_pow = float(state.get("idf_pow", 1.0))
     b6.load_state_dict(state["b6"])
@@ -77,6 +80,7 @@ def main() -> None:
         "seed": seed,
         "checkpoint": new.name,
         "class_weighted": "-w" in suffix,
+        "front": front,
         "contrast_w": contrast_w,
         "contrast_margin": contrast_margin,
         "idf_pow": idf_pow,
