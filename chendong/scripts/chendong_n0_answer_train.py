@@ -26,7 +26,7 @@ def main() -> None:
     epochs = int(sys.argv[1]) if len(sys.argv) > 1 else 40
     suffix = sys.argv[2] if len(sys.argv) > 2 else ""
     seed = int(sys.argv[3]) if len(sys.argv) > 3 else 0
-    m_ctr = re.search(r"-ctr([0-9.]+)", suffix)
+    m_ctr = re.search(r"-ctr(\d+\.\d+)", suffix)
     if m_ctr:
         contrast_w = float(m_ctr.group(1))
     else:
@@ -42,6 +42,7 @@ def main() -> None:
     m_ctrtau = re.search(r"-ctrtau([0-9.]+)", suffix)
     contrast_tau = float(m_ctrtau.group(1)) if m_ctrtau else 0.07
     contrast_level = "spike" if "-ctrspk" in suffix else "current"
+    contrast_stage2 = "-ctr2" in suffix
     tag = f"n0-answer-spell-20261002-seed{seed}-e{epochs}{suffix}"
     new = DATA / "body" / f"{tag}.pt"
     report = OUTBOX / f"{tag}.json"
@@ -57,6 +58,7 @@ def main() -> None:
         contrast_margin=contrast_margin,
         contrast_tau=contrast_tau,
         contrast_level=contrast_level,
+        contrast_stage2=contrast_stage2,
         idf_pow=idf_pow,
         slot_extra=slot_extra,
         slot_k=slot_k,
@@ -100,6 +102,7 @@ def main() -> None:
         "contrast_margin": contrast_margin,
         "contrast_tau": contrast_tau,
         "contrast_level": contrast_level,
+        "contrast_stage2": contrast_stage2,
         "idf_pow": idf_pow,
         "old_checkpoint_mtime_unchanged": True,
         "exam_spell": exam_all,

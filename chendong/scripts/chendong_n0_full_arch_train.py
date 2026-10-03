@@ -325,6 +325,7 @@ def _run_protocol(
     contrast_margin: float = 0.0,
     contrast_tau: float = 0.07,
     contrast_level: str = "current",
+    contrast_stage2: bool = False,
     idf_pow: float = 1.0,
     slot_extra: bool = False,
     slot_k: int = 1,
@@ -461,6 +462,16 @@ def _run_protocol(
             epoch_surp += 1.0 - float(out["answer_target_p"])
             epoch_sent += 1
         surprise_phase2.append(epoch_surp / epoch_sent if epoch_sent else 0.0)
+        if contrast_stage2 and contrast_w > 0:
+            # 阶段二也把「后10」编码拉成同事实近、异事实远，直接针对 e_2nd 弱。
+            opt_wp.zero_grad(set_to_none=True)
+            (
+                _front_contrast_loss(
+                    stage1, second, device, tau=contrast_tau,
+                    margin=contrast_margin, level=contrast_level,
+                ) * contrast_w
+            ).backward()
+            opt_wp.step()
 
     exam_second_pre = _acc_full_arch(stage1, b6, b10, b14, b15, second, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
     retest_pre = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
@@ -535,6 +546,7 @@ def _run_protocol(
             "slot_k": int(slot_k),
             "contrast_tau": float(contrast_tau),
             "contrast_level": contrast_level,
+            "contrast_stage2": bool(contrast_stage2),
             "use_front": bool(use_front),
             "front": front,
             "idf_pow": float(getattr(stage1, "idf_pow", 1.0)),
