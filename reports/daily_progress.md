@@ -2,6 +2,7 @@
 
 ## 2026-10-03
 
+- 19:28 量清广播丢事实。探针 `chendong/scripts/chendong_n0_broadcast_loss_probe.py`：v64 命中 18/20（0.702/0.059）；黑板广播 r64 命中 13/20（0.766/0.512，跨事实被抬）；最高分亮槽 6/20。瓶颈是黑板广播的加权混合。已写进设计「运行原理」。推进面，09-29 检查点未改。
 - 19:22 定位「整串写错」= 检索错不是写字错。160 遍首字探针（首字对 13/20）：f01 考卷离 f19 教句 0.89、自己 0.70 → 整串写出 f19 答案「太平洋」；f11 离 f02 0.69、自己 0.45 → 写出「30万公里」。结论：答案突触够用，瓶颈在前端编码（考卷广播对有些事实分不开）。证据 `chendong/data/outbox/n0-answer-first-char-probe-n0-answer-spell-20261002-seed0-e160-prev-w.json`。推进面。
 - 19:15 带权重再训到 160 遍：换问法 6/20→8/20（32、氮气、太平洋 新写出），教句 16→10。错的性质变了：不再塌到「3」，而是整串写别的答案（365→太平洋、12→1），检索到错事实。存 `chendong/data/body/n0-answer-spell-20261002-seed0-e160-prev-w.pt`，证据 `chendong/data/outbox/n0-answer-spell-20261002-seed0-e160-prev-w.json`。看板仍用 80 遍那份。推进面。
 - 19:01 类别权重压高频字接通（修 bug：权重原先只接 online 分支，非 online 漏了）。换问法 4/20→6/20，后10条 0→0.3，回头考 0→0.3，首字 10/20→12/20（北京、4 整串写出）。教句 17→16。存 `chendong/data/body/n0-answer-spell-20261002-seed0-e80-prev-w.pt`，证据 `chendong/data/outbox/n0-answer-spell-20261002-seed0-e80-prev-w.json`。`test_s5_answer.py` 全绿。推进面，09-29 检查点未改。
