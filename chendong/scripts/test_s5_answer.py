@@ -281,6 +281,38 @@ def test_front_contrast_loss_is_optimizable_through_the_encoder() -> None:
     assert after < before - 1e-3
 
 
+def test_front_contrast_margin_pushes_the_nearest_other_teach_down() -> None:
+    """加了边距项后，最近的非自己教句应被压到自己下面。"""
+    from s5_vocab import build_vocab
+    from chendong_n0_full_arch_train import _fresh_same_arch, _front_contrast_loss
+
+    rows = _facts()
+    vocab = build_vocab([r["teach"] for r in rows])
+    s1, *_ = _fresh_same_arch(0, vocab, "char")
+    opt = torch.optim.Adam(s1.syn.parameters(), lr=0.05)
+    dev = torch.device("cpu")
+
+    def gap() -> float:
+        with torch.no_grad():
+            teach = torch.stack([s1._b1a_b2a_b3(r["teach"], dev).squeeze(0) for r in rows])
+            exam = torch.stack([s1._b1a_b2a_b3(r["exam"], dev).squeeze(0) for r in rows])
+            teach = torch.nn.functional.normalize(teach, dim=-1)
+            exam = torch.nn.functional.normalize(exam, dim=-1)
+            sim = exam @ teach.t()
+            self_sim = sim.diagonal()
+            off = sim.clone()
+            off.fill_diagonal_(float("-inf"))
+            return float((self_sim - off.max(dim=-1).values).min())
+
+    before = gap()
+    for _ in range(30):
+        opt.zero_grad(set_to_none=True)
+        loss = _front_contrast_loss(s1, rows, dev, margin=0.3)
+        loss.backward()
+        opt.step()
+    assert gap() > before
+
+
 if __name__ == "__main__":
     test_content_tick_must_clear_stop_by_one()
     test_symbol_table_ends_with_stop_and_covers_every_answer()
@@ -295,4 +327,5 @@ if __name__ == "__main__":
     test_tick_loop_threads_the_aux_front_end_into_the_answer_loss()
     test_outer_loop_keeps_the_front_end_gradient_path_to_the_answer_head()
     test_front_contrast_loss_is_optimizable_through_the_encoder()
+    test_front_contrast_margin_pushes_the_nearest_other_teach_down()
     print("PASS")
