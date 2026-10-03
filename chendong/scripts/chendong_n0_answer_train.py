@@ -37,6 +37,11 @@ def main() -> None:
     idf_pow = float(m_idfp.group(1)) if m_idfp else 1.0
     front = "hash" if "-hash" in suffix else ("charmix" if "-charmix" in suffix else "char")
     slot_extra = "-slot" in suffix
+    m_slotk = re.search(r"-slotk(\d+)", suffix)
+    slot_k = int(m_slotk.group(1)) if m_slotk else 1
+    m_ctrtau = re.search(r"-ctrtau([0-9.]+)", suffix)
+    contrast_tau = float(m_ctrtau.group(1)) if m_ctrtau else 0.07
+    contrast_level = "spike" if "-ctrspk" in suffix else "current"
     tag = f"n0-answer-spell-20261002-seed{seed}-e{epochs}{suffix}"
     new = DATA / "body" / f"{tag}.pt"
     report = OUTBOX / f"{tag}.json"
@@ -50,8 +55,11 @@ def main() -> None:
         aux_detach="-auxd" in suffix,
         contrast_w=contrast_w,
         contrast_margin=contrast_margin,
+        contrast_tau=contrast_tau,
+        contrast_level=contrast_level,
         idf_pow=idf_pow,
         slot_extra=slot_extra,
+        slot_k=slot_k,
     )
     state = trained.pop("state")
     new.parent.mkdir(parents=True, exist_ok=True)
@@ -70,8 +78,9 @@ def main() -> None:
     head.load_state_dict(state["answer_head"])
     _slot = bool(state.get("slot_extra", False))
     _uf = bool(state.get("use_front", True))
-    exam_all = _acc_full_arch(stage1, b6, b10, b14, b15, rows, "exam", head, slot_extra=_slot, use_front=_uf)
-    teach_all = _acc_full_arch(stage1, b6, b10, b14, b15, rows, "teach", head, slot_extra=_slot, use_front=_uf)
+    _sk = int(state.get("slot_k", 1))
+    exam_all = _acc_full_arch(stage1, b6, b10, b14, b15, rows, "exam", head, slot_extra=_slot, use_front=_uf, slot_k=_sk)
+    teach_all = _acc_full_arch(stage1, b6, b10, b14, b15, rows, "teach", head, slot_extra=_slot, use_front=_uf, slot_k=_sk)
     after = OLD.stat().st_mtime_ns
     if before != after:
         raise SystemExit("old checkpoint mtime changed")
@@ -86,8 +95,11 @@ def main() -> None:
         "class_weighted": "-w" in suffix,
         "front": front,
         "slot_extra": slot_extra,
+        "slot_k": slot_k,
         "contrast_w": contrast_w,
         "contrast_margin": contrast_margin,
+        "contrast_tau": contrast_tau,
+        "contrast_level": contrast_level,
         "idf_pow": idf_pow,
         "old_checkpoint_mtime_unchanged": True,
         "exam_spell": exam_all,

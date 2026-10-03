@@ -111,13 +111,18 @@ class Blackboard:
         w = scores / (scores.sum() + 1e-8)
         return (self.slot_vec[idx, :64] * w.unsqueeze(-1)).sum(dim=0)
 
-    def top_slot64(self) -> torch.Tensor:
-        """当拍分最高的那个亮槽的原始 64 维内容（未经加权混合），给答案头读干净事实。"""
+    def top_slot64(self, k: int = 1) -> torch.Tensor:
+        """当拍分最高的前 k 个亮槽，按分数加权平均后的 64 维内容。
+        k=1 是「最干净的那一条」（硬读）；k>1 是软读，弱化单一亮槽支配、单张抽错不至带偏。"""
         if not bool(self.slot_active.any()):
             return torch.zeros(64)
         idx = self.slot_active.nonzero(as_tuple=False).view(-1)
-        best = idx[int(self.slot_score[idx].argmax())]
-        return self.slot_vec[best, :64].clone()
+        scores = self.slot_score[idx]
+        kk = max(1, min(int(k), int(idx.numel())))
+        top = torch.topk(scores, kk).indices
+        w = scores[top]
+        w = w / (w.sum() + 1e-8)
+        return (self.slot_vec[idx[top], :64] * w.unsqueeze(-1)).sum(dim=0)
 
 
 def _score(vec64: torch.Tensor) -> float:
@@ -316,6 +321,7 @@ def run_one_sample_tick_loop(
     answer_text: str | None = None,
     answer_extra: torch.Tensor | None = None,
     answer_slot_extra: bool = False,
+    answer_slot_k: int = 1,
 ) -> dict:
     """跑一条样本的 8 拍全局循环，返回 WS-LIVE / NG-LIVE 统计与 20 类累计 logits。
 
@@ -407,7 +413,7 @@ def run_one_sample_tick_loop(
         if answer_head is not None:
             extra_t = answer_extra
             if answer_slot_extra:
-                slot = blackboard.top_slot64().reshape(1, -1)
+                slot = blackboard.top_slot64(answer_slot_k).reshape(1, -1)
                 extra_t = slot if extra_t is None else torch.cat([extra_t, slot], dim=-1)
             logits_ans = answer_head.scores(r64, t, answer_prev, extra_t)
             _spk_ans, mem_ans = answer_head.lif(logits_ans, mem_ans)

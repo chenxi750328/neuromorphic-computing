@@ -339,6 +339,7 @@ def run_outer_loop(
     answer_text: str | None = None,
     answer_extra_detach: bool = False,
     answer_slot_extra: bool = False,
+    answer_slot_k: int = 1,
     answer_use_front: bool = True,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
@@ -404,6 +405,7 @@ def run_outer_loop(
             answer_extra=(None if not answer_use_front else (
                 v64_initial.detach() if answer_extra_detach else v64_initial)),
             answer_slot_extra=answer_slot_extra,
+            answer_slot_k=answer_slot_k,
         )
         last_logits = stats["acc10_logits"]
         last_answer_loss = stats["answer_loss"]

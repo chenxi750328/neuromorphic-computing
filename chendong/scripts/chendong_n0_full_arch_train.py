@@ -33,7 +33,7 @@ OLD_ROWS = range(0, 10)
 
 def _acc_full_arch(
     stage1, b6, b10, b14, b15, rows: list[dict], field: str, answer_head=None,
-    slot_extra: bool = False, use_front: bool = True,
+    slot_extra: bool = False, use_front: bool = True, slot_k: int = 1,
 ) -> float:
     if not rows:
         return 0.0
@@ -46,6 +46,7 @@ def _acc_full_arch(
             v, b6, b10, b14, b15, lambda: make_b5_lif(beta=0.9), bb,
             y=None, teach=False, k_loop=6, answer_head=answer_head,
             answer_slot_extra=slot_extra, answer_use_front=use_front,
+            answer_slot_k=slot_k,
         )
         if answer_head is None:
             pred = int(out["final_logits"].argmax(dim=-1).item())
@@ -275,7 +276,8 @@ def ewc_named_params(stage1, b10, b14, b15, front: str) -> dict:
 
 
 def _front_contrast_loss(
-    stage1, rows: list[dict], device, tau: float = 0.07, margin: float = 0.0
+    stage1, rows: list[dict], device, tau: float = 0.07, margin: float = 0.0,
+    level: str = "current",
 ) -> torch.Tensor:
     """把前端编码器拉成「考卷问法的电流靠近自己的教句、远离别人的教句」。
 
@@ -283,9 +285,16 @@ def _front_contrast_loss(
     正样本是自己那条。对称一项（教句找自己考卷）一起算。
     margin>0 时再加一项自动硬负例边距：把「最近的别的教句」压到自己下面 margin。
     不手写配对表——当前哪对最容易被混淆，就压哪对。
+    level="current" 用 B3 模拟电流；level="spike" 用 B5 脉冲计数（读出头真正看的表征）。
     """
-    teach = torch.stack([stage1._b1a_b2a_b3(r["teach"], device).squeeze(0) for r in rows])
-    exam = torch.stack([stage1._b1a_b2a_b3(r["exam"], device).squeeze(0) for r in rows])
+    def enc(text: str):
+        v = stage1._b1a_b2a_b3(text, device).squeeze(0)
+        if level == "spike":
+            v = stage1.forward_from_current(v.unsqueeze(0)).squeeze(0)
+        return v
+
+    teach = torch.stack([enc(r["teach"]) for r in rows])
+    exam = torch.stack([enc(r["exam"]) for r in rows])
     teach = F.normalize(teach, dim=-1)
     exam = F.normalize(exam, dim=-1)
     labels = torch.arange(len(rows))
@@ -314,8 +323,11 @@ def _run_protocol(
     aux_detach: bool = False,
     contrast_w: float = 0.0,
     contrast_margin: float = 0.0,
+    contrast_tau: float = 0.07,
+    contrast_level: str = "current",
     idf_pow: float = 1.0,
     slot_extra: bool = False,
+    slot_k: int = 1,
 ) -> dict:
     """同一套步骤：先教前 10、读出对照走 gate 轨、再冻旧行加 EWC 教后 10。front 只换 B2a。"""
     stage1, b6, b10, b14, b15, opt_wp, opt_wh, device = _fresh_same_arch(
@@ -355,6 +367,7 @@ def _run_protocol(
                 answer_extra_detach=aux_detach,
                 answer_slot_extra=slot_extra,
                 answer_use_front=use_front,
+                answer_slot_k=slot_k,
             )
             consolidate_sentence(b6, b10, bb, write_log[n_log:])
             _absorb(live, out)
@@ -368,19 +381,22 @@ def _run_protocol(
             # 显式把前端编码拉成「同事实近、异事实远」，不再只靠写字损失间接去塑。
             opt_wp.zero_grad(set_to_none=True)
             (
-                _front_contrast_loss(stage1, first, device, margin=contrast_margin) * contrast_w
+                _front_contrast_loss(
+                    stage1, first, device, tau=contrast_tau,
+                    margin=contrast_margin, level=contrast_level,
+                ) * contrast_w
             ).backward()
             opt_wp.step()
 
-    exam_first_pre = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front)
+    exam_first_pre = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
     consol = run_dual_track_consolidation(b10, write_log)
     b10.load_state_dict(consol["gate_state"])
-    exam_after_consol = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front)
+    exam_after_consol = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
     assert abs(exam_after_consol - exam_first_pre) < 1e-9, "gate 轨 exam_first 应与回灌前一致"
     gate_w = b10.fc.weight.detach().clone()
     b10.load_state_dict(consol["diag_state"])
     consol_differ = not torch.equal(b10.fc.weight.detach(), gate_w)
-    exam_first_diag = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front)
+    exam_first_diag = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
     b10.load_state_dict(consol["gate_state"])
 
     named_ewc = ewc_named_params(stage1, b10, b14, b15, front)
@@ -399,6 +415,7 @@ def _run_protocol(
             answer_extra_detach=aux_detach,
                 answer_slot_extra=slot_extra,
                 answer_use_front=use_front,
+                answer_slot_k=slot_k,
         )
         loss = out["answer_loss"]
         bce = wh_cap_bce(v, b6, b10, b14, b15, lambda: make_b5_lif(beta=0.9))
@@ -412,7 +429,7 @@ def _run_protocol(
         fisher[n] = fisher[n] / max(len(first), 1)
     theta_star = {n: p.detach().clone() for n, p in named_ewc.items()}
     opt_wp.zero_grad(set_to_none=True)
-    exam_first = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front)
+    exam_first = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
     assert abs(exam_first - exam_after_consol) < 1e-9, "Fisher 前向不改权，换问法应与回灌后一致"
 
     b10.freeze_fc_rows(OLD_ROWS)
@@ -437,6 +454,7 @@ def _run_protocol(
                 answer_extra_detach=aux_detach,
                 answer_slot_extra=slot_extra,
                 answer_use_front=use_front,
+                answer_slot_k=slot_k,
             )
             consolidate_sentence(b6, b10, bb, write_log_stage2[n_log:])
             _absorb(live, out)
@@ -444,17 +462,17 @@ def _run_protocol(
             epoch_sent += 1
         surprise_phase2.append(epoch_surp / epoch_sent if epoch_sent else 0.0)
 
-    exam_second_pre = _acc_full_arch(stage1, b6, b10, b14, b15, second, "exam", answer_head, slot_extra=slot_extra, use_front=use_front)
-    retest_pre = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front)
+    exam_second_pre = _acc_full_arch(stage1, b6, b10, b14, b15, second, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
+    retest_pre = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
     consol2 = run_dual_track_consolidation(b10, write_log_stage2)
     b10.load_state_dict(consol2["gate_state"])
-    exam_second = _acc_full_arch(stage1, b6, b10, b14, b15, second, "exam", answer_head, slot_extra=slot_extra, use_front=use_front)
-    retest_first = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front)
+    exam_second = _acc_full_arch(stage1, b6, b10, b14, b15, second, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
+    retest_first = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
     assert abs(exam_second - exam_second_pre) < 1e-9, "gate 轨后10题应与回灌前一致"
     assert abs(retest_first - retest_pre) < 1e-9, "gate 轨回头考应与回灌前一致"
     b10.load_state_dict(consol2["diag_state"])
-    exam_second_diag = _acc_full_arch(stage1, b6, b10, b14, b15, second, "exam", answer_head, slot_extra=slot_extra, use_front=use_front)
-    retest_first_diag = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front)
+    exam_second_diag = _acc_full_arch(stage1, b6, b10, b14, b15, second, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
+    retest_first_diag = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
     b10.load_state_dict(consol2["gate_state"])
     consol_differ = both_stage_consol_live(consol_differ, consol2["consol_live_pass"])
     arch_live = _summarize_live(
@@ -514,6 +532,9 @@ def _run_protocol(
             "class_weight": answer_head.class_weight,
             "extra_dim": int(answer_head.extra_dim),
             "slot_extra": bool(slot_extra),
+            "slot_k": int(slot_k),
+            "contrast_tau": float(contrast_tau),
+            "contrast_level": contrast_level,
             "use_front": bool(use_front),
             "front": front,
             "idf_pow": float(getattr(stage1, "idf_pow", 1.0)),
@@ -522,7 +543,7 @@ def _run_protocol(
     return out
 
 
-def _run_joint(seed: int, vocab, rows: list[dict], front: str, slot_extra: bool = False, use_front: bool = True) -> dict:
+def _run_joint(seed: int, vocab, rows: list[dict], front: str, slot_extra: bool = False, use_front: bool = True, slot_k: int = 1) -> dict:
     """20 条一次教完，不分前后阶段、不冻结。每一句停后仍整理。只作参照，不进①②③。"""
     stage1, b6, b10, b14, b15, opt_wp, opt_wh, device = _fresh_same_arch(seed, vocab, front)
     answer_head = AnswerReadout(answer_symbols(rows), extra_dim=64)
@@ -543,8 +564,8 @@ def _run_joint(seed: int, vocab, rows: list[dict], front: str, slot_extra: bool 
             )
             consolidate_sentence(b6, b10, bb, write_log[n_log:])
     return {
-        "exam_first": _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front),
-        "exam_second": _acc_full_arch(stage1, b6, b10, b14, b15, second, "exam", answer_head, slot_extra=slot_extra, use_front=use_front),
+        "exam_first": _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k),
+        "exam_second": _acc_full_arch(stage1, b6, b10, b14, b15, second, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k),
     }
 
 

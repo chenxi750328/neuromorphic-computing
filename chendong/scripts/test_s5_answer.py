@@ -296,9 +296,12 @@ def test_blackboard_top_slot_is_the_highest_scoring_active_slot() -> None:
     bb.slot_vec[5, :64] = torch.full((64,), 2.0)
     bb.slot_score[5] = 0.9
     bb.slot_active[5] = True
-    top = bb.top_slot64()
-    assert float(top[0]) == 2.0  # 取最高分那条，不是加权平均
+    top = bb.top_slot64(1)  # 硬读：只要最高分那条
+    assert float(top[0]) == 2.0
     assert float(bb.broadcast64()[0]) != 2.0
+    # 软读 k=2：两条按分数掺着给，单张不再是纯值
+    soft = bb.top_slot64(2)
+    assert 1.0 < float(soft[0]) < 2.0, soft[0]
 
 
 def test_front_contrast_loss_is_optimizable_through_the_encoder() -> None:
@@ -319,6 +322,37 @@ def test_front_contrast_loss_is_optimizable_through_the_encoder() -> None:
         opt.step()
     after = float(_front_contrast_loss(s1, rows, dev))
     assert after < before - 1e-3
+
+
+def test_front_contrast_level_spike_uses_the_b5_representation() -> None:
+    """level="spike" 走 B5 脉冲计数，与 current 是两条不同的对比路径，都能反传到编码器。"""
+    from s5_vocab import build_vocab
+    from chendong_n0_full_arch_train import _fresh_same_arch, _front_contrast_loss
+
+    rows = _facts()
+    vocab = build_vocab([r["teach"] for r in rows])
+    s1, *_ = _fresh_same_arch(0, vocab, "char")
+    dev = torch.device("cpu")
+    cur = _front_contrast_loss(s1, rows, dev, level="current")
+    spk = _front_contrast_loss(s1, rows, dev, level="spike")
+    assert torch.isfinite(cur) and torch.isfinite(spk)
+    assert abs(float(cur) - float(spk)) > 1e-6, "两条对比路径不应恒等"
+    spk.backward()
+    grad = s1.syn.weight.grad
+    assert grad is not None and float(grad.abs().sum()) > 0, "spike 对比应能反传到字突触"
+
+
+def test_front_contrast_tau_changes_the_loss() -> None:
+    from s5_vocab import build_vocab
+    from chendong_n0_full_arch_train import _fresh_same_arch, _front_contrast_loss
+
+    rows = _facts()
+    vocab = build_vocab([r["teach"] for r in rows])
+    s1, *_ = _fresh_same_arch(0, vocab, "char")
+    dev = torch.device("cpu")
+    a = float(_front_contrast_loss(s1, rows, dev, tau=0.03))
+    b = float(_front_contrast_loss(s1, rows, dev, tau=0.2))
+    assert abs(a - b) > 1e-6, "不同温度应给出不同的对比损失"
 
 
 def test_front_contrast_margin_pushes_the_nearest_other_teach_down() -> None:
@@ -368,6 +402,8 @@ if __name__ == "__main__":
     test_outer_loop_keeps_the_front_end_gradient_path_to_the_answer_head()
     test_front_contrast_loss_is_optimizable_through_the_encoder()
     test_front_contrast_margin_pushes_the_nearest_other_teach_down()
+    test_front_contrast_level_spike_uses_the_b5_representation()
+    test_front_contrast_tau_changes_the_loss()
     test_slot_extra_feeds_the_top_slot_content_to_the_head()
     test_blackboard_top_slot_is_the_highest_scoring_active_slot()
     print("PASS")
