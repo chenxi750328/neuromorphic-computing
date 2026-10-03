@@ -6,6 +6,8 @@
 """
 from __future__ import annotations
 
+import os
+
 import torch
 
 from _paths import DATA
@@ -17,7 +19,7 @@ from s5_arch_outer_loop import run_outer_loop
 from s5_b4_latency import make_b5_lif
 from s5_vocab import build_vocab
 
-CKPT = "n0-answer-spell-20261002-seed0-e80-prev.pt"
+CKPT = os.environ.get("NEURO_ANSWER_CKPT", "n0-answer-spell-20261002-seed0-e80-prev-w.pt")
 
 
 def _load():
@@ -86,7 +88,7 @@ def main() -> int:
             "".join(r["top3"]), r["nearest_teach"], r["nearest_cos"], r["self_cos"],
         ))
     print(f"首字对 {first_ok}/{len(rows)}")
-    out = DATA / "outbox" / "n0-answer-first-char-probe.json"
+    out = DATA / "outbox" / f"n0-answer-first-char-probe-{CKPT.removesuffix('.pt')}.json"
     out.write_text(
         json.dumps({"schema": "n0-answer-first-char-probe-v0", "checkpoint": CKPT,
                     "first_char_ok": first_ok, "n": len(rows), "rows": rows},

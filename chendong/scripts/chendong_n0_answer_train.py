@@ -1,0 +1,76 @@
+#!/usr/bin/env python3
+"""按写字损失从初值另起训一个种子。新检查点，不覆盖 09-29 那份。
+
+分数是推进面：换问法能不能把答案写出来。不是官方门的小读出 0.37625。
+"""
+from __future__ import annotations
+
+import json
+import sys
+from datetime import datetime, timezone
+
+import torch
+
+from _paths import DATA, OUTBOX
+from chendong_exam_facts import _facts
+from chendong_n0_full_arch_train import _acc_full_arch, _fresh_same_arch, _run_protocol
+from s5_answer import AnswerReadout
+from s5_vocab import build_vocab
+
+OLD = DATA / "body" / "n0-full-arch-rerun-20260929-seed0-char.pt"
+
+
+def main() -> None:
+    epochs = int(sys.argv[1]) if len(sys.argv) > 1 else 40
+    suffix = sys.argv[2] if len(sys.argv) > 2 else ""
+    tag = f"n0-answer-spell-20261002-seed0-e{epochs}{suffix}"
+    new = DATA / "body" / f"{tag}.pt"
+    report = OUTBOX / f"{tag}.json"
+    before = OLD.stat().st_mtime_ns
+    rows = _facts()
+    first, second = rows[:10], rows[10:]
+    vocab = build_vocab([r["teach"] for r in rows])
+    trained = _run_protocol(
+        0, vocab, first, second, "char", keep_state=True, epochs=epochs,
+        class_weighted="-w" in suffix,
+    )
+    state = trained.pop("state")
+    new.parent.mkdir(parents=True, exist_ok=True)
+    torch.save(state, new)
+
+    stage1, b6, b10, b14, b15, _opt, _opt_wh, _device = _fresh_same_arch(0, vocab, "char")
+    stage1.load_state_dict(state["stage1"])
+    b6.load_state_dict(state["b6"])
+    b10.load_state_dict(state["b10"])
+    b14.load_state_dict(state["b14"])
+    b15.load_state_dict(state["b15"])
+    head = AnswerReadout(state["symbols"])
+    head.load_state_dict(state["answer_head"])
+    exam_all = _acc_full_arch(stage1, b6, b10, b14, b15, rows, "exam", head)
+    teach_all = _acc_full_arch(stage1, b6, b10, b14, b15, rows, "teach", head)
+    after = OLD.stat().st_mtime_ns
+    if before != after:
+        raise SystemExit("old checkpoint mtime changed")
+    payload = {
+        "schema": "n0-answer-spell-train-v0",
+        "has_neural_substrate": False,
+        "official_gate": False,
+        "note": "推进面。从初值按写字损失训种子 0。不是官方门小读出。",
+        "epochs": epochs,
+        "checkpoint": new.name,
+        "class_weighted": "-w" in suffix,
+        "old_checkpoint_mtime_unchanged": True,
+        "exam_spell": exam_all,
+        "teach_spell": teach_all,
+        "exam_first": trained["exam_first"],
+        "exam_second": trained["exam_second"],
+        "retest_first": trained["retest_first"],
+        "logged_at": datetime.now(timezone.utc).astimezone().isoformat(),
+    }
+    report.parent.mkdir(parents=True, exist_ok=True)
+    report.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(payload, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()

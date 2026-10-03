@@ -133,11 +133,76 @@ def test_head_can_stop_after_one_char_using_the_previous_symbol() -> None:
     assert decode_answer(got, symbols) == "4"
 
 
+def test_rare_answer_chars_get_more_weight() -> None:
+    from s5_answer import symbol_weights
+
+    rows = _facts()
+    symbols = answer_symbols(rows)
+    w = symbol_weights(symbols, rows)
+    assert w.shape[0] == len(symbols)
+    # 正文字均值归一到 1；停字取正文字最大，会略抬高整体均值
+    assert 0.9 < float(w.mean()) < 1.3
+    # 高频字「3」「1」「0」的权重应低于只出现一次的字
+    for hi in ("3", "1", "0"):
+        assert float(w[symbols.index(hi)]) < 1.0
+    rare = symbols.index("太")
+    assert float(w[rare]) > 1.0
+    assert float(w[symbols.index("3")]) < float(w[rare])
+    # 停字取正文字里的最大权重，不被压
+    assert abs(float(w[-1]) - float(w[:-1].max())) < 1e-6
+
+
+def test_weighted_loss_pushes_against_the_common_char() -> None:
+    from s5_answer import STOP_MARGIN, symbol_weights
+
+    rows = _facts()
+    symbols = answer_symbols(rows)
+    w = symbol_weights(symbols, rows)
+    stop_id = len(symbols) - 1
+    common = symbols.index("3")
+    target = symbols.index("太")
+    logits = torch.zeros(1, len(symbols))
+    logits[0, common] = STOP_MARGIN + 2.0  # 高频字被顶得很高
+    plain = answer_tick_loss(logits, target, stop_id)
+    weighted = answer_tick_loss(logits, target, stop_id, weight=w)
+    assert float(weighted) > float(plain)
+
+
+def test_tick_loop_applies_class_weight_to_answer_loss() -> None:
+    """非 online 那条路（_run_protocol 走的）也要带上类别权重。"""
+    from s5_answer import symbol_weights
+    from s5_arch_blackboard import run_one_sample_tick_loop
+    from s5_b4_latency import make_b5_lif
+    from s5_vocab import build_vocab
+    from chendong_exam_facts import _facts
+    from chendong_n0_full_arch_train import _fresh_same_arch
+
+    rows = _facts()
+    vocab = build_vocab([r["teach"] for r in rows])
+    s1, b6, b10, b14, b15, *_ = _fresh_same_arch(0, vocab, "char")
+
+    def loss_of(weighted: bool) -> float:
+        head = AnswerReadout(answer_symbols(rows))
+        if weighted:
+            head.class_weight = symbol_weights(head.symbols, rows)
+        v = s1._b1a_b2a_b3(rows[0]["teach"], torch.device("cpu"))
+        st = run_one_sample_tick_loop(
+            v, b6, b10, Blackboard(), make_b5_lif(beta=0.9),
+            y=None, teach=True, t_steps=8, answer_head=head, answer_text=rows[0]["answer"],
+        )
+        return float(st["answer_loss"])
+
+    assert abs(loss_of(False) - loss_of(True)) > 1e-3
+
+
 if __name__ == "__main__":
     test_content_tick_must_clear_stop_by_one()
     test_symbol_table_ends_with_stop_and_covers_every_answer()
+    test_rare_answer_chars_get_more_weight()
+    test_weighted_loss_pushes_against_the_common_char()
     test_one_broadcast_can_be_taught_to_spell_an_answer()
     test_previous_symbol_changes_the_scores_at_the_same_tick()
     test_head_can_stop_after_one_char_using_the_previous_symbol()
     test_tick_loop_loss_hits_the_answer_synapse_not_the_class_head()
+    test_tick_loop_applies_class_weight_to_answer_loss()
     print("PASS")

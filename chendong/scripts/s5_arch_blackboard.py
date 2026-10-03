@@ -411,7 +411,8 @@ def run_one_sample_tick_loop(
                 from s5_answer import answer_tick_loss
 
                 loss_t = answer_tick_loss(
-                    logits_ans, answer_targets[t], len(answer_head.symbols) - 1
+                    logits_ans, answer_targets[t], len(answer_head.symbols) - 1,
+                    weight=getattr(answer_head, "class_weight", None),
                 )
             else:
                 acc10 = acc10.detach() + spk10
@@ -435,7 +436,8 @@ def run_one_sample_tick_loop(
 
                 answer_losses.append(
                     answer_tick_loss(
-                        logits_ans, answer_targets[t], len(answer_head.symbols) - 1
+                        logits_ans, answer_targets[t], len(answer_head.symbols) - 1,
+                        weight=getattr(answer_head, "class_weight", None),
                     )
                 )
                 answer_p_sum += float(torch.softmax(logits_ans.detach(), dim=-1)[0, answer_targets[t]])
