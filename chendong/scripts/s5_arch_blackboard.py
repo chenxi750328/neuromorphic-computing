@@ -337,6 +337,7 @@ def run_one_sample_tick_loop(
     o5_keep_k: int | None = None,
     ind_head=None,
     ind_input: str = "front",
+    stdp_win=None,
 ) -> dict:
     """跑一条样本的 8 拍全局循环，返回 WS-LIVE / NG-LIVE 统计与 20 类累计 logits。
 
@@ -404,6 +405,8 @@ def run_one_sample_tick_loop(
     c3_cumsum = torch.zeros(64)
     if o2_stdp is not None:
         o2_stdp.reset_traces()  # O2：迹按句清零
+    if stdp_win is not None:
+        stdp_win.reset()  # 第14条：窗内脉冲对按句清零
     o5_active_sum = 0.0  # O5：慢核每拍活动单元数的累计（用于算活动比例）
 
     for t in range(t_steps):
@@ -423,6 +426,9 @@ def run_one_sample_tick_loop(
         # O2：快层脉冲一出，就用它与慢核脉冲的先后改 Wf（两因子，不看 m）。
         if teach and o2_stdp is not None:
             o2_stdp.step(s1, sf)
+        # 第14条：按拍记下 s1/sf 的发放，样本跑完再按显式时间窗结算。
+        if teach and stdp_win is not None:
+            stdp_win.record(s1, sf)
 
         if online_ce:
             acc1 = acc1.detach() + s1
@@ -543,14 +549,14 @@ def run_one_sample_tick_loop(
             m_abs_sum += abs(float(m_t))
             m_signed_sum += float(m_t)
             m_n += 1
-            if o2_stdp is None:
+            if o2_stdp is None and stdp_win is None:
                 e = b6.local_update(s1, mem_f, e, m_t)
         elif teach and y is not None and answer_head is None:
             m_t = third_factor_signed(acc10, y)
             m_abs_sum += abs(float(m_t))
             m_signed_sum += float(m_t)
             m_n += 1
-            if o2_stdp is None:
+            if o2_stdp is None and stdp_win is None:
                 e = b6.local_update(s1, mem_f, e, m_t)
         else:
             # 考试不改 Wf，也不改已经存下的资格迹。
@@ -566,6 +572,10 @@ def run_one_sample_tick_loop(
                 o1_local.apply_readout(m_t)
 
         prev_broadcast = r64
+
+    # 第14条：8 拍跑完，按显式时间窗结算 Wf（只在教学拍）。
+    if teach and stdp_win is not None:
+        stdp_win.apply()
 
     answer_text_out = None
     if answer_head is not None:

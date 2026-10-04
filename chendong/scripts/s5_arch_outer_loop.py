@@ -365,6 +365,7 @@ def run_outer_loop(
     ind_head=None,
     ind_opt: torch.optim.Optimizer | None = None,
     ind_input: str = "front",
+    stdp_win=None,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
@@ -440,6 +441,7 @@ def run_outer_loop(
             o5_keep_k=o5_keep_k,
             ind_head=ind_head,
             ind_input=ind_input,
+            stdp_win=stdp_win,
         )
         last_logits = stats["acc10_logits"]
         last_ind_logits = stats["acc_ind_logits"]
