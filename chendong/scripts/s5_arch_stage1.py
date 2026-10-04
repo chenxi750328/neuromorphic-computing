@@ -56,6 +56,10 @@ class ArchStage1(nn.Module):
                 if vocab.size > 1:
                     nn.init.normal_(self.syn.weight[1:], std=0.02)
             self.syn.weight.register_hook(self._zero_row0_grad)
+            # 静默突触（第 13 条）：一组字突触行初为「静默」——前向照常，梯度被清 0
+            # （权重不动），等这些行被唤醒后才放进梯度。默认空集=逐个字表行都正常学。
+            self._silent_rows: set[int] = set()
+            self._silent_hook = self.syn.weight.register_hook(self._zero_silent_grad)
 
         idf = torch.zeros(vocab.size)
         for ch, i in vocab.char_to_id.items():
@@ -69,6 +73,27 @@ class ArchStage1(nn.Module):
         g = grad.clone()
         g[0].zero_()
         return g
+
+    def _zero_silent_grad(self, grad: torch.Tensor) -> torch.Tensor:
+        """静默行梯度清 0：这些字表行暂时不学（前向照常贡献，只是不进更新）。"""
+        if not self._silent_rows:
+            return grad
+        g = grad.clone()
+        for r in self._silent_rows:
+            g[r].zero_()
+        return g
+
+    def set_silent_rows(self, rows) -> None:
+        """把一组字表行设为静默（梯度门关闭）。"""
+        self._silent_rows = set(int(r) for r in rows)
+
+    def wake_rows(self, rows) -> None:
+        """唤醒：从静默集合里移除这些行，之后正常接收梯度。"""
+        self._silent_rows -= set(int(r) for r in rows)
+
+    @property
+    def n_silent(self) -> int:
+        return len(self._silent_rows)
 
     def _b1a_b2a_b3(self, text: str, device: torch.device) -> torch.Tensor:
         """B1a + B2a + B3。char 走字突触；hash 用固定 n-gram；charmix=字突触+可学 n-gram 投影。"""
