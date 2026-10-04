@@ -196,6 +196,16 @@ class B15OuterLoop(nn.Module):
             acc = acc + spk
         return float((acc / self.t_steps).item())
 
+    def halt_gate(self, h_k_features: torch.Tensor) -> torch.Tensor:
+        """O4：停机门前向，返回 Σ_t σ(mem_h)，供停机记分表 e_h = σ(mem_h)⊗h_k 用。"""
+        cur = self.Wh(h_k_features.unsqueeze(0)) + self.h_bias.unsqueeze(0)
+        mem = self.lif_h.init_leaky()
+        sig_sum = torch.zeros(1, 1)
+        for _ in range(self.t_steps):
+            _spk, mem = self.lif_h(cur, mem)
+            sig_sum = sig_sum + torch.sigmoid(mem.detach())
+        return sig_sum.squeeze(0)  # [1]
+
     def halt_train_step(
         self, h_k_features: torch.Tensor, converged_target: float, opt: torch.optim.Optimizer
     ) -> tuple[float, float]:
@@ -497,6 +507,19 @@ def run_outer_loop(
             converged_target = max(0.0, cos_prev)  # 越像上一条命题=越该停
             wh_loss, _wh_rate = b15.halt_train_step(h_k.detach(), converged_target, train_wh_opt)
             step_record["wh_train_loss"] = wh_loss
+
+        # O4：停机突触也走记分表，不做反向。目标来自命题相对上一步是否不再变（0/1）。
+        if teach and o1_local is not None and o1_local.e_halt is not None:
+            if len(p_history) >= 2:
+                cos_prev_o4 = float(
+                    F.cosine_similarity(p_k.unsqueeze(0), p_history[-2].unsqueeze(0)).item()
+                )
+                halt_target = halt_target_from_cosine(cos_prev_o4)
+            else:
+                halt_target = 0.0
+            sig_h = b15.halt_gate(h_k)
+            o1_local.touch_halt(h_k, sig_h)
+            o1_local.apply_halt(halt_target)
 
         halt_k = b15.halt(h_k)
         halt_hist.append(halt_k)

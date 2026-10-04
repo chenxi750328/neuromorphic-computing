@@ -70,9 +70,10 @@ def _build(seed, vocab, arm):
     torch.manual_seed(seed)
     b6, b10, b14, b15 = B6FastLayer(), B10Readout(), B14Proposition(), B15OuterLoop()
 
-    use_syn = arm in ("o1_E", "o1_all")
-    use_ro = arm in ("o1_10", "o1_all")
-    use_prop = arm in ("o1_p", "o1_all")
+    use_syn = arm in ("o1_E", "o1_all", "o4")
+    use_ro = arm in ("o1_10", "o1_all", "o4")
+    use_prop = arm in ("o1_p", "o1_all", "o4")
+    use_halt = arm == "o4"
 
     params = []
     if not use_syn:
@@ -81,7 +82,12 @@ def _build(seed, vocab, arm):
         params += list(b10.parameters())
     if not use_prop:
         params += list(b14.Wp.parameters())
-    params += list(b15.Wh.parameters())
+    if not use_halt:
+        params += list(b15.Wh.parameters())
+    if not params:
+        # o4：四张表全走记分表，没有反传参数。给一个恒不被更新的占位参数，
+        # 让探针统一持有 opt 句柄（O1/o4 臂 teach 走 train_wp_opt=None，opt 不会被调 step）。
+        params = [torch.nn.Parameter(torch.zeros(1))]
     opt = optim.Adam(params, lr=3e-3, weight_decay=0.0)
 
     o1 = None
@@ -90,6 +96,7 @@ def _build(seed, vocab, arm):
             stage1=stage1 if use_syn else None,
             readout=b10 if use_ro else None,
             proposition=b14 if use_prop else None,
+            outer=b15 if use_halt else None,
         )
     return stage1, b6, b10, b14, b15, opt, o1, device
 
@@ -150,36 +157,51 @@ def _fisher(stage1, b6, b10, b14, b15, opt, device, rows, arm):
 
 
 def _teach(stage1, b6, b10, b14, b15, opt, device, rows, o1=None, ewc=None) -> None:
+    """baseline 走 Adam+EWC；O1 臂不走反向，三张表纯局部规则（同 O4 小网『不走反向』）。"""
+    local_only = o1 is not None
     for _epoch in range(EPOCHS):
         for rec in rows:
             bb = Blackboard()
             v = stage1._b1a_b2a_b3(rec["teach"], device)
             x_E = _idf_onehot(stage1, rec["teach"]) if (o1 is not None and o1.e_syn is not None) else None
             write_log: list[dict] = []
-            run_outer_loop(
-                v, b6, b10, b14, b15, lambda: make_b5_lif(beta=0.9), bb,
-                y=int(rec["label"]), teach=True, k_loop=6,
-                train_wp_opt=opt, train_wh_opt=opt, update_wg=True,
-                write_log=write_log, wh_cap_supervise=True, ewc=ewc,
-                o1_local=o1, x_E=x_E,
-            )
-            consolidate_sentence(b6, b10, bb, write_log)
+            if local_only:
+                with torch.no_grad():
+                    run_outer_loop(
+                        v, b6, b10, b14, b15, lambda: make_b5_lif(beta=0.9), bb,
+                        y=int(rec["label"]), teach=True, k_loop=6,
+                        train_wp_opt=None, train_wh_opt=None, update_wg=False,
+                        write_log=write_log, wh_cap_supervise=False,
+                        o1_local=o1, x_E=x_E,
+                    )
+                # O1 臂不跑句后整理：整理用 Adam 写读出，与「读出改记分表」冲突，为对照干净统一去掉。
+            else:
+                run_outer_loop(
+                    v, b6, b10, b14, b15, lambda: make_b5_lif(beta=0.9), bb,
+                    y=int(rec["label"]), teach=True, k_loop=6,
+                    train_wp_opt=opt, train_wh_opt=opt, update_wg=True,
+                    write_log=write_log, wh_cap_supervise=True, ewc=ewc,
+                )
+                consolidate_sentence(b6, b10, bb, write_log)
 
 
 def _one(seed, first, second, vocab, arm) -> dict:
     stage1, b6, b10, b14, b15, opt, o1, device = _build(seed, vocab, arm)
+    local_only = o1 is not None
+
     _teach(stage1, b6, b10, b14, b15, opt, device, first, o1)
     exam1 = _hits(stage1, b6, b10, b14, b15, device, first, o1)
 
-    fisher, theta, named = _fisher(stage1, b6, b10, b14, b15, opt, device, first, arm)
-    ewc = {"fisher": fisher, "theta_star": theta, "lambda": LAMBDA_EWC, "named_params": named}
-
-    # 阶段二冻读出旧类行。Adam 路走 hook；记分表路按行屏蔽。
-    if o1 is None or o1.e_readout is None:
+    if not local_only:
+        fisher, theta, named = _fisher(stage1, b6, b10, b14, b15, opt, device, first, arm)
+        ewc = {"fisher": fisher, "theta_star": theta, "lambda": LAMBDA_EWC, "named_params": named}
         b10.freeze_fc_rows(range(0, 10))
         zero_frozen_b10_moments(opt, b10)
     else:
-        o1.readout_freeze_rows = list(range(0, 10))
+        ewc = None
+        # O1 臂无反向，走行屏蔽；只有读出本身是记分表时才需要。
+        if o1.e_readout is not None:
+            o1.readout_freeze_rows = list(range(0, 10))
 
     _teach(stage1, b6, b10, b14, b15, opt, device, second, o1, ewc)
     return {
@@ -195,18 +217,22 @@ def main() -> None:
     rows = _facts()
     first, second = split_stages(rows)
     vocab = compare_vocab(rows)
+    requested = [a for a in sys.argv[1:] if a]
+    all_arms = ("baseline", "o1_E", "o1_10", "o1_p", "o1_all", "o4")
+    arm_list = requested if requested else list(all_arms)
     arms = []
-    for arm in ("baseline", "o1_E", "o1_10", "o1_p", "o1_all"):
+    for arm in arm_list:
         seeds = []
         for seed in SEEDS:
             rec = _one(seed, first, second, vocab, arm)
             seeds.append(rec)
             print(arm, rec, flush=True)
         arms.append({"arm": arm, "seeds": seeds})
-    path = OUTBOX / "n0-o1-compare-latest.json"
+    out_name = "n0-o4-compare-latest.json" if set(arm_list) <= {"baseline", "o4"} else "n0-o1-compare-latest.json"
+    path = OUTBOX / out_name
     path.write_text(json.dumps({
         "schema": "n0-o1-compare-v0",
-        "note": "三张表改记分表（e←0.8e+σ(膜电位)⊗前脉冲；W←clip(W+0.02·m·e,±1)），从初值另起，8 epoch，三种子，先教前10再教后10，阶段二冻读出0-9行，λ=100。不写检查点。",
+        "note": "三张/四张表改记分表（e←0.8e+σ(膜电位)⊗前脉冲；W←clip(W+0.02·m·e,±1)），从初值另起，8 epoch，三种子，先教前10再教后10，阶段二冻读出0-9行，λ=100（baseline 臂）。O1/o4 臂不走反向、不做 EWC/冻行。不写检查点。",
         "checkpoint_written": False,
         "epochs": EPOCHS,
         "lambda_ewc": LAMBDA_EWC,

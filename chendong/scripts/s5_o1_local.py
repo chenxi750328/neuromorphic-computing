@@ -29,6 +29,7 @@ class O1Local:
         stage1=None,
         readout=None,
         proposition=None,
+        outer=None,
         gamma: float = GAMMA_ELIGIBILITY,
         eta: float = ETA_FAST,
     ) -> None:
@@ -43,6 +44,10 @@ class O1Local:
         self.e_readout = None if readout is None else torch.zeros_like(readout.fc.weight)
         self.e_prop = None if proposition is None else torch.zeros_like(proposition.Wp.weight)
         self.readout_freeze_rows = None  # 阶段二冻读出旧类行：这里按行屏蔽（局部规则没有梯度可冻）
+        # O4：停机突触 Wh[1,8] 的记分表 e_h。形状与 Wh.weight 相同（post=1, pre=8）。
+        self.outer = outer
+        self.e_halt = None if outer is None else torch.zeros_like(outer.Wh.weight)
+        self.halt_third = "m2t1"  # 停机第三因子 m_h = 2·目标 − 1（目标∈{0,1}，与类别 m 同形）
 
     # --- 记分表推进（不反传） ---
     def touch_syn(self, x_E: torch.Tensor, sig_mem5: torch.Tensor) -> None:
@@ -72,6 +77,15 @@ class O1Local:
         outer = sig.unsqueeze(1) @ s.unsqueeze(0)  # [64, 64]
         self.e_prop.mul_(self.gamma).add_(outer)
 
+    def touch_halt(self, h_k: torch.Tensor, sig_mem_h: torch.Tensor) -> None:
+        """h_k: [8]；sig_mem_h: [1]。e_h = σ(mem_h) ⊗ h_k。"""
+        if self.e_halt is None:
+            return
+        sig = sig_mem_h.detach().reshape(-1)
+        h = h_k.detach().reshape(-1)
+        outer = sig.unsqueeze(1) @ h.unsqueeze(0)  # [1, 8]
+        self.e_halt.mul_(self.gamma).add_(outer)
+
     # --- 同拍改权（m = 0 时不动） ---
     def apply_syn(self, m_t: float) -> None:
         if self.e_syn is None or m_t == 0.0:
@@ -97,6 +111,17 @@ class O1Local:
         with torch.no_grad():
             self.proposition.Wp.weight.add_(self.eta * m_t * self.e_prop)
             self.proposition.Wp.weight.clamp_(-1.0, 1.0)
+
+    def apply_halt(self, target: float) -> None:
+        """停机第三因子 m_h = 2·目标 − 1（目标 0/1）。目标 0.5 时不动。"""
+        if self.e_halt is None:
+            return
+        m_h = 2.0 * float(target) - 1.0
+        if m_h == 0.0:
+            return
+        with torch.no_grad():
+            self.outer.Wh.weight.add_(self.eta * m_h * self.e_halt)
+            self.outer.Wh.weight.clamp_(-1.0, 1.0)
 
     # --- 便利：三张全改（O1_all 臂） ---
     def apply_all(self, m_t: float) -> None:

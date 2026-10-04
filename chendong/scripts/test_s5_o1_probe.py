@@ -86,6 +86,41 @@ def test_prop_outer_product_index_convention() -> None:
     assert torch.allclose(b14.Wp.weight, expect, atol=1e-6)
 
 
+def test_halt_outer_product_and_third_factor() -> None:
+    """e_h = σ(mem_h) ⊗ h_k；m_h = 2·目标−1。目标 0 → −1，目标 1 → +1，0.5 → 不动。"""
+    from s5_arch_outer_loop import B15OuterLoop
+
+    b15 = B15OuterLoop()
+    with torch.no_grad():
+        b15.Wh.weight.zero_()
+    o1 = O1Local(outer=b15)
+    h = torch.randn(8)
+    sig = torch.rand(1)
+    o1.touch_halt(h, sig)
+    o1.apply_halt(1.0)  # m_h = +1
+    expect = torch.clamp(ETA * (sig.unsqueeze(1) @ h.unsqueeze(0)), -1.0, 1.0)
+    assert torch.allclose(b15.Wh.weight, expect, atol=1e-6)
+    # 目标 0 → m_h = −1：从当前向反方向走，权重变小。
+    cur = b15.Wh.weight.detach().clone()
+    o1.touch_halt(h, sig)
+    o1.apply_halt(0.0)
+    assert float((b15.Wh.weight - cur).abs().sum()) > 0
+    assert float(b15.Wh.weight.abs().sum()) < float(cur.abs().sum()) + 1e-6
+    # 目标 0.5 → m_h = 0：不动。
+    cur2 = b15.Wh.weight.detach().clone()
+    o1.touch_halt(h, sig)
+    o1.apply_halt(0.5)
+    assert torch.equal(b15.Wh.weight, cur2)
+
+
+def test_halt_gate_shape() -> None:
+    from s5_arch_outer_loop import B15OuterLoop
+
+    b15 = B15OuterLoop()
+    sig = b15.halt_gate(torch.randn(8))
+    assert sig.shape == (1,) and bool(torch.isfinite(sig).all())
+
+
 def test_propose_return_gate_shape() -> None:
     b14 = B14Proposition()
     out, sig = b14.propose(torch.randn(64), return_gate=True)
@@ -99,6 +134,8 @@ def main() -> int:
     test_readout_freeze_rows_keeps_old_rows()
     test_syn_only_touches_sentence_chars_and_keeps_row0()
     test_prop_outer_product_index_convention()
+    test_halt_outer_product_and_third_factor()
+    test_halt_gate_shape()
     test_propose_return_gate_shape()
     print("PASS test_s5_o1_probe")
     return 0
