@@ -1,0 +1,82 @@
+{
+  "schema": "n0-ind-compare-v0",
+  "note": "独立读出：结构与 B10 相同、自己 Adam、无 EWC/无冻行，答案取独立头。ind 接 B3 前端电流 v64；ind_r64 接黑板广播 r64（对照，分离「头独立」与「读前端」）。baseline=现在这条 B10。从初值另起、8 epoch、三种子、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点。",
+  "checkpoint_written": false,
+  "epochs": 8,
+  "lambda_ewc": 100.0,
+  "written_at": "2026-10-04T14:03:44.634574+08:00",
+  "arms": [
+    {
+      "arm": "baseline",
+      "ind_input": "front",
+      "seeds": [
+        {
+          "seed": 0,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 7
+        },
+        {
+          "seed": 1,
+          "exam_first": 6,
+          "exam_second": 3,
+          "retest_first": 4
+        },
+        {
+          "seed": 2,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 4
+        }
+      ]
+    },
+    {
+      "arm": "ind",
+      "ind_input": "front",
+      "seeds": [
+        {
+          "seed": 0,
+          "exam_first": 6,
+          "exam_second": 7,
+          "retest_first": 6
+        },
+        {
+          "seed": 1,
+          "exam_first": 9,
+          "exam_second": 8,
+          "retest_first": 7
+        },
+        {
+          "seed": 2,
+          "exam_first": 9,
+          "exam_second": 9,
+          "retest_first": 8
+        }
+      ]
+    },
+    {
+      "arm": "ind_r64",
+      "ind_input": "r64",
+      "seeds": [
+        {
+          "seed": 0,
+          "exam_first": 6,
+          "exam_second": 7,
+          "retest_first": 6
+        },
+        {
+          "seed": 1,
+          "exam_first": 9,
+          "exam_second": 8,
+          "retest_first": 7
+        },
+        {
+          "seed": 2,
+          "exam_first": 9,
+          "exam_second": 9,
+          "retest_first": 8
+        }
+      ]
+    }
+  ]
+}

@@ -362,6 +362,9 @@ def run_outer_loop(
     o2_stdp=None,
     o5_keep_k: int | None = None,
     o6_growth=None,
+    ind_head=None,
+    ind_opt: torch.optim.Optimizer | None = None,
+    ind_input: str = "front",
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
@@ -435,8 +438,11 @@ def run_outer_loop(
             x_E=x_E,
             o2_stdp=o2_stdp,
             o5_keep_k=o5_keep_k,
+            ind_head=ind_head,
+            ind_input=ind_input,
         )
         last_logits = stats["acc10_logits"]
+        last_ind_logits = stats["acc_ind_logits"]
         o6_acc1 = o6_acc1 + stats["acc1_spikes"].detach()
         last_answer_loss = stats["answer_loss"]
         last_answer_text = stats["answer_text"]
@@ -580,6 +586,14 @@ def run_outer_loop(
     if teach and o6_growth is not None:
         o6_grown = int(o6_growth.maybe_grow(o6_acc1.squeeze(0)))
 
+    # 独立读出（第 12 条）：教句时用独立头自己的 Adam 做一次交叉熵，不动 B10、不叠 EWC。
+    ind_loss = None
+    if teach and ind_head is not None and ind_opt is not None and y is not None and answer_head is None:
+        ind_loss = F.cross_entropy(last_ind_logits, torch.tensor([y]))
+        ind_opt.zero_grad(set_to_none=True)
+        ind_loss.backward()
+        ind_opt.step()
+
     return {
         "k_stop": k_stop,
         "stop_reason": stop_reason,
@@ -602,4 +616,5 @@ def run_outer_loop(
         "tick_r64": last_tick_r64,
         "o5_active_sum": o5_active_sum,
         "o6_grown": o6_grown,
+        "ind_logits": last_ind_logits,
     }

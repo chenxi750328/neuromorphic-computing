@@ -335,6 +335,8 @@ def run_one_sample_tick_loop(
     x_E: torch.Tensor | None = None,
     o2_stdp=None,
     o5_keep_k: int | None = None,
+    ind_head=None,
+    ind_input: str = "front",
 ) -> dict:
     """跑一条样本的 8 拍全局循环，返回 WS-LIVE / NG-LIVE 统计与 20 类累计 logits。
 
@@ -355,6 +357,10 @@ def run_one_sample_tick_loop(
     mem_f, e = b6.init_state()
     mem10 = b10.init_state()
     mem_ans = answer_head.init_state() if answer_head is not None else None
+    # 独立读出：另给一个 64→20 头，接 B3 前端电流 v64（不走黑板广播），每拍都读，累计 8 拍。
+    # 默认 ind_head=None，行为与原来完全一致。
+    ind_input = v64.reshape(-1)
+    mem_ind = ind_head.init_state() if ind_head is not None else None
     answer_targets = None
     if answer_head is not None and answer_text is not None:
         from s5_answer import encode_answer
@@ -368,6 +374,8 @@ def run_one_sample_tick_loop(
     acc1 = torch.zeros(1, 64)  # C1 累计脉冲计数
     acc_f = torch.zeros(1, 64)  # C2 累计脉冲计数
     acc10 = torch.zeros(1, 20)  # B10 累计 logits。临时读出，不是答案。
+    acc_ind = torch.zeros(1, 20)  # 独立读出累计脉冲计数。默认不建（ind_head=None）。
+    mem_ind = ind_head.init_state() if ind_head is not None else None
     answer_ids: list[int] = []
     tick_r64: list[torch.Tensor] = []
     answer_losses: list[torch.Tensor] = []
@@ -443,6 +451,16 @@ def run_one_sample_tick_loop(
         if o3_layer is not None:
             o3_in = s1 if o3_input == "s1" else r64
             spk10 = spk10 + o3_layer(o3_in)
+        # 独立读出（第 12 条）：另给一个读出头，不接黑板广播 r64，直接接 B3 前端电流 v64_initial。
+        # 每一拍都读（沿用 B10 的节奏），累计到 acc_ind。默认 ind_head=None=不建。
+        # ind_head 用与 B10Readout 相同的结构（64→20 + LIF），故共用 mem 形状。
+        if ind_head is not None:
+            # 独立头接 B3 前端电流（默认）或黑板广播 r64（ind_input="r64"）。用 detach 切断：
+            # 它只学自己的 fc，不把梯度灌回前端，也不与 B10 那条反传图共享
+            # （否则同一份 v64 图会被 backward 两次）。
+            ind_in = r64 if ind_input == "r64" else v64.detach()
+            spk_ind, mem_ind = ind_head.step(ind_in.detach().reshape(-1), mem_ind)
+            acc_ind = acc_ind + spk_ind
         logits_ans = None
         if answer_head is not None:
             extra_t = answer_extra
@@ -556,6 +574,7 @@ def run_one_sample_tick_loop(
         answer_text_out = decode_answer(answer_ids, answer_head.symbols)
     return {
         "acc10_logits": acc10,
+        "acc_ind_logits": acc_ind,
         "acc1_spikes": acc1,
         "acc_f_spikes": acc_f,
         "gate_block_rate": blocked_count / max(total_candidates, 1),
