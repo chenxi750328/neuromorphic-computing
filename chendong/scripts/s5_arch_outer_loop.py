@@ -369,6 +369,7 @@ def run_outer_loop(
     workspace=None,
     ws_read_alpha: float = 0.5,
     isolate_b10_input: bool = False,
+    train_b10_opt: torch.optim.Optimizer | None = None,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
@@ -595,8 +596,12 @@ def run_outer_loop(
             loss = cap_bce if loss is None else loss + cap_bce
         if loss is not None:
             train_wp_opt.zero_grad(set_to_none=True)
+            if train_b10_opt is not None:
+                train_b10_opt.zero_grad(set_to_none=True)
             loss.backward()
             train_wp_opt.step()
+            if train_b10_opt is not None:
+                train_b10_opt.step()
 
     # O6：一条教句跑完外层后，用这句慢核脉冲计数决定要不要长新连接。默认 None=不长。
     o6_grown = 0
