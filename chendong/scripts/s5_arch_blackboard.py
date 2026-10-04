@@ -322,6 +322,8 @@ def run_one_sample_tick_loop(
     answer_extra: torch.Tensor | None = None,
     answer_slot_extra: bool = False,
     answer_slot_k: int = 1,
+    o3_layer=None,
+    o3_input: str = "r64",
 ) -> dict:
     """跑一条样本的 8 拍全局循环，返回 WS-LIVE / NG-LIVE 统计与 20 类累计 logits。
 
@@ -409,6 +411,11 @@ def run_one_sample_tick_loop(
         r64 = blackboard.broadcast64()
         tick_r64.append(r64.detach().clone())
         spk10, mem10 = b10.step(r64, mem10)
+        # O3：与读出并联的全 0 快层。默认 o3_layer=None，行为与原来完全一致。
+        # o3_input 指定这块乘哪一个 64 维：r64=读出自己在读的广播向量（默认），s1=慢核本拍脉冲。
+        if o3_layer is not None:
+            o3_in = s1 if o3_input == "s1" else r64
+            spk10 = spk10 + o3_layer(o3_in)
         logits_ans = None
         if answer_head is not None:
             extra_t = answer_extra
