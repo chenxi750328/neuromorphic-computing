@@ -368,6 +368,7 @@ def run_outer_loop(
     stdp_win=None,
     workspace=None,
     ws_read_alpha: float = 0.5,
+    isolate_b10_input: bool = False,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
@@ -454,6 +455,7 @@ def run_outer_loop(
             ind_input=ind_input,
             stdp_win=stdp_win,
             workspace=workspace,
+            isolate_b10_input=isolate_b10_input,
         )
         last_logits = stats["acc10_logits"]
         last_ind_logits = stats["acc_ind_logits"]
