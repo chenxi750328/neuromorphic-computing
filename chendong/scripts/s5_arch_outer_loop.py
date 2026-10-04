@@ -445,6 +445,7 @@ def run_outer_loop(
         )
         last_logits = stats["acc10_logits"]
         last_ind_logits = stats["acc_ind_logits"]
+        last_b6 = stats["acc_f_spikes"]
         o6_acc1 = o6_acc1 + stats["acc1_spikes"].detach()
         last_answer_loss = stats["answer_loss"]
         last_answer_text = stats["answer_text"]
@@ -619,4 +620,5 @@ def run_outer_loop(
         "o5_active_sum": o5_active_sum,
         "o6_grown": o6_grown,
         "ind_logits": last_ind_logits,
+        "b6_repr": last_b6,
     }

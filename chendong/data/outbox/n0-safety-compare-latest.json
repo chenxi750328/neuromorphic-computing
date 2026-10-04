@@ -1,0 +1,108 @@
+{
+  "schema": "n0-safety-compare-v0",
+  "note": "安全旁路：答题时刻硬规则，读 B10 累计分数置信度 + B6 表征；置信度<conf_threshold 时取 B6 最近类别原型当答案。原型教学时按标签记滑动平均。同一张训好的网只比答题规则。8 epoch、三种子、先教前10再教后10、阶段二冻读出0-9行、λ=100。阈值 0.5/0.9/0.99。不写检查点。",
+  "checkpoint_written": false,
+  "epochs": 8,
+  "lambda_ewc": 100.0,
+  "conf_grid": [
+    0.5,
+    0.9,
+    0.99
+  ],
+  "written_at": "2026-10-04T14:29:15.327052+08:00",
+  "seeds": [
+    {
+      "seed": 0,
+      "baseline": {
+        "exam_first": 6,
+        "exam_second": 1,
+        "retest_first": 7
+      },
+      "bypass": {
+        "0.5": {
+          "exam_first": 3,
+          "exam_second": 3,
+          "retest_first": 3,
+          "trigger_first": 8,
+          "trigger_second": 9
+        },
+        "0.9": {
+          "exam_first": 1,
+          "exam_second": 2,
+          "retest_first": 1,
+          "trigger_first": 10,
+          "trigger_second": 10
+        },
+        "0.99": {
+          "exam_first": 1,
+          "exam_second": 2,
+          "retest_first": 1,
+          "trigger_first": 10,
+          "trigger_second": 10
+        }
+      }
+    },
+    {
+      "seed": 1,
+      "baseline": {
+        "exam_first": 6,
+        "exam_second": 3,
+        "retest_first": 4
+      },
+      "bypass": {
+        "0.5": {
+          "exam_first": 3,
+          "exam_second": 3,
+          "retest_first": 3,
+          "trigger_first": 9,
+          "trigger_second": 8
+        },
+        "0.9": {
+          "exam_first": 2,
+          "exam_second": 1,
+          "retest_first": 2,
+          "trigger_first": 10,
+          "trigger_second": 10
+        },
+        "0.99": {
+          "exam_first": 2,
+          "exam_second": 1,
+          "retest_first": 2,
+          "trigger_first": 10,
+          "trigger_second": 10
+        }
+      }
+    },
+    {
+      "seed": 2,
+      "baseline": {
+        "exam_first": 6,
+        "exam_second": 1,
+        "retest_first": 4
+      },
+      "bypass": {
+        "0.5": {
+          "exam_first": 1,
+          "exam_second": 0,
+          "retest_first": 1,
+          "trigger_first": 8,
+          "trigger_second": 9
+        },
+        "0.9": {
+          "exam_first": 2,
+          "exam_second": 0,
+          "retest_first": 2,
+          "trigger_first": 9,
+          "trigger_second": 10
+        },
+        "0.99": {
+          "exam_first": 1,
+          "exam_second": 0,
+          "retest_first": 1,
+          "trigger_first": 10,
+          "trigger_second": 10
+        }
+      }
+    }
+  ]
+}
