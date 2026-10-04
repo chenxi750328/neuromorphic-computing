@@ -17,6 +17,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -42,7 +43,7 @@ from s5_program_workspace import ProgrammableWorkspace
 from s5_vocab import build_vocab
 
 EPOCHS = 8
-SEEDS = (0, 1, 2)
+SEEDS = tuple(int(x) for x in os.environ.get("N0_SEEDS", "0,1,2").split(","))
 T_STEPS = 8
 K_LOOP = 6
 WS_N_REG = 4
@@ -177,7 +178,7 @@ def main() -> None:
     path = OUTBOX / "n0-workspace-compare-latest.json"
     path.write_text(json.dumps({
         "schema": "n0-workspace-compare-v0",
-        "note": "可编程工作区：与 B9 不同块（显式寻址+持久+不衰减的 M∈R^{4×64}）。写点=8拍 t=0/3 各写当拍广播 r64，地址=t mod 4；读点=外层每步开头 read_mean，α=0.5 并进前提 q_k。两臂 baseline vs ws。工作区每样本新建。从初值另起、8 epoch、三种子、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点。不改 τ/λ。",
+        "note": f"可编程工作区：与 B9 不同块（显式寻址+持久+不衰减的 M∈R^{{4×64}}）。写点=8拍 t=0/3 各写当拍广播 r64，地址=t mod 4；读点=外层每步开头 read_mean，α=0.5 并进前提 q_k。两臂 baseline vs ws。工作区每样本新建。从初值另起、8 epoch、{len(SEEDS)} 种子（{','.join(str(s) for s in SEEDS)}）、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点。不改 τ/λ。",
         "checkpoint_written": False,
         "epochs": EPOCHS,
         "lambda_ewc": LAMBDA_EWC,
