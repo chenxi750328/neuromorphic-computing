@@ -361,6 +361,7 @@ def run_outer_loop(
     x_E: torch.Tensor | None = None,
     o2_stdp=None,
     o5_keep_k: int | None = None,
+    o6_growth=None,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
@@ -393,6 +394,7 @@ def run_outer_loop(
     m_signed_sum = 0.0
     m_n = 0
     o5_active_sum = 0.0  # O5：慢核活动单元数累计（跨外层步）
+    o6_acc1 = torch.zeros(1, 64)  # O6：本条样本慢核脉冲计数累计（生长信号用）
     stop_reason = "H3"
     k_stop = 0
     last_logits = None
@@ -435,6 +437,7 @@ def run_outer_loop(
             o5_keep_k=o5_keep_k,
         )
         last_logits = stats["acc10_logits"]
+        o6_acc1 = o6_acc1 + stats["acc1_spikes"].detach()
         last_answer_loss = stats["answer_loss"]
         last_answer_text = stats["answer_text"]
         last_answer_p = stats["answer_target_p"]
@@ -572,6 +575,11 @@ def run_outer_loop(
             loss.backward()
             train_wp_opt.step()
 
+    # O6：一条教句跑完外层后，用这句慢核脉冲计数决定要不要长新连接。默认 None=不长。
+    o6_grown = 0
+    if teach and o6_growth is not None:
+        o6_grown = int(o6_growth.maybe_grow(o6_acc1.squeeze(0)))
+
     return {
         "k_stop": k_stop,
         "stop_reason": stop_reason,
@@ -593,4 +601,5 @@ def run_outer_loop(
         "answer_target_p": last_answer_p,
         "tick_r64": last_tick_r64,
         "o5_active_sum": o5_active_sum,
+        "o6_grown": o6_grown,
     }

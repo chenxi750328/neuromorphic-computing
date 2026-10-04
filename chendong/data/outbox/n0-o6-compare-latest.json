@@ -1,0 +1,71 @@
+{
+  "schema": "n0-o6-compare-v0",
+  "note": "O6：B6 生长矩阵 G（默认0，前向 Wf+G）；教句跑完用慢核脉冲计数 acc1 的新奇度（B8 τ=0.15 不改）比门才长，G 非零到 cap 封顶。top_m=4、g0=0.1、cap=256。从初值另起、8 epoch、三种子、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点。",
+  "checkpoint_written": false,
+  "epochs": 8,
+  "lambda_ewc": 100.0,
+  "top_m": 4,
+  "g0": 0.1,
+  "cap": 256,
+  "written_at": "2026-10-04T13:44:31.223901+08:00",
+  "arms": [
+    {
+      "arm": "baseline",
+      "seeds": [
+        {
+          "seed": 0,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 7,
+          "grown_nonzero": 0,
+          "grown_nonzero_after_first": 0
+        },
+        {
+          "seed": 1,
+          "exam_first": 6,
+          "exam_second": 3,
+          "retest_first": 4,
+          "grown_nonzero": 0,
+          "grown_nonzero_after_first": 0
+        },
+        {
+          "seed": 2,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 4,
+          "grown_nonzero": 0,
+          "grown_nonzero_after_first": 0
+        }
+      ]
+    },
+    {
+      "arm": "o6",
+      "seeds": [
+        {
+          "seed": 0,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 7,
+          "grown_nonzero": 198,
+          "grown_nonzero_after_first": 110
+        },
+        {
+          "seed": 1,
+          "exam_first": 5,
+          "exam_second": 3,
+          "retest_first": 4,
+          "grown_nonzero": 164,
+          "grown_nonzero_after_first": 98
+        },
+        {
+          "seed": 2,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 5,
+          "grown_nonzero": 178,
+          "grown_nonzero_after_first": 106
+        }
+      ]
+    }
+  ]
+}

@@ -243,6 +243,9 @@ class B6FastLayer(nn.Module):
         nn.init.normal_(self.Wf, std=wf_init_std)
         # 资格迹跟 Wf 一起进检查点。外层下一步接着累加，不在每个外层步开头清零。
         self.register_buffer("e", torch.zeros(64, 64))
+        # O6 生长矩阵：默认全 0，前向 `Wf + G`。零初值时逐值等同只有 Wf（不改默认行为）。
+        # 只有 O6 控制器在「太像就挡」放过一句时，才往这里写新连接（见 s5_o6_growth.py）。
+        self.register_buffer("G", torch.zeros(64, 64))
         self.lif_f = snn.Leaky(beta=beta)
 
     def _load_from_state_dict(
@@ -256,6 +259,10 @@ class B6FastLayer(nn.Module):
         if key not in state_dict:
             # 旧检查点没有这份迹，按零接着训。新检查点会把它存下来。
             state_dict[key] = torch.zeros(64, 64)
+        g_key = prefix + "G"
+        if g_key not in state_dict:
+            # 旧检查点没有生长矩阵，按零接着用（不生长）。
+            state_dict[g_key] = torch.zeros(64, 64)
         super()._load_from_state_dict(
             state_dict, prefix, local_metadata, strict, missing_keys, unexpected_keys, error_msgs
         )
@@ -271,7 +278,7 @@ class B6FastLayer(nn.Module):
         # 内存」在 backward 执行时已经不是前向时的值，PyTorch 会报「modified by an
         # inplace operation」。clone() 复制一份独立内存，backward 时读到的还是前向
         # 那一刻的值，Wf 自己的局部规则更新不受影响。
-        wf_in = s1 @ self.Wf.detach().clone().T + blackboard_feedback.unsqueeze(0)
+        wf_in = s1 @ (self.Wf.detach().clone() + self.G.detach().clone()).T + blackboard_feedback.unsqueeze(0)
         sf, mem_f = self.lif_f(wf_in, mem_f)
         return sf, mem_f
 
