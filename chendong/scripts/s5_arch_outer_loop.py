@@ -45,15 +45,19 @@ class B14Proposition(nn.Module):
         self.lif_p = snn.Leaky(beta=beta)
         self.t_steps = t_steps
 
-    def propose(self, slot_content_64: torch.Tensor) -> torch.Tensor:
+    def propose(self, slot_content_64: torch.Tensor, return_gate: bool = False):
         x = self.Wp(slot_content_64.unsqueeze(0))
         mem = self.lif_p.init_leaky()
         acc = torch.zeros(1, 64)
+        sig_sum = torch.zeros(1, 64)  # O1：Σ_t σ(mem_p)，记分表 e_p 的 post 一路
         for _ in range(self.t_steps):
             spk, mem = self.lif_p(x, mem)
             acc = acc + spk
+            sig_sum = sig_sum + torch.sigmoid(mem.detach())
         n = acc.norm()
         out = acc / n if float(n) > 0 else acc
+        if return_gate:
+            return out.squeeze(0), sig_sum.squeeze(0)
         return out.squeeze(0)
 
 
@@ -343,6 +347,8 @@ def run_outer_loop(
     answer_use_front: bool = True,
     o3_layer=None,
     o3_input: str = "r64",
+    o1_local=None,
+    x_E: torch.Tensor | None = None,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
@@ -410,6 +416,8 @@ def run_outer_loop(
             answer_slot_k=answer_slot_k,
             o3_layer=o3_layer,
             o3_input=o3_input,
+            o1_local=o1_local,
+            x_E=x_E,
         )
         last_logits = stats["acc10_logits"]
         last_answer_loss = stats["answer_loss"]
@@ -437,6 +445,11 @@ def run_outer_loop(
         slot_content = blackboard.slot_vec[s_star, :64].detach().clone()
 
         cand_k = b14.propose(slot_content)
+        if o1_local is not None and o1_local.e_prop is not None:
+            _cand_k, _sig_p = b14.propose(slot_content, return_gate=True)
+            o1_local.touch_prop(slot_content, _sig_p)
+            o1_local.apply_prop(float(stats["last_m_t"]))
+            cand_k = _cand_k
         c3_k = stats["c3_cumsum_abs"]
         c3_k = c3_k / (c3_k.norm() + 1e-8)
         pg1, pg2, nov1, nov2 = prop_gate(cand_k, q_k, c3_k)

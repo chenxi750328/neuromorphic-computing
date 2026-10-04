@@ -324,6 +324,8 @@ def run_one_sample_tick_loop(
     answer_slot_k: int = 1,
     o3_layer=None,
     o3_input: str = "r64",
+    o1_local=None,
+    x_E: torch.Tensor | None = None,
 ) -> dict:
     """跑一条样本的 8 拍全局循环，返回 WS-LIVE / NG-LIVE 统计与 20 类累计 logits。
 
@@ -508,6 +510,15 @@ def run_one_sample_tick_loop(
         else:
             # 考试不改 Wf，也不改已经存下的资格迹。
             m_t = 0.0
+
+        # O1：三张表（字突触/读出）走记分表，仅教学、仅开启的块。命题突触在外层循环里改。
+        if teach and o1_local is not None:
+            if o1_local.e_syn is not None and x_E is not None:
+                o1_local.touch_syn(x_E, torch.sigmoid(mem5.detach()))
+                o1_local.apply_syn(m_t)
+            if o1_local.e_readout is not None:
+                o1_local.touch_readout(r64, torch.sigmoid(mem10.detach()))
+                o1_local.apply_readout(m_t)
 
         prev_broadcast = r64
 
