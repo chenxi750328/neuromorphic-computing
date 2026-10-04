@@ -23,6 +23,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -45,7 +46,7 @@ from s5_arch_consolidate import consolidate_sentence
 from s5_arch_outer_loop import run_outer_loop
 from s5_b4_latency import make_b5_lif
 
-SEEDS = (0, 1, 2)
+SEEDS = tuple(int(x) for x in os.environ.get("N0_SEEDS", "0,1,2").split(","))
 # (臂名, 是否 B10 单开优化器, 是否切断读出反传)
 ARMS = (
     ("baseline", False, False),
@@ -111,7 +112,7 @@ def main() -> None:
     path = OUTBOX / "n0-b10-side-compare-latest.json"
     path.write_text(json.dumps({
         "schema": "n0-b10-side-compare-v0",
-        "note": "B10 读出头训练域对照：b10_side=B10 单开 Adam + 读出反传切断（ind 同款训练域、复用 B10 模块身份）。到 8/8/7 -> 残差=训练域解耦；仍 6/1/7 -> 残差落在另起实例。答案一律走 B10。从初值另起、8 epoch、三种子、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点。",
+        "note": f"B10 读出头训练域对照：b10_side=B10 单开 Adam + 读出反传切断（ind 同款训练域、复用 B10 模块身份）。到 8/8/7 -> 残差=训练域解耦；仍 6/1/7 -> 残差落在另起实例。答案一律走 B10。从初值另起、8 epoch、{len(SEEDS)} 种子（{','.join(str(s) for s in SEEDS)}）、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点。",
         "answer_head": "b10",
         "checkpoint_written": False,
         "epochs": EPOCHS,
