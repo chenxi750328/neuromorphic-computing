@@ -359,6 +359,7 @@ def run_outer_loop(
     o3_input: str = "r64",
     o1_local=None,
     x_E: torch.Tensor | None = None,
+    o2_stdp=None,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
@@ -428,6 +429,7 @@ def run_outer_loop(
             o3_input=o3_input,
             o1_local=o1_local,
             x_E=x_E,
+            o2_stdp=o2_stdp,
         )
         last_logits = stats["acc10_logits"]
         last_answer_loss = stats["answer_loss"]

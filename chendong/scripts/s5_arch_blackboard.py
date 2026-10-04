@@ -326,6 +326,7 @@ def run_one_sample_tick_loop(
     o3_input: str = "r64",
     o1_local=None,
     x_E: torch.Tensor | None = None,
+    o2_stdp=None,
 ) -> dict:
     """跑一条样本的 8 拍全局循环，返回 WS-LIVE / NG-LIVE 统计与 20 类累计 logits。
 
@@ -385,11 +386,16 @@ def run_one_sample_tick_loop(
     # t_i=round((1-u_i)*(T-1))）权重高、晚发权重低，还原 latency 编码里真正
     # 携带信息的"发放时刻早晚"，使 c3_k 重新携带输入内容。
     c3_cumsum = torch.zeros(64)
+    if o2_stdp is not None:
+        o2_stdp.reset_traces()  # O2：迹按句清零
 
     for t in range(t_steps):
         x4 = spikes4[t]  # [1,64]
         s1, mem5 = lif5(x4, mem5)
         sf, mem_f = b6.step(s1, prev_broadcast, mem_f)
+        # O2：快层脉冲一出，就用它与慢核脉冲的先后改 Wf（两因子，不看 m）。
+        if teach and o2_stdp is not None:
+            o2_stdp.step(s1, sf)
 
         if online_ce:
             acc1 = acc1.detach() + s1
@@ -500,13 +506,15 @@ def run_one_sample_tick_loop(
             m_abs_sum += abs(float(m_t))
             m_signed_sum += float(m_t)
             m_n += 1
-            e = b6.local_update(s1, mem_f, e, m_t)
+            if o2_stdp is None:
+                e = b6.local_update(s1, mem_f, e, m_t)
         elif teach and y is not None and answer_head is None:
             m_t = third_factor_signed(acc10, y)
             m_abs_sum += abs(float(m_t))
             m_signed_sum += float(m_t)
             m_n += 1
-            e = b6.local_update(s1, mem_f, e, m_t)
+            if o2_stdp is None:
+                e = b6.local_update(s1, mem_f, e, m_t)
         else:
             # 考试不改 Wf，也不改已经存下的资格迹。
             m_t = 0.0
