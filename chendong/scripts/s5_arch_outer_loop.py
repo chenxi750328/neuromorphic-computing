@@ -360,6 +360,7 @@ def run_outer_loop(
     o1_local=None,
     x_E: torch.Tensor | None = None,
     o2_stdp=None,
+    o5_keep_k: int | None = None,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
@@ -391,6 +392,7 @@ def run_outer_loop(
     m_abs_sum = 0.0
     m_signed_sum = 0.0
     m_n = 0
+    o5_active_sum = 0.0  # O5：慢核活动单元数累计（跨外层步）
     stop_reason = "H3"
     k_stop = 0
     last_logits = None
@@ -430,6 +432,7 @@ def run_outer_loop(
             o1_local=o1_local,
             x_E=x_E,
             o2_stdp=o2_stdp,
+            o5_keep_k=o5_keep_k,
         )
         last_logits = stats["acc10_logits"]
         last_answer_loss = stats["answer_loss"]
@@ -446,6 +449,7 @@ def run_outer_loop(
             m_abs_sum += float(stats["m_abs_sum"])
             m_signed_sum += float(stats["m_signed_sum"])
             m_n += int(stats["m_n"])
+        o5_active_sum += float(stats.get("o5_active_sum", 0.0))
         new_k = stats["new_or_replaced_slots"]
         s_star = select_live_new_slot(blackboard, new_k)
 
@@ -588,4 +592,5 @@ def run_outer_loop(
         "answer_loss": last_answer_loss,
         "answer_target_p": last_answer_p,
         "tick_r64": last_tick_r64,
+        "o5_active_sum": o5_active_sum,
     }

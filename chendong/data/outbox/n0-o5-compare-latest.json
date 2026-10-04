@@ -1,0 +1,170 @@
+{
+  "schema": "n0-o5-compare-v0",
+  "note": "O5：慢核每拍 k-WTA（按膜电位留 top-k，其余置 0），阈值 k 本条新加，不动 B8 τ=0.15。8拍每拍做，外层 k_loop=6 不改。指标含慢核活动单元比例（考试上量）。从初值另起、8 epoch、三种子、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点。",
+  "checkpoint_written": false,
+  "epochs": 8,
+  "lambda_ewc": 100.0,
+  "written_at": "2026-10-04T13:35:01.500144+08:00",
+  "arms": [
+    {
+      "keep_k": null,
+      "seeds": [
+        {
+          "seed": 0,
+          "keep_k": null,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 7,
+          "active_frac_first": 0.0616,
+          "active_frac_second": 0.0535
+        },
+        {
+          "seed": 1,
+          "keep_k": null,
+          "exam_first": 6,
+          "exam_second": 3,
+          "retest_first": 4,
+          "active_frac_first": 0.0511,
+          "active_frac_second": 0.048
+        },
+        {
+          "seed": 2,
+          "keep_k": null,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 4,
+          "active_frac_first": 0.0529,
+          "active_frac_second": 0.0592
+        }
+      ]
+    },
+    {
+      "keep_k": 4,
+      "seeds": [
+        {
+          "seed": 0,
+          "keep_k": 4,
+          "exam_first": 5,
+          "exam_second": 1,
+          "retest_first": 4,
+          "active_frac_first": 0.0283,
+          "active_frac_second": 0.0365
+        },
+        {
+          "seed": 1,
+          "keep_k": 4,
+          "exam_first": 5,
+          "exam_second": 2,
+          "retest_first": 5,
+          "active_frac_first": 0.021,
+          "active_frac_second": 0.0166
+        },
+        {
+          "seed": 2,
+          "keep_k": 4,
+          "exam_first": 5,
+          "exam_second": 0,
+          "retest_first": 6,
+          "active_frac_first": 0.0404,
+          "active_frac_second": 0.0394
+        }
+      ]
+    },
+    {
+      "keep_k": 8,
+      "seeds": [
+        {
+          "seed": 0,
+          "keep_k": 8,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 6,
+          "active_frac_first": 0.0592,
+          "active_frac_second": 0.0508
+        },
+        {
+          "seed": 1,
+          "keep_k": 8,
+          "exam_first": 6,
+          "exam_second": 3,
+          "retest_first": 5,
+          "active_frac_first": 0.0289,
+          "active_frac_second": 0.0285
+        },
+        {
+          "seed": 2,
+          "keep_k": 8,
+          "exam_first": 7,
+          "exam_second": 0,
+          "retest_first": 5,
+          "active_frac_first": 0.0289,
+          "active_frac_second": 0.0296
+        }
+      ]
+    },
+    {
+      "keep_k": 16,
+      "seeds": [
+        {
+          "seed": 0,
+          "keep_k": 16,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 7,
+          "active_frac_first": 0.0616,
+          "active_frac_second": 0.0535
+        },
+        {
+          "seed": 1,
+          "keep_k": 16,
+          "exam_first": 6,
+          "exam_second": 3,
+          "retest_first": 5,
+          "active_frac_first": 0.0423,
+          "active_frac_second": 0.0447
+        },
+        {
+          "seed": 2,
+          "keep_k": 16,
+          "exam_first": 7,
+          "exam_second": 1,
+          "retest_first": 5,
+          "active_frac_first": 0.0458,
+          "active_frac_second": 0.0494
+        }
+      ]
+    },
+    {
+      "keep_k": 32,
+      "seeds": [
+        {
+          "seed": 0,
+          "keep_k": 32,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 7,
+          "active_frac_first": 0.0616,
+          "active_frac_second": 0.0535
+        },
+        {
+          "seed": 1,
+          "keep_k": 32,
+          "exam_first": 6,
+          "exam_second": 3,
+          "retest_first": 4,
+          "active_frac_first": 0.051,
+          "active_frac_second": 0.0446
+        },
+        {
+          "seed": 2,
+          "keep_k": 32,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 5,
+          "active_frac_first": 0.0578,
+          "active_frac_second": 0.0668
+        }
+      ]
+    }
+  ]
+}

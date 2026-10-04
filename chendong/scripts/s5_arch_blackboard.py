@@ -327,6 +327,7 @@ def run_one_sample_tick_loop(
     o1_local=None,
     x_E: torch.Tensor | None = None,
     o2_stdp=None,
+    o5_keep_k: int | None = None,
 ) -> dict:
     """跑一条样本的 8 拍全局循环，返回 WS-LIVE / NG-LIVE 统计与 20 类累计 logits。
 
@@ -388,10 +389,21 @@ def run_one_sample_tick_loop(
     c3_cumsum = torch.zeros(64)
     if o2_stdp is not None:
         o2_stdp.reset_traces()  # O2：迹按句清零
+    o5_active_sum = 0.0  # O5：慢核每拍活动单元数的累计（用于算活动比例）
 
     for t in range(t_steps):
         x4 = spikes4[t]  # [1,64]
         s1, mem5 = lif5(x4, mem5)
+        # O5：少放行。每一拍在慢核脉冲上做 k-WTA——只保留膜电位最高的 k 个单元发放，
+        # 其余本拍置 0。这是「少放行」，不是改权规则；阈值 k 是本条新加的，不动 B8 的 τ。
+        # 默认 None=不抑制，行为与原来逐值一致。
+        if o5_keep_k is not None and int(o5_keep_k) < s1.shape[-1]:
+            k = int(o5_keep_k)
+            top = torch.topk(mem5.reshape(-1), k).indices
+            mask = torch.zeros_like(s1)
+            mask[0, top] = 1.0
+            s1 = s1 * mask
+        o5_active_sum += float((s1 > 0).sum().item())
         sf, mem_f = b6.step(s1, prev_broadcast, mem_f)
         # O2：快层脉冲一出，就用它与慢核脉冲的先后改 Wf（两因子，不看 m）。
         if teach and o2_stdp is not None:
@@ -551,6 +563,7 @@ def run_one_sample_tick_loop(
         "m_abs_sum": m_abs_sum,
         "m_signed_sum": m_signed_sum,
         "m_n": m_n,
+        "o5_active_sum": o5_active_sum,
         "answer_ids": answer_ids,
         "answer_text": answer_text_out,
         "answer_loss": torch.stack(answer_losses).sum() if answer_losses else None,
