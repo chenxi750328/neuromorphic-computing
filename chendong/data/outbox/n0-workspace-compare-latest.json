@@ -1,0 +1,62 @@
+{
+  "schema": "n0-workspace-compare-v0",
+  "note": "可编程工作区：与 B9 不同块（显式寻址+持久+不衰减的 M∈R^{4×64}）。写点=8拍 t=0/3 各写当拍广播 r64，地址=t mod 4；读点=外层每步开头 read_mean，α=0.5 并进前提 q_k。两臂 baseline vs ws。工作区每样本新建。从初值另起、8 epoch、三种子、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点。不改 τ/λ。",
+  "checkpoint_written": false,
+  "epochs": 8,
+  "lambda_ewc": 100.0,
+  "ws_n_reg": 4,
+  "ws_write_ticks": [
+    0,
+    3
+  ],
+  "ws_alpha": 0.5,
+  "written_at": "2026-10-04T14:46:30.495823+08:00",
+  "arms": [
+    {
+      "arm": "baseline",
+      "seeds": [
+        {
+          "seed": 0,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 7
+        },
+        {
+          "seed": 1,
+          "exam_first": 6,
+          "exam_second": 3,
+          "retest_first": 4
+        },
+        {
+          "seed": 2,
+          "exam_first": 6,
+          "exam_second": 1,
+          "retest_first": 4
+        }
+      ]
+    },
+    {
+      "arm": "ws",
+      "seeds": [
+        {
+          "seed": 0,
+          "exam_first": 7,
+          "exam_second": 2,
+          "retest_first": 6
+        },
+        {
+          "seed": 1,
+          "exam_first": 6,
+          "exam_second": 3,
+          "retest_first": 6
+        },
+        {
+          "seed": 2,
+          "exam_first": 8,
+          "exam_second": 1,
+          "retest_first": 7
+        }
+      ]
+    }
+  ]
+}

@@ -338,6 +338,8 @@ def run_one_sample_tick_loop(
     ind_head=None,
     ind_input: str = "front",
     stdp_win=None,
+    workspace=None,
+    ws_write_ticks: tuple[int, ...] = (0, 3),
 ) -> dict:
     """跑一条样本的 8 拍全局循环，返回 WS-LIVE / NG-LIVE 统计与 20 类累计 logits。
 
@@ -451,6 +453,10 @@ def run_one_sample_tick_loop(
 
         r64 = blackboard.broadcast64()
         tick_r64.append(r64.detach().clone())
+        # 第16条 可编程工作区：在指定两拍（默认 t=0、t=3）把当拍黑板广播写进工作区，
+        # 地址 = t mod N。默认 workspace=None=不建、逐值等同原来。
+        if workspace is not None and t in ws_write_ticks:
+            workspace.write(t % workspace.n_reg, r64)
         spk10, mem10 = b10.step(r64, mem10)
         # O3：与读出并联的全 0 快层。默认 o3_layer=None，行为与原来完全一致。
         # o3_input 指定这块乘哪一个 64 维：r64=读出自己在读的广播向量（默认），s1=慢核本拍脉冲。
@@ -605,4 +611,5 @@ def run_one_sample_tick_loop(
         "answer_loss": torch.stack(answer_losses).sum() if answer_losses else None,
         "answer_target_p": (answer_p_sum / len(answer_losses)) if answer_losses else None,
         "tick_r64": tick_r64,
+        "ws_writes": workspace.n_writes if workspace is not None else 0,
     }

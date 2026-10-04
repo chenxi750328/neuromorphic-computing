@@ -366,6 +366,8 @@ def run_outer_loop(
     ind_opt: torch.optim.Optimizer | None = None,
     ind_input: str = "front",
     stdp_win=None,
+    workspace=None,
+    ws_read_alpha: float = 0.5,
 ) -> dict:
     """跑一条样本最多 k_loop 个外层步，返回停机原因/步数/逐步统计。
 
@@ -412,8 +414,17 @@ def run_outer_loop(
         # 黑板跨步留着槽里的数，但梯度不跟着走。否则停在后面几步时，损失会沿旧槽展开到第一步。
         blackboard.slot_vec = blackboard.slot_vec.detach()
         lif5 = lif5_factory()
+        # 第16条 可编程工作区：外层每个新步开头读一次（read_mean），以固定系数 α 并进前提
+        # q_k 后再进本步 8 拍。工作区全 0（还没写过）时 q_in 逐值 = q_k，行为与原来一致。
+        q_in = q_k
+        if workspace is not None:
+            ws_vec = workspace.read_mean()
+            if float(ws_vec.norm()) > 0.0:
+                q_in = q_k + ws_read_alpha * ws_vec
+                _n = q_in.norm()
+                q_in = q_in / _n if float(_n) > 0 else q_in
         stats = run_one_sample_tick_loop(
-            q_k.unsqueeze(0),
+            q_in.unsqueeze(0),
             b6,
             b10,
             blackboard,
@@ -442,6 +453,7 @@ def run_outer_loop(
             ind_head=ind_head,
             ind_input=ind_input,
             stdp_win=stdp_win,
+            workspace=workspace,
         )
         last_logits = stats["acc10_logits"]
         last_ind_logits = stats["acc_ind_logits"]
@@ -480,7 +492,7 @@ def run_outer_loop(
             cand_k = _cand_k
         c3_k = stats["c3_cumsum_abs"]
         c3_k = c3_k / (c3_k.norm() + 1e-8)
-        pg1, pg2, nov1, nov2 = prop_gate(cand_k, q_k, c3_k)
+        pg1, pg2, nov1, nov2 = prop_gate(cand_k, q_in, c3_k)
 
         if not (pg1 and pg2):
             stop_reason, k_stop = "H2", k
@@ -548,7 +560,7 @@ def run_outer_loop(
         # 新前提不再往下送，混合门这一步的局部规则仍要算。
         # 回注只留一步：旧前提切断后再混。命题用的槽内容也切断，下一步的损失
         # 能走到这一步的命题突触，走不到再往前的前提。
-        q_k, _g_k = b15.mix(q_k.detach(), p_k, m_t=stats["last_m_t"], update=update_wg)
+        q_k, _g_k = b15.mix(q_in.detach(), p_k, m_t=stats["last_m_t"], update=update_wg)
 
         if halt_k >= HALT_THRESHOLD:
             stop_reason, k_stop = "H1", k
@@ -621,4 +633,6 @@ def run_outer_loop(
         "o6_grown": o6_grown,
         "ind_logits": last_ind_logits,
         "b6_repr": last_b6,
+        "ws_writes": workspace.n_writes if workspace is not None else 0,
+        "ws_reads": workspace.n_reads if workspace is not None else 0,
     }
