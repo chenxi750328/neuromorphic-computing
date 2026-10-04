@@ -1,0 +1,118 @@
+{
+  "schema": "n0-o9b-compare-v0",
+  "note": "O9乙：分组联想突触，网络自己用 B8 新奇度(τ=0.15)决定何时新长一组，召回按线索选组。共享前端。对比 shared（20 条共一张读出，顺序学）。8 epoch，三种子。不写检查点，不改 τ/λ/读出阈值。",
+  "checkpoint_written": false,
+  "epochs": 8,
+  "tau": 0.15,
+  "written_at": "2026-10-04T13:12:11.764129+08:00",
+  "seeds": [
+    {
+      "seed": 0,
+      "shared": {
+        "exam_first": 9,
+        "exam_second": 9,
+        "teach_first": 10
+      },
+      "o9b": {
+        "exam_first": 10,
+        "exam_second": 9,
+        "teach_first": 10,
+        "n_groups": 20,
+        "group_sizes": [
+          13,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          3
+        ]
+      }
+    },
+    {
+      "seed": 1,
+      "shared": {
+        "exam_first": 9,
+        "exam_second": 9,
+        "teach_first": 10
+      },
+      "o9b": {
+        "exam_first": 8,
+        "exam_second": 9,
+        "teach_first": 10,
+        "n_groups": 20,
+        "group_sizes": [
+          12,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          4
+        ]
+      }
+    },
+    {
+      "seed": 2,
+      "shared": {
+        "exam_first": 10,
+        "exam_second": 9,
+        "teach_first": 10
+      },
+      "o9b": {
+        "exam_first": 9,
+        "exam_second": 9,
+        "teach_first": 10,
+        "n_groups": 20,
+        "group_sizes": [
+          13,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          8,
+          3
+        ]
+      }
+    }
+  ]
+}
