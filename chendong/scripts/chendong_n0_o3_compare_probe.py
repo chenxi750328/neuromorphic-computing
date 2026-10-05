@@ -13,6 +13,7 @@ O3：慢部分（B1a–B5 前端+慢核、B6 快层、B10 读出、B14/B15 外�
 from __future__ import annotations
 
 import json
+import os
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -37,7 +38,7 @@ from s5_b4_latency import make_b5_lif
 from s5_vocab import build_vocab
 
 EPOCHS = 8
-SEEDS = (0, 1, 2)
+SEEDS = tuple(int(x) for x in os.environ.get("N0_SEEDS", "0,1,2").split(","))
 
 
 def split_stages(rows):
@@ -225,7 +226,7 @@ def main() -> None:
     path = OUTBOX / "n0-o3-compare-latest.json"
     path.write_text(json.dumps({
         "schema": "n0-o3-compare-v0",
-        "note": "从初值另起。词表只有教学句。8 epoch，三种子。O3：慢部分（B1a-B5、B6、B10、B14/B15）整段冻住，新加一张与读出并联的全 0 快层（零初始化 Linear(64,20)），后 10 条只改这一张。缺口「乘哪一个 64 维」用 o3_r64（广播向量）/ o3_s1（慢核脉冲）两臂实测；freezeold 臂再把并联层旧类行冻结以保住前 10。不写检查点。",
+        "note": f"从初值另起。词表只有教学句。8 epoch，{len(SEEDS)} 种子（{','.join(str(s) for s in SEEDS)}）。O3：慢部分（B1a-B5、B6、B10、B14/B15）整段冻住，新加一张与读出并联的全 0 快层（零初始化 Linear(64,20)），后 10 条只改这一张。缺口「乘哪一个 64 维」用 o3_r64（广播向量）/ o3_s1（慢核脉冲）两臂实测；freezeold 臂再把并联层旧类行冻结以保住前 10。不写检查点。",
         "checkpoint_written": False,
         "epochs": EPOCHS,
         "lambda_ewc": LAMBDA_EWC,
