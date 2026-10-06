@@ -12,6 +12,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 from datetime import datetime, timezone
@@ -29,7 +30,7 @@ from s5_o9b_engram import EngramGroups
 from s5_vocab import build_vocab
 
 EPOCHS = 8
-SEEDS = (0, 1, 2)
+SEEDS = tuple(int(x) for x in os.environ.get("N0_SEEDS", "0,1,2").split(","))
 
 
 def compare_vocab(rows):
@@ -122,10 +123,12 @@ def main() -> None:
         rec = _one(seed, rows, vocab)
         out.append(rec)
         print(rec, flush=True)
-    path = OUTBOX / "n0-o9b-compare-latest.json"
+    # 默认 3 种子写原证据路径；扩样本时另写 -5seed，不覆盖旧证据。
+    fname = "n0-o9b-compare-latest.json" if len(SEEDS) == 3 else "n0-o9b-compare-5seed.json"
+    path = OUTBOX / fname
     path.write_text(json.dumps({
         "schema": "n0-o9b-compare-v0",
-        "note": "O9乙：分组联想突触，网络自己用 B8 新奇度(τ=0.15)决定何时新长一组，召回按线索选组。共享前端。对比 shared（20 条共一张读出，顺序学）。8 epoch，三种子。不写检查点，不改 τ/λ/读出阈值。",
+        "note": f"O9乙：分组联想突触，网络自己用 B8 新奇度(τ=0.15)决定何时新长一组，召回按线索选组。共享前端。对比 shared（20 条共一张读出，顺序学）。8 epoch，{len(SEEDS)} 种子（{','.join(str(s) for s in SEEDS)}）。不写检查点，不改 τ/λ/读出阈值。",
         "checkpoint_written": False,
         "epochs": EPOCHS,
         "tau": 0.15,
