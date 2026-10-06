@@ -1,6 +1,8 @@
 # Phase 2 · MNIST：SNN vs ANN 对比（陈正共）
 
-> 同数据集、同 seed=42、同 hidden=256、10 epoch、batch=256（SNN 首跑 batch=128，ANN 本次 256）。
+> 同数据集、同 seed=42、同 hidden=256、10 epoch、**batch=256（SNN 与 ANN 对齐）**。
+>
+> **⚠️ 勘误（2026-10-06 · §2.3 独立复核）**：原文「SNN 首跑 batch=128」**有误**——本表所用 SNN run `20260527T092534Z` 自己的 `config.json` 写 `batch_size=256`，且训练入口 `scripts/run_phase1.sh` **硬编码** `--batch-size 256`（ANN 同为 256）。「128」只是 `train_mnist_snn.py` 的脚本**默认值**，本 run 未用它。故本表 US-TR 墙钟比 ×3.09 是 **batch 对齐**的干净比值，**不含** batch 混杂（详见 `phase4_poc_evidence/优势阶梯_独立复核_20261006.md`）。
 
 | 项 | SNN（Phase1） | ANN MLP（Phase2） |
 |----|---------------|-------------------|
