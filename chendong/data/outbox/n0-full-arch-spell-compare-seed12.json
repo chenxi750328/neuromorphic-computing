@@ -1,0 +1,122 @@
+{
+  "schema": "chendong-n0-full-arch-spell-compare-v0",
+  "ok": true,
+  "has_neural_substrate": false,
+  "decides_complete_architecture": false,
+  "official_gate": false,
+  "note": "推进面：完整架构(char) vs 并排哈希(hash)，带已批准 n0-answer-spell 旋钮(-w -ctr0.5-ctrspk-ctr2, 80 epoch)。当前尺=答案串精确匹配。不覆盖官方件；不当过门声明。",
+  "knobs": {
+    "epochs": 80,
+    "class_weighted": true,
+    "contrast_w": 0.5,
+    "contrast_level": "spike",
+    "contrast_stage2": true
+  },
+  "seeds": [
+    1,
+    2
+  ],
+  "results": [
+    {
+      "seed": 1,
+      "gate": {
+        "published": false,
+        "reason": "六条自检未齐，本轮三数不出",
+        "exam_first_full_arch": null,
+        "exam_first_hash_paired": null,
+        "line1_pass": null,
+        "exam_second_full_arch": null,
+        "exam_second_hash_paired": null,
+        "line2_pass": null,
+        "retest_first_full_arch": null,
+        "retest_first_hash_paired": null,
+        "line3_pass": null
+      },
+      "raw_scores_always": {
+        "exam_first_full_arch": 1.0,
+        "exam_first_hash_paired": 0.9,
+        "line1_pass": true,
+        "exam_second_full_arch": 0.6,
+        "exam_second_hash_paired": 0.6,
+        "line2_pass": false,
+        "retest_first_full_arch": 0.5,
+        "retest_first_hash_paired": 0.5,
+        "line3_pass": false
+      },
+      "six_checks_short": {
+        "T-INFO": true,
+        "FAST-LIVE": false,
+        "NG-LIVE": true,
+        "WS-LIVE": true,
+        "CONSOL-LIVE": true,
+        "LOOP-LIVE": true,
+        "all_six": false,
+        "m_means_strictly_down": false
+      },
+      "stop_reason_counts": {
+        "H1": 1419,
+        "H2": 157,
+        "H3": 24
+      },
+      "k_stop_distribution": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    {
+      "seed": 2,
+      "gate": {
+        "published": false,
+        "reason": "六条自检未齐，本轮三数不出",
+        "exam_first_full_arch": null,
+        "exam_first_hash_paired": null,
+        "line1_pass": null,
+        "exam_second_full_arch": null,
+        "exam_second_hash_paired": null,
+        "line2_pass": null,
+        "retest_first_full_arch": null,
+        "retest_first_hash_paired": null,
+        "line3_pass": null
+      },
+      "raw_scores_always": {
+        "exam_first_full_arch": 0.9,
+        "exam_first_hash_paired": 1.0,
+        "line1_pass": false,
+        "exam_second_full_arch": 0.5,
+        "exam_second_hash_paired": 0.6,
+        "line2_pass": false,
+        "retest_first_full_arch": 0.7,
+        "retest_first_hash_paired": 0.6,
+        "line3_pass": true
+      },
+      "six_checks_short": {
+        "T-INFO": true,
+        "FAST-LIVE": false,
+        "NG-LIVE": true,
+        "WS-LIVE": true,
+        "CONSOL-LIVE": true,
+        "LOOP-LIVE": true,
+        "all_six": false,
+        "m_means_strictly_down": false
+      },
+      "stop_reason_counts": {
+        "H1": 1499,
+        "H2": 47,
+        "H3": 54
+      },
+      "k_stop_distribution": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    }
+  ],
+  "logged_at": "2026-10-07T02:00:10.360786+08:00"
+}
