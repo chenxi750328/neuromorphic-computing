@@ -11,9 +11,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chendong_ask_teacher as ask
 import chendong_learn_cycle as lc
 
+_SAVED: dict = {}
+
+
+def _patch(obj, name: str, value) -> None:
+    _SAVED.setdefault((id(obj), name), (obj, name, getattr(obj, name)))
+    setattr(obj, name, value)
+
+
+def _restore() -> None:
+    for obj, name, old in _SAVED.values():
+        setattr(obj, name, old)
+    _SAVED.clear()
+
 
 def _stub(res: dict) -> None:
-    ask.ask_teacher = lambda *a, **k: res  # type: ignore[assignment]
+    _patch(ask, "ask_teacher", lambda *a, **k: res)
+    _patch(ask, "record_ask", lambda *a, **k: {})  # 单测不写 ask-log/看板
 
 
 def test_default_note_says_channel_not_wired() -> None:
@@ -49,9 +63,23 @@ def test_teacher_block_survives_no_route() -> None:
 def main() -> int:
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):
-            fn()
+            try:
+                fn()
+            finally:
+                _restore()  # 每个测试后还原，杜绝跨测试/跨模块残留
     print("PASS test_chendong_learn_cycle_teacher")
     return 0
+
+
+try:  # pytest 收集时不走 main()，用 autouse fixture 同样每例还原
+    import pytest
+
+    @pytest.fixture(autouse=True)
+    def _isolate_stubs():
+        yield
+        _restore()
+except ImportError:
+    pass
 
 
 if __name__ == "__main__":

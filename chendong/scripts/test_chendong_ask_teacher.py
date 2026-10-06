@@ -10,6 +10,20 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import chendong_ask_teacher as at
 import chendong_teacher_route as tr
 
+_SAVED: dict = {}
+
+
+def _patch(obj, name: str, value) -> None:
+    """打桩并在测试结束还原——防止污染共享模块（pytest 同进程会串扰）。"""
+    _SAVED.setdefault((id(obj), name), (obj, name, getattr(obj, name)))
+    setattr(obj, name, value)
+
+
+def _restore() -> None:
+    for obj, name, old in _SAVED.values():
+        setattr(obj, name, old)
+    _SAVED.clear()
+
 _HEALTHY = {
     "ok": True,
     "chosen": "strata-qw-flash-next",
@@ -31,7 +45,7 @@ _DOWN = {
 
 
 def _stub_resolve(res):
-    tr.resolve_teacher = lambda *a, **k: res  # type: ignore[assignment]
+    _patch(at, "_resolve", lambda *a, **k: res)
 
 
 def _stub_ok():
@@ -41,7 +55,7 @@ def _stub_ok():
         calls.append((url, payload, timeout, headers))
         return {"choices": [{"message": {"content": "老师答"}}], "usage": {"total_tokens": 3}}
 
-    at._post_json = fake  # type: ignore[assignment]
+    _patch(at, "_post_json", fake)
     return calls
 
 
@@ -79,7 +93,7 @@ def test_no_route_does_not_post() -> None:
         posted.append(a)
         raise AssertionError("不该发请求")
 
-    at._post_json = boom  # type: ignore[assignment]
+    _patch(at, "_post_json", boom)
     res = at.ask_teacher("问")
     assert res["ok"] is False and res["reason"] == "no_route"
     assert posted == []
@@ -91,14 +105,14 @@ def test_dry_run_does_not_post_or_need_network() -> None:
     def boom(*a, **k):
         raise AssertionError("dry-run 不该发请求")
 
-    at._post_json = boom  # type: ignore[assignment]
+    _patch(at, "_post_json", boom)
     res = at.ask_teacher("问", dry_run=True)
     assert res["ok"] and res["dry_run"] is True and res["text"] is None
 
 
 def test_unexpected_response_is_not_ok() -> None:
     _stub_resolve(_HEALTHY)
-    at._post_json = lambda *a, **k: {"nope": 1}  # type: ignore[assignment]
+    _patch(at, "_post_json", lambda *a, **k: {"nope": 1})
     res = at.ask_teacher("问")
     assert res["ok"] is False and res["reason"] == "unexpected_response"
 
@@ -106,9 +120,9 @@ def test_unexpected_response_is_not_ok() -> None:
 def test_thinking_model_surfaces_reasoning_and_truncation() -> None:
     _stub_resolve(_HEALTHY)
     # 思考模型：max_tokens 全被 reasoning_content 吃光，正文未开始。
-    at._post_json = lambda *a, **k: {  # type: ignore[assignment]
+    _patch(at, "_post_json", lambda *a, **k: {
         "choices": [{"message": {"content": None, "reasoning_content": "在想…"}, "finish_reason": "length"}]
-    }
+    })
     res = at.ask_teacher("问", max_tokens=16)
     assert res["ok"] is False and res["reason"] == "truncated_in_reasoning"
     assert res["reasoning"] == "在想…" and res["finish_reason"] == "length"
@@ -116,9 +130,9 @@ def test_thinking_model_surfaces_reasoning_and_truncation() -> None:
 
 def test_content_with_reasoning_still_ok() -> None:
     _stub_resolve(_HEALTHY)
-    at._post_json = lambda *a, **k: {  # type: ignore[assignment]
+    _patch(at, "_post_json", lambda *a, **k: {
         "choices": [{"message": {"content": "收到", "reasoning_content": "想一下"}, "finish_reason": "stop"}]
-    }
+    })
     res = at.ask_teacher("问")
     assert res["ok"] is True and res["text"] == "收到" and res["reasoning"] == "想一下"
 
@@ -131,7 +145,7 @@ def test_network_error_is_not_ok_not_raise() -> None:
     def err(*a, **k):
         raise urllib.error.URLError("connection refused")
 
-    at._post_json = err  # type: ignore[assignment]
+    _patch(at, "_post_json", err)
     res = at.ask_teacher("问")
     assert res["ok"] is False and res["reason"].startswith("ask_failed:")
 
@@ -163,12 +177,102 @@ def test_never_claims_emit_or_substrate() -> None:
     assert res["has_neural_substrate"] is False
 
 
+def _tmp_paths():
+    import tempfile
+
+    d = Path(tempfile.mkdtemp(prefix="chendong-ask-"))
+    ask_log = d / "ask-log.jsonl"
+    metrics = d / "growth-metrics.json"
+    _patch(at, "ASK_LOG", ask_log)
+    _patch(at, "METRICS", metrics)
+    return ask_log, metrics
+
+
+def test_default_resolve_delegates_to_teacher_route() -> None:
+    calls: list = []
+
+    def fake(cfg, timeout=None):
+        calls.append((cfg, timeout))
+        return _HEALTHY
+
+    _patch(tr, "resolve_teacher", fake)
+    out = at._resolve(None, 1.0)
+    assert out is _HEALTHY and calls == [(None, 1.0)]
+
+
+def test_record_ask_writes_log_and_bumps_strata() -> None:
+    import json
+
+    ask_log, metrics = _tmp_paths()
+    metrics.write_text(json.dumps({"ask_ollama_count": 1, "ask_deepseek_count": 8, "ask_human_count": 0}), encoding="utf-8")
+    res = {"ok": True, "text": "收到", "text_len": 2, "route": {"engine": "Strata", "chosen": "strata-qw-flash-next", "model": "m", "fallback": False}}
+    rec = at.record_ask(res, "只回两个字：收到")
+    assert rec["channel"] == "Strata" and rec["text_digest"] == at._digest("收到")
+    assert "answer" not in rec, "默认不落老师正文"
+    lines = [ln for ln in ask_log.read_text(encoding="utf-8").splitlines() if ln.strip()]
+    assert len(lines) == 1 and json.loads(lines[0])["question"] == "只回两个字：收到"
+    m = json.loads(metrics.read_text(encoding="utf-8"))
+    assert m["ask_strata_count"] == 1
+    assert m["ask_ollama_count"] == 1 and m["ask_deepseek_count"] == 8  # 旧渠计数不动
+    assert m["ask_total_count"] == 10  # 1+8+0+1
+    assert m["ask_by_engine"] == {"Strata": 1}
+    assert m["last_ask_at"]
+
+
+def test_record_ask_maps_ollama_and_deepseek() -> None:
+    import json
+
+    _ask_log, metrics = _tmp_paths()
+    at.record_ask({"ok": True, "text": "x", "route": {"engine": "Ollama"}}, "q1")
+    at.record_ask({"ok": False, "reason": "no_route", "route": {"engine": "DeepSeek API", "fallback": True}}, "q2")
+    m = json.loads(metrics.read_text(encoding="utf-8"))
+    assert m["ask_ollama_count"] == 1 and m["ask_deepseek_count"] == 1
+    assert m["ask_total_count"] == 2 and m["ask_by_engine"] == {"Ollama": 1, "DeepSeek API": 1}
+
+
+def test_record_ask_counts_attempts_even_when_failed() -> None:
+    import json
+
+    ask_log, _metrics = _tmp_paths()
+    at.record_ask({"ok": False, "reason": "ask_failed: x", "route": {"engine": "Strata"}}, "q")
+    rec = json.loads(ask_log.read_text(encoding="utf-8").strip())
+    assert rec["ok"] is False and rec["reason"] == "ask_failed: x"
+    assert rec["text_digest"] is None
+
+
+def test_record_ask_include_answer_opt_in() -> None:
+    _ask_log, _metrics = _tmp_paths()
+    rec = at.record_ask({"ok": True, "text": "收到", "route": {"engine": "Strata"}}, "q", include_answer=True)
+    assert rec["answer"] == "收到"
+
+
+def test_record_ask_never_flips_substrate() -> None:
+    _ask_log, _metrics = _tmp_paths()
+    rec = at.record_ask({"ok": True, "text": "x", "route": {"engine": "Strata"}}, "q", include_answer=True)
+    assert rec["has_neural_substrate"] is False and rec["teacher_is_not_emit"] is True
+
+
+
 def main() -> int:
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):
-            fn()
+            try:
+                fn()
+            finally:
+                _restore()  # 每个测试后还原，杜绝跨测试/跨模块残留
     print("PASS test_chendong_ask_teacher")
     return 0
+
+
+try:  # pytest 收集时不走 main()，用 autouse fixture 同样每例还原
+    import pytest
+
+    @pytest.fixture(autouse=True)
+    def _isolate_stubs():
+        yield
+        _restore()
+except ImportError:  # 无 pytest 时退回 main() 的 try/finally
+    pass
 
 
 if __name__ == "__main__":

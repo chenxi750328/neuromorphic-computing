@@ -24,6 +24,7 @@ def teacher_block(prompt: str) -> dict:
 
     res = ask.ask_teacher(prompt)
     text = res.get("text") or ""
+    ask.record_ask(res, prompt)  # 同步写 ask-log + 成长看板计数（按真实引擎）
     return {
         "asked": True,
         "ok": bool(res.get("ok")),

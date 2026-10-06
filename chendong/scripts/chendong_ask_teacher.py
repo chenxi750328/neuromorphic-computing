@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -20,8 +21,73 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import chendong_teacher_route as tr
+from _paths import ASK_LOG, METRICS
 
 DEFAULT_ASK_TIMEOUT = float(os.environ.get("CHENDONG_TEACHER_ASK_TIMEOUT") or 60.0)
+
+# 老师引擎 → 成长看板计数（增补 Strata；旧两渠名保留，防丢历史口径）
+ENGINE_FIELD = {
+    "Strata": "ask_strata_count",
+    "Ollama": "ask_ollama_count",
+    "DeepSeek API": "ask_deepseek_count",
+}
+_COUNTER_FIELDS = ("ask_strata_count", "ask_ollama_count", "ask_deepseek_count", "ask_human_count")
+
+
+def _digest(text: str | None) -> str | None:
+    if not text:
+        return None
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+
+
+def record_ask(result: dict, question: str, *, include_answer: bool = False) -> dict:
+    """把一次「代问」落进 `ask-log.jsonl` 并更新 `growth-metrics.json` 计数。
+
+    只记摘要，默认**不落老师正文**（要正文才 `include_answer=True`）。老师 ≠ emit。
+    计数按**真实引擎**（Strata/Ollama/DeepSeek API），不是旧的固定两渠名。
+    """
+    import datetime as _dt
+
+    route = result.get("route") or {}
+    engine = route.get("engine")
+    rec = {
+        "ts": _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=8))).isoformat(),
+        "question": question,
+        "ok": bool(result.get("ok")),
+        "channel": engine,
+        "chosen": route.get("chosen"),
+        "model": route.get("model"),
+        "fallback": route.get("fallback"),
+        "reason": result.get("reason"),
+        "text_len": result.get("text_len") or 0,
+        "text_digest": _digest(result.get("text")),
+        "teacher_is_not_emit": True,
+        "has_neural_substrate": False,
+    }
+    if include_answer:
+        rec["answer"] = result.get("text")
+
+    ASK_LOG.parent.mkdir(parents=True, exist_ok=True)
+    with ASK_LOG.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+
+    metrics = json.loads(METRICS.read_text(encoding="utf-8")) if METRICS.is_file() else {}
+    field = ENGINE_FIELD.get(engine or "")
+    if field:
+        metrics[field] = int(metrics.get(field) or 0) + 1
+    by = dict(metrics.get("ask_by_engine") or {})
+    if engine:
+        by[engine] = int(by.get(engine) or 0) + 1
+    metrics["ask_by_engine"] = by
+    metrics["ask_total_count"] = sum(int(metrics.get(k) or 0) for k in _COUNTER_FIELDS)
+    metrics["last_ask_at"] = rec["ts"]
+    METRICS.write_text(json.dumps(metrics, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return rec
+
+
+def _resolve(config_path, timeout):
+    """间接层：默认走已测 resolver；单测可替换本函数而不污染共享模块。"""
+    return tr.resolve_teacher(config_path, timeout=timeout)
 
 
 def _post_json(url: str, payload: dict, timeout: float, headers: dict | None = None) -> dict:
@@ -77,7 +143,7 @@ def ask_teacher(
     dry_run: bool = False,
 ) -> dict:
     """选一次老师，问一次。返回带路由来源与「不是 emit」标签的结果。"""
-    resolved = tr.resolve_teacher(config_path, timeout=min(timeout, tr.DEFAULT_TIMEOUT))
+    resolved = _resolve(config_path, min(timeout, tr.DEFAULT_TIMEOUT))
 
     base = {
         "teacher_is_not_emit": True,
@@ -165,6 +231,8 @@ def main() -> int:
     ap.add_argument("--max-tokens", type=int, default=512)
     ap.add_argument("--temperature", type=float, default=0.0)
     ap.add_argument("--dry-run", action="store_true", help="只选路，不发请求（无网络可跑）")
+    ap.add_argument("--no-log", action="store_true", help="不写 ask-log / 不更新成长看板（默认记）")
+    ap.add_argument("--log-answer", action="store_true", help="ask-log 里连老师正文一起记（默认只记摘要）")
     ap.add_argument("--json", action="store_true", help="只输出 JSON")
     args = ap.parse_args()
 
@@ -177,6 +245,8 @@ def main() -> int:
         temperature=args.temperature,
         dry_run=args.dry_run,
     )
+    if not args.dry_run and not args.no_log:
+        res["logged"] = record_ask(res, args.prompt, include_answer=args.log_answer)
     if args.json:
         print(json.dumps(res, ensure_ascii=False))
     else:
