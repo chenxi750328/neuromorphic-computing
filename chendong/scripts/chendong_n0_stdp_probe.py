@@ -8,6 +8,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 from datetime import datetime, timezone
@@ -29,7 +30,7 @@ from s5_stdp_window import StdpWindow
 from s5_vocab import build_vocab
 
 EPOCHS = 8
-SEEDS = (0, 1, 2)
+SEEDS = tuple(int(x) for x in os.environ.get("N0_SEEDS", "0,1,2").split(","))
 WINDOWS = (1, 2, 3)
 
 
@@ -124,10 +125,12 @@ def main() -> None:
         rec = _one(seed, rows, vocab)
         out.append(rec)
         print(rec, flush=True)
-    path = OUTBOX / "n0-stdp-compare-latest.json"
+    # 默认 3 种子写原证据路径；扩样本时另写 -5seed，不覆盖旧证据。
+    fname = "n0-stdp-compare-latest.json" if len(SEEDS) == 3 else "n0-stdp-compare-5seed.json"
+    path = OUTBOX / fname
     path.write_text(json.dumps({
         "schema": "n0-stdp-compare-v0",
-        "note": "第14条 STDP：显式有限时间窗 W 的脉冲配对 STDP，作用在 Wf（pre=慢核 s1, post=快层 sf），A±=0.02、裁±1、无标签无m无反向；样本跑完结算一次。对照 O2 迹 STDP、三因子、不改权。指标=20 条教句/考句 B6 表征余弦均值。8 epoch，三种子，W=1/2/3。不写检查点。",
+        "note": f"第14条 STDP：显式有限时间窗 W 的脉冲配对 STDP，作用在 Wf（pre=慢核 s1, post=快层 sf），A±=0.02、裁±1、无标签无m无反向；样本跑完结算一次。对照 O2 迹 STDP、三因子、不改权。指标=20 条教句/考句 B6 表征余弦均值。8 epoch，{len(SEEDS)} 种子（{','.join(str(s) for s in SEEDS)}），W=1/2/3。不写检查点。",
         "checkpoint_written": False,
         "epochs": EPOCHS,
         "windows": list(WINDOWS),
