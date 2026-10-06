@@ -43,6 +43,14 @@
 ## 需补项（补完再进 Phase8 详细设计定案；本页只登记，不改定案、不派工）
 
 1. 把 `fullnet_tick_scheduler.v` / `fullnet_wmem_bank.v` 纳入版本控制（**先 commit RTL**，定案引用的文件必须可 `git show`）。
+   > **风险实时复核（2026-10-06 23:18 · 陈正共）**：在 worktree `/home/cx/neuromorphic-computing-wt-f7-perf`（分支 `feature/phase4.2-f7-perf-lat100` @ `524e161`）确认该风险**仍然存在、非历史**：
+   > - `fpga/rtl/fullnet_wmem_bank.v` — **未跟踪**（`??`），756 B，`sha256=77fb606221b6ad85`
+   > - `fpga/rtl/fullnet_tick_ctrl_axi.v` — **未跟踪**（`??`），4775 B，`sha256=ffe3a58ea89118e4`
+   > - `fpga/rtl/fullnet_tick_scheduler.v` — **已跟踪但有未提交修改**（`M`），17509 B，`sha256=fbaae97dc8346cd0`
+   > - `fpga/sim/tb_fullnet_tick_scheduler.cpp` — 亦有未提交修改（`M`）
+   >
+   > 即：**§2.5.1 定案逐行引用的 RTL，在任一分支都无法 `git show` 复现**；worktree 一旦被清掉，这些文件即丢失（本页哈希仅作取证，不能恢复）。
+   > **本页只登记此项，不代为 commit**——理由：这些 `M`/`??` 可能含 Phase4.2 作者的 **WIP**，跨分支代提交会越界且可能提交半成品；应由该 worktree 属主先确认 WIP 状态再入库。**这是 Phase8 详细设计定案前必须清的第一项**（L3 禁烧的前提）。
 2. 接 `wmem_0/rdata` 回 MAC（或明确 O5 的 Δw 从哪个路径进 compute），并加 **O5-only 非零 Δw → MAC 结果随之变**的 RTL≡golden 测试（当前单测只验 `tick_done`/`pred≡golden`，测不出死端）。
 3. 定义 `LEARN_MODE` 配置位并消解 A 模式语义矛盾（L185/194 vs L196）；钉死 Δw 在 PS 还是 PL 计算。
 4. 重出 O17 `0.15s`/`0.189s` 的盘上来源；用 v14 数字重算对齐口径，禁止跨代次/跨口径混用。
