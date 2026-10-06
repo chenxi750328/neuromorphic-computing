@@ -1,0 +1,40 @@
+{
+  "configVersion": "chendong-learn-v0",
+  "agent": "ChenDong",
+  "speechStage": "L0",
+  "teacherIsNotSubject": true,
+  "hasNeuralSubstrate": false,
+  "teacherRoute": {
+    "primary": "strata-qw-flash-next",
+    "primaryEngine": "Strata",
+    "primaryEndpoint": "http://127.0.0.1:8080/v1",
+    "primaryModelAlias": "qwen3.8-flash-next-q2_0",
+    "contextTokens": 262144,
+    "modalities": [
+      "text",
+      "image"
+    ],
+    "fallback": "deepseek-api",
+    "previous": "local-qwen-27b",
+    "switchedOn": "2026-10-06",
+    "rule": "本机 Strata（QW flash next）先当老师；本机答不了或挂了才走外挂 DeepSeek。老师≠主体。老师渠的模型 ≠ 已有主体网。",
+    "costNote": "代问/蒸馏按次计费从未立账；禁止默认外挂刷 episode。"
+  },
+  "subjectScale": {
+    "target": "27B-class",
+    "process": "start-small",
+    "device": "4090-train-infer-together",
+    "rule": "终局 27B 量级；过程可先小；4090 训推一体；最终要把 27B 学到。不是老师渠已经代替主体。",
+    "interface": "config/chendong-s5-interface.json"
+  },
+  "pipeline": {
+    "s5Default": "text-encode-persist-no-update-on-observe",
+    "examFacts": "data/exam-facts-v0.jsonl",
+    "note": "2026-09-18：流水线跟方案改。甲乙共享存盘/考卷。不翻 hasNeuralSubstrate。"
+  },
+  "note": "2026-09-16 找回。旧 L0 卷 Q4 按 2026-07-22 episode 判定为未观察；本文件新建后不算倒填旧观察。",
+  "paths": {
+    "episodes": "data/learning-episodes.jsonl",
+    "metrics": "data/growth-metrics.json"
+  }
+}
