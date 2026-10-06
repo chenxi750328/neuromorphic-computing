@@ -5,20 +5,44 @@
   "teacherIsNotSubject": true,
   "hasNeuralSubstrate": false,
   "teacherRoute": {
-    "primary": "strata-qw-flash-next",
-    "primaryEngine": "Strata",
-    "primaryEndpoint": "http://127.0.0.1:8080/v1",
-    "primaryModelAlias": "qwen3.8-flash-next-q2_0",
-    "contextTokens": 262144,
-    "modalities": [
-      "text",
-      "image"
+    "principle": "老师不写死：每次取「当前可用」的路。按 order 顺序探测（模型列表可达 + 目标模型已注册），第一个健康的当本轮老师；都不通才外挂 DeepSeek。",
+    "order": [
+      "strata-qw-flash-next",
+      "local-qwen-27b"
     ],
+    "routes": {
+      "strata-qw-flash-next": {
+        "engine": "Strata",
+        "baseUrl": "http://127.0.0.1:8080/v1",
+        "modelsUrl": "http://127.0.0.1:8080/v1/models",
+        "modelAlias": "qwen3.8-flash-next-q2_0",
+        "modelMatch": "exact",
+        "contextTokens": 262144,
+        "modalities": [
+          "text",
+          "image"
+        ],
+        "note": "本机 Strata（Q2_0 GGUF）。常驻约 24 GiB。"
+      },
+      "local-qwen-27b": {
+        "engine": "Ollama",
+        "baseUrl": "http://127.0.0.1:11434/v1",
+        "modelsUrl": "http://127.0.0.1:11434/v1/models",
+        "modelAlias": "qwen3.8:27b-64k",
+        "modelMatch": "prefix:qwen3.8:27b",
+        "contextTokens": 65536,
+        "modalities": [
+          "text"
+        ],
+        "note": "本机 ollama QW 27B（-16k/-32k/-64k/-96k/-128k/-256k 变体共用前缀）。常驻约 17.5 GiB。"
+      }
+    },
     "fallback": "deepseek-api",
-    "previous": "local-qwen-27b",
-    "switchedOn": "2026-10-06",
-    "rule": "本机 Strata（QW flash next）先当老师；本机答不了或挂了才走外挂 DeepSeek。老师≠主体。老师渠的模型 ≠ 已有主体网。",
-    "costNote": "代问/蒸馏按次计费从未立账；禁止默认外挂刷 episode。"
+    "rule": "不写死单路。Strata 与 QW 27B 谁可用用谁（按 order 探测，先健康先用）；两路都不通才外挂 DeepSeek。老师≠主体。老师渠的模型 ≠ 已有主体网。",
+    "resolver": "scripts/chendong_teacher_route.py",
+    "costNote": "代问/蒸馏按次计费从未立账；禁止默认外挂刷 episode。",
+    "caveat": "一张 4090 装不下两路：Strata 常驻时卡基本无余量，ollama 27B 起不来。故 order 优先 Strata；Strata 挂了才回 ollama。",
+    "switchedOn": "2026-10-06"
   },
   "subjectScale": {
     "target": "27B-class",
