@@ -25,7 +25,7 @@ bash /home/cx/neuromorphic-computing/chendong/scripts/start-chendong-board.sh
 
 - 流水线能写 episode；**不含神经基底**
 - L0 机判绑旧 episode，不靠本文件临场编答案
-- `learn_cycle` 已钉（默认无 LLM）；老师渠未接。老师 ≠ 主体
+- `learn_cycle` 已钉（默认无 LLM）；老师渠**代问已接**（`--teacher-prompt` → `scripts/chendong_ask_teacher.py`，只记摘要不记正文）。老师 ≠ 主体
 - 老师渠**不写死单路**：Strata QW flash next（`:8080`）与 ollama QW 27B（`:11434`）谁可用用谁，见 `scripts/chendong_teacher_route.py`
 - **终局主体 27B 量级**（2026-09-17）；过程可先小；4090 训推一体。老师渠的模型 ≠ 已有主体网
 

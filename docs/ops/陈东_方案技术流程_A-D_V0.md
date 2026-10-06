@@ -84,7 +84,7 @@ A–D 把三条正交轴压成四选一：
 **还没有（估时间必须算进去）：**
 
 - **权重不落盘。** `chendong_s5_via_interface.py` 每次 `SmallLifReadout()` 新随机网，update 一枪，进程结束权重消失。持续学习今天**没有记忆**。
-- 老师渠代码未接（Ollama HTTP 未写进 LearnCycle）。
+- 老师渠代码**代问已接**（`chendong_ask_teacher.py`：按 `teacherRoute.order` 选路 → OpenAI 兼容 `{baseUrl}/chat/completions` 问一次；`learn_cycle --teacher-prompt` 只记摘要不记正文。仍不落 episode 正文、不改权）。
 - 没有词表、没有因果 LM、没有语料加载器、没有转换器。
 - `hasNeuralSubstrate` 仍为 false。禁止把烟当 BASE。
 

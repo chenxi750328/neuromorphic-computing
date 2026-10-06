@@ -18,7 +18,7 @@
 
 ## 纪律
 
-- 老师 ≠ 主体。老师**不写死**：本机 Strata（QW flash next）与 QW 27B **哪个可用用哪个**（按 `teacherRoute.order` 探测，先健康先用）；两路都不通才外挂 DeepSeek。老师渠的模型 ≠ 已经有主体网。
+- 老师 ≠ 主体。老师**不写死**：本机 Strata（QW flash next）与 QW 27B **哪个可用用哪个**（按 `teacherRoute.order` 探测，先健康先用）；两路都不通才外挂 DeepSeek。老师渠的模型 ≠ 已经有主体网。代问已接：`learn_cycle --teacher-prompt …` → `scripts/chendong_ask_teacher.py`（选路+问一次，只记摘要）。
 - **主体终局规模是 27B 量级**（2026-09-17 总裁）。过程可先小网；须 **4090 训推一体**；最终要把 27B 学到。
 - 流水线绿 ≠ 有神经基底
 - 现网 266 LIF 冻权认数字网不许顶替陈东的网
