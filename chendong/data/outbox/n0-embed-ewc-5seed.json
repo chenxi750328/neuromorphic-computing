@@ -1,0 +1,75 @@
+{
+  "schema": "chendong-n0-embed-ewc-seedprobe-v0",
+  "ok": true,
+  "has_neural_substrate": false,
+  "object": "N0-embed",
+  "protocol": "ewc",
+  "epochs": 8,
+  "lambda_ewc": 100.0,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "note": "EWC 两阶段（进程1教前10+Fisher；进程2冻旧行+后10+EWC不回放）5 种子加固。官方门/官方 latest 是单种子 seed0，本件是旁证不改判据、不覆盖官方件。",
+  "per_seed": [
+    {
+      "seed": 0,
+      "p1_exam_first": 0.9,
+      "retest_first": 0.7,
+      "exam_second": 0.4,
+      "fc2_old_rows_frozen": true,
+      "replayed_first_ten": false,
+      "step_after": 160
+    },
+    {
+      "seed": 1,
+      "p1_exam_first": 0.8,
+      "retest_first": 0.7,
+      "exam_second": 0.3,
+      "fc2_old_rows_frozen": true,
+      "replayed_first_ten": false,
+      "step_after": 160
+    },
+    {
+      "seed": 2,
+      "p1_exam_first": 1.0,
+      "retest_first": 0.9,
+      "exam_second": 0.5,
+      "fc2_old_rows_frozen": true,
+      "replayed_first_ten": false,
+      "step_after": 160
+    },
+    {
+      "seed": 3,
+      "p1_exam_first": 0.9,
+      "retest_first": 0.8,
+      "exam_second": 0.2,
+      "fc2_old_rows_frozen": true,
+      "replayed_first_ten": false,
+      "step_after": 160
+    },
+    {
+      "seed": 4,
+      "p1_exam_first": 1.0,
+      "retest_first": 0.6,
+      "exam_second": 0.4,
+      "fc2_old_rows_frozen": true,
+      "replayed_first_ten": false,
+      "step_after": 160
+    }
+  ],
+  "summary": {
+    "retest_first_min": 0.6,
+    "retest_first_mean": 0.74,
+    "exam_second_min": 0.2,
+    "exam_second_mean": 0.36,
+    "frozen_all": true,
+    "replayed_all_false": true,
+    "seed0_matches_official": true
+  },
+  "boundary": "旁证：不改官方门文件/判据、不翻 hasNeuralSubstrate、不写检查点、不改 τ/λ。",
+  "logged_at": "2026-10-07T00:18:38.331056+08:00"
+}
