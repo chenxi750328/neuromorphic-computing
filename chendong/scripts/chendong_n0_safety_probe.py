@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -39,7 +40,7 @@ from s5_safety_bypass import SafetyBypass
 from s5_vocab import build_vocab
 
 EPOCHS = 8
-SEEDS = (0, 1, 2)
+SEEDS = tuple(int(x) for x in os.environ.get("N0_SEEDS", "0,1,2").split(","))
 T_STEPS = 8
 K_LOOP = 6
 CONF_GRID = (0.5, 0.9, 0.99)
@@ -191,10 +192,12 @@ def main() -> None:
         rec = _one(seed, first, second, vocab)
         seeds.append(rec)
         print(rec, flush=True)
-    path = OUTBOX / "n0-safety-compare-latest.json"
+    # 默认 3 种子写原证据路径；扩样本时另写 -5seed，不覆盖旧证据。
+    fname = "n0-safety-compare-latest.json" if len(SEEDS) == 3 else "n0-safety-compare-5seed.json"
+    path = OUTBOX / fname
     path.write_text(json.dumps({
         "schema": "n0-safety-compare-v0",
-        "note": "安全旁路：答题时刻硬规则，读 B10 累计分数置信度 + B6 表征；置信度<conf_threshold 时取 B6 最近类别原型当答案。原型教学时按标签记滑动平均。同一张训好的网只比答题规则。8 epoch、三种子、先教前10再教后10、阶段二冻读出0-9行、λ=100。阈值 0.5/0.9/0.99。不写检查点。",
+        "note": f"安全旁路：答题时刻硬规则，读 B10 累计分数置信度 + B6 表征；置信度<conf_threshold 时取 B6 最近类别原型当答案。原型教学时按标签记滑动平均。同一张训好的网只比答题规则。8 epoch、{len(SEEDS)} 种子（{','.join(str(s) for s in SEEDS)}）、先教前10再教后10、阶段二冻读出0-9行、λ=100。阈值 0.5/0.9/0.99。不写检查点。",
         "checkpoint_written": False,
         "epochs": EPOCHS,
         "lambda_ewc": LAMBDA_EWC,
