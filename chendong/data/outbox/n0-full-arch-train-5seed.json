@@ -1,0 +1,876 @@
+{
+  "schema": "chendong-n0-full-arch-train-v0",
+  "ok": true,
+  "has_neural_substrate": false,
+  "decides_complete_architecture": false,
+  "stage": "阶段一+阶段末读出对照+阶段二(旧行冻结+EWC)全接，①②③三数首次一起出",
+  "spec": "docs/ops/完备类脑架构_N0规模实例_高级模型设计_V0.md 运行原理",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "results": [
+    {
+      "seed": 0,
+      "gate": {
+        "published": true,
+        "reason": null,
+        "exam_first_full_arch": 0.0,
+        "exam_first_hash_paired": 0.0,
+        "line1_pass": true,
+        "exam_second_full_arch": 0.0,
+        "exam_second_hash_paired": 0.0,
+        "line2_pass": false,
+        "retest_first_full_arch": 0.0,
+        "retest_first_hash_paired": 0.0,
+        "line3_pass": false
+      },
+      "exam_first_full_arch": 0.0,
+      "exam_first_hash_paired": 0.0,
+      "line1_pass": true,
+      "exam_second_full_arch": 0.0,
+      "exam_second_hash_paired": 0.0,
+      "line2_pass": false,
+      "retest_first_full_arch": 0.0,
+      "retest_first_hash_paired": 0.0,
+      "line3_pass": false,
+      "lambda_ewc": 100.0,
+      "stage2_write_log_entries": 3182,
+      "k_stop_distribution": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "stop_reason_counts": {
+        "H2": 87,
+        "H3": 73
+      },
+      "vocab_size": 108,
+      "hash_arm": "同一张网、同一套步骤（先教前10、回灌走gate、冻旧行+EWC教后10），只把字突触换成哈希突触",
+      "arch_live": {
+        "k_stop_counts": {
+          "3": 44,
+          "2": 1,
+          "4": 1,
+          "6": 87,
+          "5": 27
+        },
+        "distinct_k_stop": 5,
+        "h1": 0,
+        "h2": 87,
+        "h3": 73,
+        "prop_yield": 0.8905660377358491,
+        "pg1_block": 6,
+        "pg2_block": 87,
+        "halt_k_counts": {
+          "0.25": 222,
+          "0.38": 366,
+          "0.12": 120
+        },
+        "delta_Wp": 2.9101595878601074,
+        "delta_Wg": 18.562179565429688,
+        "delta_Wh": 0.24683351814746857,
+        "loop_live_a": true,
+        "loop_live_b": true,
+        "loop_live_c": true,
+        "loop_live_d": true,
+        "note": "教学两段的计数。不进①②③。",
+        "six_checks": {
+          "T-INFO": true,
+          "FAST-LIVE": true,
+          "NG-LIVE": true,
+          "WS-LIVE": true,
+          "CONSOL-LIVE": true,
+          "LOOP-LIVE": true,
+          "all_six": true,
+          "gate_block_rate": 0.38563941299790355,
+          "delta_Wf": 43.4012336730957,
+          "m_epoch_means_phase1": [
+            0.9254895505410704,
+            0.9110055202555737,
+            0.8978429065258414,
+            0.8828451805368618,
+            0.8662896542361489,
+            0.8481191745510808,
+            0.8241453076494328,
+            0.8052193433312433
+          ],
+          "surprise_epoch_means_phase1": [
+            0.9625849209415417,
+            0.9554145469951134,
+            0.9465167275940379,
+            0.9374223643448204,
+            0.927115016632403,
+            0.9154647615582991,
+            0.9053346774230402,
+            0.8943172675246993
+          ],
+          "surprise_epoch_means_phase2": [
+            0.9482470572363983,
+            0.9434263251841601,
+            0.9384430116947208,
+            0.9346748324734204,
+            0.9318088998991463,
+            0.9298229486353341,
+            0.9281034475520606,
+            0.9252391013387768
+          ],
+          "m_means_strictly_down": true,
+          "samples": 160,
+          "samples_with_replacements": 160,
+          "max_active": 8,
+          "slots_used": 8,
+          "note": "六条自检跟这次训练一起记。惊讶看停步的 1−p 是否逐遍变小。不过就不把考试三数当通过。"
+        }
+      },
+      "consolidate": {
+        "write_log_entries": 2345,
+        "consol_live_pass": true,
+        "n_entries_used": 8,
+        "top_k_cap": 8,
+        "total_kl": 0.3765728175640106,
+        "diag_exam_first_after_replay": 0.0,
+        "note": "diag_exam_first_after_replay 只是回灌增益诊断栏，不进①号过门判据（exam_first 走 gate 轨）"
+      },
+      "diagnostic": {
+        "joint_char": {
+          "exam_first": 0.1,
+          "exam_second": 0.0
+        },
+        "joint_hash_paired": {
+          "exam_first": 0.0,
+          "exam_second": 0.0
+        },
+        "joint_not_below_hash": true,
+        "note": "联合训一次看全 20 条，只作参照，不进①②③过门",
+        "raw_scores": {
+          "exam_first_full_arch": 0.0,
+          "exam_first_hash_paired": 0.0,
+          "line1_pass": true,
+          "exam_second_full_arch": 0.0,
+          "exam_second_hash_paired": 0.0,
+          "line2_pass": false,
+          "retest_first_full_arch": 0.0,
+          "retest_first_hash_paired": 0.0,
+          "line3_pass": false
+        },
+        "raw_scores_note": "自检未齐时考试栏留空，原始分数只留在这里，不当通过"
+      }
+    },
+    {
+      "seed": 1,
+      "gate": {
+        "published": false,
+        "reason": "六条自检未齐，本轮三数不出",
+        "exam_first_full_arch": null,
+        "exam_first_hash_paired": null,
+        "line1_pass": null,
+        "exam_second_full_arch": null,
+        "exam_second_hash_paired": null,
+        "line2_pass": null,
+        "retest_first_full_arch": null,
+        "retest_first_hash_paired": null,
+        "line3_pass": null
+      },
+      "exam_first_full_arch": null,
+      "exam_first_hash_paired": null,
+      "line1_pass": null,
+      "exam_second_full_arch": null,
+      "exam_second_hash_paired": null,
+      "line2_pass": null,
+      "retest_first_full_arch": null,
+      "retest_first_hash_paired": null,
+      "line3_pass": null,
+      "lambda_ewc": 100.0,
+      "stage2_write_log_entries": 987,
+      "k_stop_distribution": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "stop_reason_counts": {
+        "H1": 120,
+        "H2": 22,
+        "H3": 18
+      },
+      "vocab_size": 108,
+      "hash_arm": "同一张网、同一套步骤（先教前10、回灌走gate、冻旧行+EWC教后10），只把字突触换成哈希突触",
+      "arch_live": {
+        "k_stop_counts": {
+          "3": 13,
+          "5": 6,
+          "4": 2,
+          "6": 20,
+          "2": 91,
+          "1": 28
+        },
+        "distinct_k_stop": 6,
+        "h1": 120,
+        "h2": 22,
+        "h3": 18,
+        "prop_yield": 0.9459459459459459,
+        "pg1_block": 5,
+        "pg2_block": 22,
+        "halt_k_counts": {
+          "0.25": 120,
+          "0.38": 145,
+          "0.50": 64,
+          "0.62": 52,
+          "0.75": 4
+        },
+        "delta_Wp": 2.427274703979492,
+        "delta_Wg": 17.165205001831055,
+        "delta_Wh": 0.34563520550727844,
+        "loop_live_a": true,
+        "loop_live_b": true,
+        "loop_live_c": true,
+        "loop_live_d": true,
+        "note": "教学两段的计数。不进①②③。",
+        "six_checks": {
+          "T-INFO": true,
+          "FAST-LIVE": false,
+          "NG-LIVE": true,
+          "WS-LIVE": true,
+          "CONSOL-LIVE": true,
+          "LOOP-LIVE": true,
+          "all_six": false,
+          "gate_block_rate": 0.3953726453726454,
+          "delta_Wf": 38.67629623413086,
+          "m_epoch_means_phase1": [
+            0.9250765060118976,
+            0.9085986480032179,
+            0.8924153474323889,
+            0.8754142428059941,
+            0.8647381582130225,
+            0.8548334121484967,
+            0.8380078509011689,
+            0.8210766551030033
+          ],
+          "surprise_epoch_means_phase1": [
+            0.9639822545616579,
+            0.9533638401888311,
+            0.943734135851264,
+            0.933187317304934,
+            0.9215966725256294,
+            0.9114536552689969,
+            0.8983911668260893,
+            0.8852059476387997
+          ],
+          "surprise_epoch_means_phase2": [
+            0.9408045561578392,
+            0.9346979609845828,
+            0.9353239270330718,
+            0.9342239411291666,
+            0.928781678566288,
+            0.9280445376564084,
+            0.9278271522457224,
+            0.9244828695409175
+          ],
+          "m_means_strictly_down": false,
+          "samples": 160,
+          "samples_with_replacements": 148,
+          "max_active": 8,
+          "slots_used": 8,
+          "note": "六条自检跟这次训练一起记。惊讶看停步的 1−p 是否逐遍变小。不过就不把考试三数当通过。"
+        }
+      },
+      "consolidate": {
+        "write_log_entries": 2058,
+        "consol_live_pass": true,
+        "n_entries_used": 8,
+        "top_k_cap": 8,
+        "total_kl": 0.9700378179550171,
+        "diag_exam_first_after_replay": 0.0,
+        "note": "diag_exam_first_after_replay 只是回灌增益诊断栏，不进①号过门判据（exam_first 走 gate 轨）"
+      },
+      "diagnostic": {
+        "joint_char": {
+          "exam_first": 0.2,
+          "exam_second": 0.1
+        },
+        "joint_hash_paired": {
+          "exam_first": 0.1,
+          "exam_second": 0.0
+        },
+        "joint_not_below_hash": true,
+        "note": "联合训一次看全 20 条，只作参照，不进①②③过门",
+        "raw_scores": {
+          "exam_first_full_arch": 0.0,
+          "exam_first_hash_paired": 0.0,
+          "line1_pass": true,
+          "exam_second_full_arch": 0.0,
+          "exam_second_hash_paired": 0.0,
+          "line2_pass": false,
+          "retest_first_full_arch": 0.0,
+          "retest_first_hash_paired": 0.0,
+          "line3_pass": false
+        },
+        "raw_scores_note": "自检未齐时考试栏留空，原始分数只留在这里，不当通过"
+      }
+    },
+    {
+      "seed": 2,
+      "gate": {
+        "published": true,
+        "reason": null,
+        "exam_first_full_arch": 0.0,
+        "exam_first_hash_paired": 0.0,
+        "line1_pass": true,
+        "exam_second_full_arch": 0.0,
+        "exam_second_hash_paired": 0.0,
+        "line2_pass": false,
+        "retest_first_full_arch": 0.0,
+        "retest_first_hash_paired": 0.0,
+        "line3_pass": false
+      },
+      "exam_first_full_arch": 0.0,
+      "exam_first_hash_paired": 0.0,
+      "line1_pass": true,
+      "exam_second_full_arch": 0.0,
+      "exam_second_hash_paired": 0.0,
+      "line2_pass": false,
+      "retest_first_full_arch": 0.0,
+      "retest_first_hash_paired": 0.0,
+      "line3_pass": false,
+      "lambda_ewc": 100.0,
+      "stage2_write_log_entries": 3286,
+      "k_stop_distribution": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "stop_reason_counts": {
+        "H2": 38,
+        "H3": 122
+      },
+      "vocab_size": 108,
+      "hash_arm": "同一张网、同一套步骤（先教前10、回灌走gate、冻旧行+EWC教后10），只把字突触换成哈希突触",
+      "arch_live": {
+        "k_stop_counts": {
+          "3": 21,
+          "2": 2,
+          "4": 3,
+          "6": 122,
+          "5": 12
+        },
+        "distinct_k_stop": 5,
+        "h1": 0,
+        "h2": 38,
+        "h3": 122,
+        "prop_yield": 0.9563719862227325,
+        "pg1_block": 5,
+        "pg2_block": 38,
+        "halt_k_counts": {
+          "0.25": 402,
+          "0.12": 111,
+          "0.38": 313,
+          "0.00": 7
+        },
+        "delta_Wp": 2.6985645294189453,
+        "delta_Wg": 20.896263122558594,
+        "delta_Wh": 0.26058393716812134,
+        "loop_live_a": true,
+        "loop_live_b": true,
+        "loop_live_c": true,
+        "loop_live_d": true,
+        "note": "教学两段的计数。不进①②③。",
+        "six_checks": {
+          "T-INFO": true,
+          "FAST-LIVE": true,
+          "NG-LIVE": true,
+          "WS-LIVE": true,
+          "CONSOL-LIVE": true,
+          "LOOP-LIVE": true,
+          "all_six": true,
+          "gate_block_rate": 0.4050420972062763,
+          "delta_Wf": 44.370628356933594,
+          "m_epoch_means_phase1": [
+            0.9244965152429031,
+            0.9072289440803732,
+            0.8900314013193722,
+            0.8725492252319148,
+            0.8546843485612619,
+            0.8375778283763636,
+            0.8155041678680801,
+            0.7952261645273835
+          ],
+          "surprise_epoch_means_phase1": [
+            0.9617903966301432,
+            0.9531726095204551,
+            0.9435498658257225,
+            0.9336611391821255,
+            0.9230186069073776,
+            0.9134878947709998,
+            0.9026951064666113,
+            0.8910981878948707
+          ],
+          "surprise_epoch_means_phase2": [
+            0.9434907927396263,
+            0.9365924385176705,
+            0.9305409460357346,
+            0.9261435785925103,
+            0.9227931033203467,
+            0.9203607180497299,
+            0.9180792463153956,
+            0.9151818791475325
+          ],
+          "m_means_strictly_down": true,
+          "samples": 160,
+          "samples_with_replacements": 160,
+          "max_active": 8,
+          "slots_used": 8,
+          "note": "六条自检跟这次训练一起记。惊讶看停步的 1−p 是否逐遍变小。不过就不把考试三数当通过。"
+        }
+      },
+      "consolidate": {
+        "write_log_entries": 2819,
+        "consol_live_pass": true,
+        "n_entries_used": 8,
+        "top_k_cap": 8,
+        "total_kl": 1.469664454460144,
+        "diag_exam_first_after_replay": 0.0,
+        "note": "diag_exam_first_after_replay 只是回灌增益诊断栏，不进①号过门判据（exam_first 走 gate 轨）"
+      },
+      "diagnostic": {
+        "joint_char": {
+          "exam_first": 0.1,
+          "exam_second": 0.2
+        },
+        "joint_hash_paired": {
+          "exam_first": 0.2,
+          "exam_second": 0.0
+        },
+        "joint_not_below_hash": false,
+        "note": "联合训一次看全 20 条，只作参照，不进①②③过门",
+        "raw_scores": {
+          "exam_first_full_arch": 0.0,
+          "exam_first_hash_paired": 0.0,
+          "line1_pass": true,
+          "exam_second_full_arch": 0.0,
+          "exam_second_hash_paired": 0.0,
+          "line2_pass": false,
+          "retest_first_full_arch": 0.0,
+          "retest_first_hash_paired": 0.0,
+          "line3_pass": false
+        },
+        "raw_scores_note": "自检未齐时考试栏留空，原始分数只留在这里，不当通过"
+      }
+    },
+    {
+      "seed": 3,
+      "gate": {
+        "published": true,
+        "reason": null,
+        "exam_first_full_arch": 0.0,
+        "exam_first_hash_paired": 0.0,
+        "line1_pass": true,
+        "exam_second_full_arch": 0.0,
+        "exam_second_hash_paired": 0.0,
+        "line2_pass": false,
+        "retest_first_full_arch": 0.0,
+        "retest_first_hash_paired": 0.0,
+        "line3_pass": false
+      },
+      "exam_first_full_arch": 0.0,
+      "exam_first_hash_paired": 0.0,
+      "line1_pass": true,
+      "exam_second_full_arch": 0.0,
+      "exam_second_hash_paired": 0.0,
+      "line2_pass": false,
+      "retest_first_full_arch": 0.0,
+      "retest_first_hash_paired": 0.0,
+      "line3_pass": false,
+      "lambda_ewc": 100.0,
+      "stage2_write_log_entries": 2393,
+      "k_stop_distribution": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "stop_reason_counts": {
+        "H2": 106,
+        "H3": 54
+      },
+      "vocab_size": 108,
+      "hash_arm": "同一张网、同一套步骤（先教前10、回灌走gate、冻旧行+EWC教后10），只把字突触换成哈希突触",
+      "arch_live": {
+        "k_stop_counts": {
+          "3": 75,
+          "2": 9,
+          "4": 10,
+          "5": 5,
+          "6": 61
+        },
+        "distinct_k_stop": 5,
+        "h1": 0,
+        "h2": 106,
+        "h3": 54,
+        "prop_yield": 0.8427299703264095,
+        "pg1_block": 7,
+        "pg2_block": 106,
+        "halt_k_counts": {
+          "0.25": 278,
+          "0.12": 119,
+          "0.38": 171
+        },
+        "delta_Wp": 1.9691745042800903,
+        "delta_Wg": 17.9766902923584,
+        "delta_Wh": 0.22226014733314514,
+        "loop_live_a": true,
+        "loop_live_b": true,
+        "loop_live_c": true,
+        "loop_live_d": true,
+        "note": "教学两段的计数。不进①②③。",
+        "six_checks": {
+          "T-INFO": true,
+          "FAST-LIVE": true,
+          "NG-LIVE": true,
+          "WS-LIVE": true,
+          "CONSOL-LIVE": true,
+          "LOOP-LIVE": true,
+          "all_six": true,
+          "gate_block_rate": 0.3645524233432245,
+          "delta_Wf": 43.38594055175781,
+          "m_epoch_means_phase1": [
+            0.9265512491576373,
+            0.9087208080788454,
+            0.8933517153222933,
+            0.8771698183465934,
+            0.8588136140586567,
+            0.8404614427158622,
+            0.8223105899127973,
+            0.8044544402636639
+          ],
+          "surprise_epoch_means_phase1": [
+            0.9637733307046193,
+            0.9548666544258595,
+            0.9465272333162528,
+            0.937105921221276,
+            0.926536531529079,
+            0.9154880276881159,
+            0.9042613840972384,
+            0.8927982278478641
+          ],
+          "surprise_epoch_means_phase2": [
+            0.9416091239942415,
+            0.9352642721285866,
+            0.9302576720621436,
+            0.9260344603985903,
+            0.9230734137113072,
+            0.9205483630335047,
+            0.9182135969089966,
+            0.9157547730810585
+          ],
+          "m_means_strictly_down": true,
+          "samples": 160,
+          "samples_with_replacements": 160,
+          "max_active": 8,
+          "slots_used": 8,
+          "note": "六条自检跟这次训练一起记。惊讶看停步的 1−p 是否逐遍变小。不过就不把考试三数当通过。"
+        }
+      },
+      "consolidate": {
+        "write_log_entries": 2375,
+        "consol_live_pass": true,
+        "n_entries_used": 8,
+        "top_k_cap": 8,
+        "total_kl": 0.4912355840206146,
+        "diag_exam_first_after_replay": 0.0,
+        "note": "diag_exam_first_after_replay 只是回灌增益诊断栏，不进①号过门判据（exam_first 走 gate 轨）"
+      },
+      "diagnostic": {
+        "joint_char": {
+          "exam_first": 0.0,
+          "exam_second": 0.1
+        },
+        "joint_hash_paired": {
+          "exam_first": 0.0,
+          "exam_second": 0.0
+        },
+        "joint_not_below_hash": true,
+        "note": "联合训一次看全 20 条，只作参照，不进①②③过门",
+        "raw_scores": {
+          "exam_first_full_arch": 0.0,
+          "exam_first_hash_paired": 0.0,
+          "line1_pass": true,
+          "exam_second_full_arch": 0.0,
+          "exam_second_hash_paired": 0.0,
+          "line2_pass": false,
+          "retest_first_full_arch": 0.0,
+          "retest_first_hash_paired": 0.0,
+          "line3_pass": false
+        },
+        "raw_scores_note": "自检未齐时考试栏留空，原始分数只留在这里，不当通过"
+      }
+    },
+    {
+      "seed": 4,
+      "gate": {
+        "published": true,
+        "reason": null,
+        "exam_first_full_arch": 0.0,
+        "exam_first_hash_paired": 0.0,
+        "line1_pass": true,
+        "exam_second_full_arch": 0.0,
+        "exam_second_hash_paired": 0.0,
+        "line2_pass": false,
+        "retest_first_full_arch": 0.0,
+        "retest_first_hash_paired": 0.0,
+        "line3_pass": false
+      },
+      "exam_first_full_arch": 0.0,
+      "exam_first_hash_paired": 0.0,
+      "line1_pass": true,
+      "exam_second_full_arch": 0.0,
+      "exam_second_hash_paired": 0.0,
+      "line2_pass": false,
+      "retest_first_full_arch": 0.0,
+      "retest_first_hash_paired": 0.0,
+      "line3_pass": false,
+      "lambda_ewc": 100.0,
+      "stage2_write_log_entries": 3289,
+      "k_stop_distribution": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "stop_reason_counts": {
+        "H2": 53,
+        "H3": 107
+      },
+      "vocab_size": 108,
+      "hash_arm": "同一张网、同一套步骤（先教前10、回灌走gate、冻旧行+EWC教后10），只把字突触换成哈希突触",
+      "arch_live": {
+        "k_stop_counts": {
+          "3": 35,
+          "4": 2,
+          "1": 1,
+          "6": 113,
+          "2": 4,
+          "5": 5
+        },
+        "distinct_k_stop": 6,
+        "h1": 0,
+        "h2": 53,
+        "h3": 107,
+        "prop_yield": 0.9357575757575758,
+        "pg1_block": 7,
+        "pg2_block": 52,
+        "halt_k_counts": {
+          "0.25": 394,
+          "0.38": 265,
+          "0.12": 113
+        },
+        "delta_Wp": 2.599871873855591,
+        "delta_Wg": 18.665679931640625,
+        "delta_Wh": 0.22814740240573883,
+        "loop_live_a": true,
+        "loop_live_b": true,
+        "loop_live_c": true,
+        "loop_live_d": true,
+        "note": "教学两段的计数。不进①②③。",
+        "six_checks": {
+          "T-INFO": true,
+          "FAST-LIVE": true,
+          "NG-LIVE": true,
+          "WS-LIVE": true,
+          "CONSOL-LIVE": true,
+          "LOOP-LIVE": true,
+          "all_six": true,
+          "gate_block_rate": 0.3884848484848485,
+          "delta_Wf": 40.179473876953125,
+          "m_epoch_means_phase1": [
+            0.9217194426164497,
+            0.9074739899599191,
+            0.8951445671654966,
+            0.8800688339269733,
+            0.8633251520746117,
+            0.8452532981769948,
+            0.8257009176702439,
+            0.8055621387460564
+          ],
+          "surprise_epoch_means_phase1": [
+            0.9599879367742687,
+            0.9532327817442517,
+            0.944859713486706,
+            0.9363796942712117,
+            0.9262509448764223,
+            0.9154734817023078,
+            0.9037719439715147,
+            0.8916503041361767
+          ],
+          "surprise_epoch_means_phase2": [
+            0.9486738221326266,
+            0.9444137120206975,
+            0.9384960000600577,
+            0.9355723729636521,
+            0.9314791541719544,
+            0.9291424729519834,
+            0.9267714170774534,
+            0.9239445745900629
+          ],
+          "m_means_strictly_down": true,
+          "samples": 160,
+          "samples_with_replacements": 160,
+          "max_active": 8,
+          "slots_used": 8,
+          "note": "六条自检跟这次训练一起记。惊讶看停步的 1−p 是否逐遍变小。不过就不把考试三数当通过。"
+        }
+      },
+      "consolidate": {
+        "write_log_entries": 2757,
+        "consol_live_pass": true,
+        "n_entries_used": 8,
+        "top_k_cap": 8,
+        "total_kl": 1.1526845693588257,
+        "diag_exam_first_after_replay": 0.0,
+        "note": "diag_exam_first_after_replay 只是回灌增益诊断栏，不进①号过门判据（exam_first 走 gate 轨）"
+      },
+      "diagnostic": {
+        "joint_char": {
+          "exam_first": 0.1,
+          "exam_second": 0.1
+        },
+        "joint_hash_paired": {
+          "exam_first": 0.0,
+          "exam_second": 0.0
+        },
+        "joint_not_below_hash": true,
+        "note": "联合训一次看全 20 条，只作参照，不进①②③过门",
+        "raw_scores": {
+          "exam_first_full_arch": 0.0,
+          "exam_first_hash_paired": 0.0,
+          "line1_pass": true,
+          "exam_second_full_arch": 0.0,
+          "exam_second_hash_paired": 0.0,
+          "line2_pass": false,
+          "retest_first_full_arch": 0.0,
+          "retest_first_hash_paired": 0.0,
+          "line3_pass": false
+        },
+        "raw_scores_note": "自检未齐时考试栏留空，原始分数只留在这里，不当通过"
+      }
+    }
+  ],
+  "scores_are_a_pass": false,
+  "five_seed_robustness": {
+    "n_seeds": 5,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "all_six_count": 4,
+    "six_pass_counts": {
+      "T-INFO": 5,
+      "FAST-LIVE": 4,
+      "NG-LIVE": 5,
+      "WS-LIVE": 5,
+      "CONSOL-LIVE": 5,
+      "LOOP-LIVE": 5
+    },
+    "line_pass_counts": {
+      "line1": 4,
+      "line2": 0,
+      "line3": 0
+    },
+    "per_seed": [
+      {
+        "seed": 0,
+        "all_six": true,
+        "six": {
+          "T-INFO": true,
+          "FAST-LIVE": true,
+          "NG-LIVE": true,
+          "WS-LIVE": true,
+          "CONSOL-LIVE": true,
+          "LOOP-LIVE": true
+        },
+        "line1_pass": true,
+        "line2_pass": false,
+        "line3_pass": false
+      },
+      {
+        "seed": 1,
+        "all_six": false,
+        "six": {
+          "T-INFO": true,
+          "FAST-LIVE": false,
+          "NG-LIVE": true,
+          "WS-LIVE": true,
+          "CONSOL-LIVE": true,
+          "LOOP-LIVE": true
+        },
+        "line1_pass": null,
+        "line2_pass": null,
+        "line3_pass": null
+      },
+      {
+        "seed": 2,
+        "all_six": true,
+        "six": {
+          "T-INFO": true,
+          "FAST-LIVE": true,
+          "NG-LIVE": true,
+          "WS-LIVE": true,
+          "CONSOL-LIVE": true,
+          "LOOP-LIVE": true
+        },
+        "line1_pass": true,
+        "line2_pass": false,
+        "line3_pass": false
+      },
+      {
+        "seed": 3,
+        "all_six": true,
+        "six": {
+          "T-INFO": true,
+          "FAST-LIVE": true,
+          "NG-LIVE": true,
+          "WS-LIVE": true,
+          "CONSOL-LIVE": true,
+          "LOOP-LIVE": true
+        },
+        "line1_pass": true,
+        "line2_pass": false,
+        "line3_pass": false
+      },
+      {
+        "seed": 4,
+        "all_six": true,
+        "six": {
+          "T-INFO": true,
+          "FAST-LIVE": true,
+          "NG-LIVE": true,
+          "WS-LIVE": true,
+          "CONSOL-LIVE": true,
+          "LOOP-LIVE": true
+        },
+        "line1_pass": true,
+        "line2_pass": false,
+        "line3_pass": false
+      }
+    ],
+    "note": "旁证聚合，不改官方 3 种子判据；官方过门仍只看 seeds==[0,1,2]。"
+  },
+  "is_official_three_seed": false,
+  "note": "第一次把B1a-B15+巩固+阶段二串成一条真训练流水线，①②③三数首次一起出（此前只有①）。阶段二：Fisher 用阶段一结束后当前权重对教前10算（teach=False，不碰Wf/Wg局部规则），冻b10旧10类输出行，教后10用EWC(λ=100，同chendong_n0_train.py已批值)继续在同一套权重上训练（不重开网络），G4\"旧行冻结+EWC已批手段\"字面落地。并排对照是同一张网、同一套步骤，只把字突触换成哈希突触。三数不预设结论，照实报，不因为想让它过就调判据。不改s5_encode.py/s5_substrate.py/s5_slow_fast.py/chendong_pack_jia.py。不翻hasNeuralSubstrate。",
+  "logged_at": "2026-10-07T02:20:25.730534+08:00"
+}

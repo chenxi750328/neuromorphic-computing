@@ -611,6 +611,43 @@ def _three_seeds_pass(results: list[dict]) -> bool:
     return True
 
 
+def _five_seed_summary(results: list[dict]) -> dict:
+    """多种子旁证聚合：每种子各条自检是否通过（不改官方 3 种子判据）。
+
+    只读 results，不改 _three_seeds_pass 的判据；官方过门仍只看 seeds==[0,1,2]。
+    用于按项目惯例核「六条自检 / 各条线」在更多种子下稳不稳。
+    """
+    six_names = ["T-INFO", "FAST-LIVE", "NG-LIVE", "WS-LIVE", "CONSOL-LIVE", "LOOP-LIVE"]
+    per_seed = []
+    for r in results:
+        six = ((r.get("arch_live") or {}).get("six_checks") or {})
+        gate = r.get("gate") or {}
+        per_seed.append({
+            "seed": r.get("seed"),
+            "all_six": bool(six.get("all_six")),
+            "six": {k: six.get(k) for k in six_names},
+            "line1_pass": gate.get("line1_pass"),
+            "line2_pass": gate.get("line2_pass"),
+            "line3_pass": gate.get("line3_pass"),
+        })
+    n = len(per_seed)
+    if not n:
+        return {"n_seeds": 0}
+    return {
+        "n_seeds": n,
+        "seeds": [p["seed"] for p in per_seed],
+        "all_six_count": sum(1 for p in per_seed if p["all_six"]),
+        "six_pass_counts": {k: sum(1 for p in per_seed if p["six"].get(k)) for k in six_names},
+        "line_pass_counts": {
+            "line1": sum(1 for p in per_seed if p["line1_pass"]),
+            "line2": sum(1 for p in per_seed if p["line2_pass"]),
+            "line3": sum(1 for p in per_seed if p["line3_pass"]),
+        },
+        "per_seed": per_seed,
+        "note": "旁证聚合，不改官方 3 种子判据；官方过门仍只看 seeds==[0,1,2]。",
+    }
+
+
 def _publish_gate(six_ok: bool, scores: dict) -> dict:
     """六条自检没齐就不出这轮三数。原始分数留在参照栏。"""
     if six_ok:
@@ -693,8 +730,22 @@ def run_stage1(seed: int) -> dict:
     }
 
 
-def main() -> int:
-    seeds = [0, 1, 2]
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser(description="完备架构全接训练（默认 3 种子，写官方 latest）")
+    ap.add_argument("--seeds", default="0,1,2",
+                    help="逗号分隔多种子；默认 0,1,2=官方件。多于默认三数集合时须显式 --out，避免覆盖官方件。")
+    ap.add_argument("--out", default="n0-full-arch-train-latest.json",
+                    help="输出文件名（在 OUTBOX 下）。")
+    args = ap.parse_args(argv)
+
+    seeds = [int(x) for x in args.seeds.split(",")]
+    official = seeds == [0, 1, 2] and args.out == "n0-full-arch-train-latest.json"
+    if seeds != [0, 1, 2] and args.out == "n0-full-arch-train-latest.json":
+        raise SystemExit(
+            "非默认三数集合（--seeds）会覆盖官方件；请显式 --out <旁证文件>，官方件仍由默认跑法单独刷。"
+        )
     results = [run_stage1(s) for s in seeds]
 
     payload = {
@@ -707,6 +758,8 @@ def main() -> int:
         "seeds": seeds,
         "results": results,
         "scores_are_a_pass": _three_seeds_pass(results),
+        "five_seed_robustness": _five_seed_summary(results),
+        "is_official_three_seed": official,
         "note": (
             "第一次把B1a-B15+巩固+阶段二串成一条真训练流水线，①②③三数首次一起"
             "出（此前只有①）。阶段二：Fisher 用阶段一结束后当前权重对教前10算"
@@ -721,7 +774,7 @@ def main() -> int:
         "logged_at": datetime.now(timezone.utc).astimezone().isoformat(),
     }
     OUTBOX.mkdir(parents=True, exist_ok=True)
-    out = OUTBOX / "n0-full-arch-train-latest.json"
+    out = OUTBOX / args.out
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0
