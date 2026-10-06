@@ -14,6 +14,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -39,7 +40,7 @@ from s5_silent_syn import SilentSynapses, chars_of
 from s5_vocab import build_vocab
 
 EPOCHS = 8
-SEEDS = (0, 1, 2)
+SEEDS = tuple(int(x) for x in os.environ.get("N0_SEEDS", "0,1,2").split(","))
 T_STEPS = 8
 K_LOOP = 6
 K_WAKE = 3
@@ -175,10 +176,12 @@ def main() -> None:
             seeds.append(rec)
             print(name, rec, flush=True)
         arms.append({"arm": name, "seeds": seeds})
-    path = OUTBOX / "n0-silent-compare-latest.json"
+    # 默认 3 种子写原证据路径；扩样本时另写 -5seed，不覆盖旧证据。
+    fname = "n0-silent-compare-latest.json" if len(SEEDS) == 3 else "n0-silent-compare-5seed.json"
+    path = OUTBOX / fname
     path.write_text(json.dumps({
         "schema": "n0-silent-compare-v0",
-        "note": "静默突触：字表 B2a 里阶段二首见的字，其行初为静默（前向照常、梯度清0），教句中出现达 k_wake=3 次后唤醒。baseline=不静默。从初值另起、8 epoch、三种子、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点，不动 τ。",
+        "note": f"静默突触：字表 B2a 里阶段二首见的字，其行初为静默（前向照常、梯度清0），教句中出现达 k_wake=3 次后唤醒。baseline=不静默。从初值另起、8 epoch、{len(SEEDS)} 种子（{','.join(str(s) for s in SEEDS)}）、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点，不动 τ。",
         "checkpoint_written": False,
         "epochs": EPOCHS,
         "lambda_ewc": LAMBDA_EWC,
