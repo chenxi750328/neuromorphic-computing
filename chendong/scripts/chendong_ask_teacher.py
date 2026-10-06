@@ -21,7 +21,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import chendong_teacher_route as tr
-from _paths import ASK_LOG, METRICS
+from _paths import ASK_LOG, METRICS, QUOTA_FILE
 
 DEFAULT_ASK_TIMEOUT = float(os.environ.get("CHENDONG_TEACHER_ASK_TIMEOUT") or 60.0)
 
@@ -32,6 +32,56 @@ ENGINE_FIELD = {
     "DeepSeek API": "ask_deepseek_count",
 }
 _COUNTER_FIELDS = ("ask_strata_count", "ask_ollama_count", "ask_deepseek_count", "ask_human_count")
+
+# 只有会花外部配额的路要门禁；本机 Strata/ollama 不烧外部配额，不限。
+QUOTA_KEY_BY_ENGINE = {"DeepSeek API": "deepseek_flash"}
+TZ_OFFSET_HOURS = 8  # Asia/Shanghai
+
+
+def _today() -> str:
+    import datetime as _dt
+
+    return _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=TZ_OFFSET_HOURS))).strftime("%Y-%m-%d")
+
+
+def quota_status(engine: str | None, quota_file: Path | None = None) -> dict:
+    """查该引擎当日配额。本地引擎/未配置 → `applies=False, ok=True`（不拦）。
+
+    日切时（`date` 不是今天）计数归零。只读不写；消费见 `quota_consume`。
+    """
+    key = QUOTA_KEY_BY_ENGINE.get(engine or "")
+    if not key:
+        return {"applies": False, "ok": True, "engine": engine, "key": None}
+    qf = quota_file or QUOTA_FILE
+    data = json.loads(qf.read_text(encoding="utf-8")) if qf.is_file() else {}
+    today = _today()
+    counts = dict(data.get("counts") or {})
+    if data.get("date") != today:
+        counts = {k: 0 for k in counts} or {key: 0}  # 日切归零，不沿用昨日
+    limits = dict(data.get("limits") or {})
+    used = int(counts.get(key) or 0)
+    limit = limits.get(key)
+    ok = limit is None or used < int(limit)
+    return {"applies": True, "ok": ok, "engine": engine, "key": key, "used": used, "limit": limit, "date": today}
+
+
+def quota_consume(engine: str | None, quota_file: Path | None = None) -> dict:
+    """记一次外部配额消费并落盘（本地引擎 no-op）。日切先归零。"""
+    st = quota_status(engine, quota_file)
+    if not st["applies"]:
+        return st
+    qf = quota_file or QUOTA_FILE
+    data = json.loads(qf.read_text(encoding="utf-8")) if qf.is_file() else {}
+    if data.get("date") != st["date"]:
+        data["counts"] = {k: 0 for k in (data.get("counts") or {})} or {st["key"]: 0}
+        data["date"] = st["date"]
+    counts = dict(data.get("counts") or {})
+    counts[st["key"]] = int(counts.get(st["key"]) or 0) + 1
+    data["counts"] = counts
+    data.setdefault("timezone", "Asia/Shanghai")
+    qf.parent.mkdir(parents=True, exist_ok=True)
+    qf.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    return {**st, "used": counts[st["key"]]}
 
 
 def _digest(text: str | None) -> str | None:
@@ -170,6 +220,13 @@ def ask_teacher(
             "text": None,
             "probes": resolved.get("probes"),
         }
+
+    # 外部配额门：回落 DeepSeek API 时先查当日额度，超了不发（本机引擎不拦）。
+    engine = resolved.get("engine")
+    q = quota_status(engine)
+    if q["applies"] and not q["ok"]:
+        return {**base, "ok": False, "reason": "quota_exhausted", "text": None, "quota": q}
+    quota_consume(engine)  # 记一次尝试（防超发/重试风暴）
 
     url = str(resolved["baseUrl"]).rstrip("/") + "/chat/completions"
     payload = {

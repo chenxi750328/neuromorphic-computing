@@ -200,6 +200,65 @@ def test_default_resolve_delegates_to_teacher_route() -> None:
     assert out is _HEALTHY and calls == [(None, 1.0)]
 
 
+def _quota_file(used: int = 0, limit: int = 200, date: str | None = None):
+    import json
+    import tempfile
+
+    d = Path(tempfile.mkdtemp(prefix="chendong-quota-"))
+    qf = d / "daily-quota.json"
+    qf.write_text(
+        json.dumps({"date": date or at._today(), "limits": {"deepseek_flash": limit}, "counts": {"deepseek_flash": used}}),
+        encoding="utf-8",
+    )
+    _patch(at, "QUOTA_FILE", qf)
+    return qf
+
+
+def test_quota_local_engine_not_applied() -> None:
+    _quota_file(used=999, limit=1)
+    st = at.quota_status("Strata")
+    assert st["applies"] is False and st["ok"] is True
+    assert at.quota_consume("Ollama")["applies"] is False
+
+
+def test_quota_deepseek_blocks_at_limit() -> None:
+    _quota_file(used=200, limit=200)
+    st = at.quota_status("DeepSeek API")
+    assert st["applies"] is True and st["ok"] is False and st["limit"] == 200 and st["used"] == 200
+
+
+def test_quota_rollover_treats_stale_date_as_zero() -> None:
+    _quota_file(used=200, limit=200, date="2026-01-01")
+    st = at.quota_status("DeepSeek API")
+    assert st["ok"] is True and st["used"] == 0, "跨日必须归零，不沿用昨日"
+
+
+def test_quota_consume_increments_and_persists() -> None:
+    import json
+
+    qf = _quota_file(used=5, limit=200)
+    at.quota_consume("DeepSeek API")
+    at.quota_consume("DeepSeek API")
+    data = json.loads(qf.read_text(encoding="utf-8"))
+    assert data["counts"]["deepseek_flash"] == 7 and data["date"] == at._today()
+
+
+def test_ask_blocks_when_quota_exhausted_without_posting() -> None:
+    _stub_resolve({"ok": True, "chosen": "deepseek-api", "engine": "DeepSeek API",
+                   "baseUrl": "https://api.deepseek.com/v1", "model": "deepseek-chat", "fallback": True})
+    _quota_file(used=200, limit=200)
+    posted: list = []
+
+    def boom(*a, **k):
+        posted.append(a)
+        raise AssertionError("配额用尽不该发请求")
+
+    _patch(at, "_post_json", boom)
+    res = at.ask_teacher("问")
+    assert res["ok"] is False and res["reason"] == "quota_exhausted"
+    assert posted == []
+
+
 def test_record_ask_writes_log_and_bumps_strata() -> None:
     import json
 
