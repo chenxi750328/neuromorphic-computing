@@ -1,0 +1,284 @@
+{
+  "schema": "chendong-n0-score-fairness-probe-v0",
+  "ok": true,
+  "has_neural_substrate": false,
+  "purpose": "补选项d的严谨论证：真跑8拍循环，逐拍对比现稿打分口径(C1/C2累计、C3瞬时)跟拟议口径d(三路统一累计)选出的赢家是否一致。diff_rate高=这条不公平实质影响结果，d值得优先做；diff_rate低=当前数据规模下不实质影响，d可以先搭着。诊断脚本，不改主干代码，不进gate判据。",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "results": [
+    {
+      "seed": 0,
+      "same_winner": 61,
+      "diff_winner": 19,
+      "diff_rate": 0.2375,
+      "n_diffs_sample": [
+        {
+          "t": 1,
+          "winner_current": "C1",
+          "winner_unified": "C3",
+          "scores_current": {
+            "C1": 0.0,
+            "C2": 0.0,
+            "C3": 0.0
+          },
+          "scores_unified": {
+            "C1": 0.0,
+            "C2": 0.0,
+            "C3": 0.125
+          }
+        },
+        {
+          "t": 4,
+          "winner_current": "C3",
+          "winner_unified": "C1",
+          "scores_current": {
+            "C1": 0.4145781099796295,
+            "C2": 0.0,
+            "C3": 0.4841229319572449
+          },
+          "scores_unified": {
+            "C1": 0.4145781099796295,
+            "C2": 0.0,
+            "C3": 0.3128824234008789
+          }
+        },
+        {
+          "t": 1,
+          "winner_current": "C1",
+          "winner_unified": "C3",
+          "scores_current": {
+            "C1": 0.0,
+            "C2": 0.0,
+            "C3": 0.0
+          },
+          "scores_unified": {
+            "C1": 0.0,
+            "C2": 0.0,
+            "C3": 0.125
+          }
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "same_winner": 61,
+      "diff_winner": 19,
+      "diff_rate": 0.2375,
+      "n_diffs_sample": [
+        {
+          "t": 2,
+          "winner_current": "C1",
+          "winner_unified": "C3",
+          "scores_current": {
+            "C1": 0.279508501291275,
+            "C2": 0.0,
+            "C3": 0.279508501291275
+          },
+          "scores_unified": {
+            "C1": 0.279508501291275,
+            "C2": 0.0,
+            "C3": 0.31843850016593933
+          }
+        },
+        {
+          "t": 2,
+          "winner_current": "C1",
+          "winner_unified": "C3",
+          "scores_current": {
+            "C1": 0.21650634706020355,
+            "C2": 0.0,
+            "C3": 0.1767766922712326
+          },
+          "scores_unified": {
+            "C1": 0.21650634706020355,
+            "C2": 0.0,
+            "C3": 0.2569195330142975
+          }
+        },
+        {
+          "t": 3,
+          "winner_current": "C1",
+          "winner_unified": "C3",
+          "scores_current": {
+            "C1": 0.3061862289905548,
+            "C2": 0.0,
+            "C3": 0.3061862289905548
+          },
+          "scores_unified": {
+            "C1": 0.3061862289905548,
+            "C2": 0.0,
+            "C3": 0.31083741784095764
+          }
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "same_winner": 57,
+      "diff_winner": 23,
+      "diff_rate": 0.2875,
+      "n_diffs_sample": [
+        {
+          "t": 1,
+          "winner_current": "C1",
+          "winner_unified": "C3",
+          "scores_current": {
+            "C1": 0.0,
+            "C2": 0.0,
+            "C3": 0.0
+          },
+          "scores_unified": {
+            "C1": 0.0,
+            "C2": 0.0,
+            "C3": 0.125
+          }
+        },
+        {
+          "t": 3,
+          "winner_current": "C1",
+          "winner_unified": "C3",
+          "scores_current": {
+            "C1": 0.1767766922712326,
+            "C2": 0.0,
+            "C3": 0.1767766922712326
+          },
+          "scores_unified": {
+            "C1": 0.1767766922712326,
+            "C2": 0.0,
+            "C3": 0.18385054171085358
+          }
+        },
+        {
+          "t": 4,
+          "winner_current": "C3",
+          "winner_unified": "C1",
+          "scores_current": {
+            "C1": 0.375,
+            "C2": 0.0,
+            "C3": 0.4330126941204071
+          },
+          "scores_unified": {
+            "C1": 0.375,
+            "C2": 0.0,
+            "C3": 0.26122748851776123
+          }
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "same_winner": 61,
+      "diff_winner": 19,
+      "diff_rate": 0.2375,
+      "n_diffs_sample": [
+        {
+          "t": 1,
+          "winner_current": "C1",
+          "winner_unified": "C3",
+          "scores_current": {
+            "C1": 0.125,
+            "C2": 0.0,
+            "C3": 0.125
+          },
+          "scores_unified": {
+            "C1": 0.125,
+            "C2": 0.0,
+            "C3": 0.16463471949100494
+          }
+        },
+        {
+          "t": 2,
+          "winner_current": "C1",
+          "winner_unified": "C3",
+          "scores_current": {
+            "C1": 0.1767766922712326,
+            "C2": 0.0,
+            "C3": 0.125
+          },
+          "scores_unified": {
+            "C1": 0.1767766922712326,
+            "C2": 0.0,
+            "C3": 0.18728728592395782
+          }
+        },
+        {
+          "t": 3,
+          "winner_current": "C3",
+          "winner_unified": "C1",
+          "scores_current": {
+            "C1": 0.33071890473365784,
+            "C2": 0.0,
+            "C3": 0.3535533845424652
+          },
+          "scores_unified": {
+            "C1": 0.33071890473365784,
+            "C2": 0.0,
+            "C3": 0.2754865884780884
+          }
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "same_winner": 61,
+      "diff_winner": 19,
+      "diff_rate": 0.2375,
+      "n_diffs_sample": [
+        {
+          "t": 1,
+          "winner_current": "C1",
+          "winner_unified": "C3",
+          "scores_current": {
+            "C1": 0.0,
+            "C2": 0.0,
+            "C3": 0.0
+          },
+          "scores_unified": {
+            "C1": 0.0,
+            "C2": 0.0,
+            "C3": 0.125
+          }
+        },
+        {
+          "t": 5,
+          "winner_current": "C3",
+          "winner_unified": "C1",
+          "scores_current": {
+            "C1": 0.33071890473365784,
+            "C2": 0.0,
+            "C3": 0.45069390535354614
+          },
+          "scores_unified": {
+            "C1": 0.33071890473365784,
+            "C2": 0.0,
+            "C3": 0.29178813099861145
+          }
+        },
+        {
+          "t": 6,
+          "winner_current": "C3",
+          "winner_unified": "C1",
+          "scores_current": {
+            "C1": 0.46770718693733215,
+            "C2": 0.0,
+            "C3": 0.6123724579811096
+          },
+          "scores_unified": {
+            "C1": 0.46770718693733215,
+            "C2": 0.0,
+            "C3": 0.30462005734443665
+          }
+        }
+      ]
+    }
+  ],
+  "diff_rate_min": 0.2375,
+  "diff_rate_max": 0.2875,
+  "diff_rate_mean": 0.24749999999999997,
+  "logged_at": "2026-10-07T00:26:21.708060+08:00"
+}

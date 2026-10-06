@@ -13,6 +13,7 @@ C3 用瞬时向量打分，量纲不对等——但这条不公平在实际竞�
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timezone
 
 import torch
@@ -23,6 +24,8 @@ from s5_arch_blackboard import B6FastLayer, B10Readout, Blackboard, _score
 from s5_arch_stage1 import ArchStage1
 from s5_b4_latency import latency_encode, make_b5_lif
 from s5_vocab import build_vocab
+
+SEEDS = tuple(int(x) for x in os.environ.get("N0_SEEDS", "0,1,2").split(","))
 
 
 def probe_one_seed(seed: int) -> dict:
@@ -99,8 +102,9 @@ def probe_one_seed(seed: int) -> dict:
 
 
 def main() -> int:
-    seeds = [0, 1, 2]
+    seeds = list(SEEDS)
     results = [probe_one_seed(s) for s in seeds]
+    rates = [r["diff_rate"] for r in results]
     payload = {
         "schema": "chendong-n0-score-fairness-probe-v0",
         "ok": True,
@@ -113,10 +117,15 @@ def main() -> int:
         ),
         "seeds": seeds,
         "results": results,
+        "diff_rate_min": min(rates) if rates else None,
+        "diff_rate_max": max(rates) if rates else None,
+        "diff_rate_mean": (sum(rates) / len(rates)) if rates else None,
         "logged_at": datetime.now(timezone.utc).astimezone().isoformat(),
     }
     OUTBOX.mkdir(parents=True, exist_ok=True)
-    out = OUTBOX / "n0-score-fairness-probe-latest.json"
+    # 默认 3 种子写原证据路径；扩样本时另写 -5seed，不覆盖旧证据。
+    out_name = "n0-score-fairness-probe-latest.json" if len(seeds) == 3 else "n0-score-fairness-probe-5seed.json"
+    out = OUTBOX / out_name
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0
