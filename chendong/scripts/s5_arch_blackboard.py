@@ -393,6 +393,12 @@ def run_one_sample_tick_loop(
     m_abs_sum = 0.0
     m_signed_sum = 0.0
     m_n = 0
+    # 本步 8 拍里「最近一次真正带调制的那拍」的 m（不是补位拍的 0）。
+    # B15/Wg 的局部规则每个外层步只更新一次、需要一个标量 m；设计稿 §L51/§6.6.3
+    # 明确写「Wg 资格迹与门控 8 拍怎么逐拍配对，正文没有单独的公式」，故这里取
+    # 与 Wf 同一个第三因子 m、在最后一次真正教学的那拍上的值。若沿用「最后一拍」
+    # 的 m，任何答案长度 < 8 的样本最后一拍都会被补位置 0 → Wg 恒不更新。
+    m_step_t = 0.0
     replacements_total = 0
     active_counts: list[int] = []
     ever_active = torch.zeros(K_SLOTS, dtype=torch.bool)
@@ -557,6 +563,7 @@ def run_one_sample_tick_loop(
 
         if teach and supervise_t:
             m_t = third_factor_signed(logits_ans.detach(), answer_targets[t])
+            m_step_t = m_t
             m_abs_sum += abs(float(m_t))
             m_signed_sum += float(m_t)
             m_n += 1
@@ -564,6 +571,7 @@ def run_one_sample_tick_loop(
                 e = b6.local_update(s1, mem_f, e, m_t)
         elif teach and y is not None and answer_head is None:
             m_t = third_factor_signed(acc10, y)
+            m_step_t = m_t
             m_abs_sum += abs(float(m_t))
             m_signed_sum += float(m_t)
             m_n += 1
@@ -607,6 +615,7 @@ def run_one_sample_tick_loop(
         "new_or_replaced_slots": sorted(new_or_replaced),
         "c3_cumsum_abs": c3_cumsum,
         "last_m_t": m_t,  # 本次 8 拍最后一拍的 m(t)，供 B15/Wg 局部规则"同一个m"复用
+        "m_step_t": m_step_t,  # 本步最后一次「真正带调制」那拍的 m（补位拍的 0 不算），Wg 局部规则用它
         "m_abs_sum": m_abs_sum,
         "m_signed_sum": m_signed_sum,
         "m_n": m_n,

@@ -563,7 +563,16 @@ def run_outer_loop(
         # 新前提不再往下送，混合门这一步的局部规则仍要算。
         # 回注只留一步：旧前提切断后再混。命题用的槽内容也切断，下一步的损失
         # 能走到这一步的命题突触，走不到再往前的前提。
-        q_k, _g_k = b15.mix(q_in.detach(), p_k, m_t=stats["last_m_t"], update=update_wg)
+        q_k, _g_k = b15.mix(
+            q_in.detach(),
+            p_k,
+            # 设计稿没给 Wg 资格迹的逐拍配对公式（§L51/§6.6.3）。用「本步最后一次
+            # 真正带调制那拍的 m」，与 Wf 同一个第三因子；补位拍的 0 不参与，否则
+            # 答案长度 < 8 时 Wg 恒拿 0、LOOP-LIVE(d) 结构性不过。旧字段 last_m_t
+            # 仍照原样保留给 O1 探针/m_values，不改它们的行为。
+            m_t=stats.get("m_step_t", stats["last_m_t"]),
+            update=update_wg,
+        )
 
         if halt_k >= HALT_THRESHOLD:
             stop_reason, k_stop = "H1", k

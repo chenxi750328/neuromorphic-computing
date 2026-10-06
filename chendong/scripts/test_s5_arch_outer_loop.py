@@ -349,6 +349,70 @@ def test_loop_live_d_wp_wg_wh_all_change_after_training() -> None:
     assert wh_changed > 0.0, "LOOP-LIVE(d) 未过：Wh 未变"
 
 
+def test_loop_live_d_wg_changes_on_answer_head_path() -> None:
+    """LOOP-LIVE (d) 在**目标网实际走的 answer_head 路径**上也要成立。
+
+    上面那条用例走的是 `y=label` 的 20 类路径（每一拍 m 都非零）。
+    但 `chendong_n0_full_arch_train.py` 一律建 `AnswerReadout`，走的是
+    「答案串」路径：`m_t` 只在 `t < answer_supervise`（答案长度，通常 < 8）
+    的那几拍非零，之后补位的拍一律置 0。若 Wg 取的是**最后一拍**的 m，
+    它就恒为 0 → Wg 恒不更新 → LOOP-LIVE(d) 结构性不可能过（门永远拒发）。
+    本用例先在 answer_head 路径上把这条钉住。
+    """
+    import torch.optim as optim
+
+    from s5_arch_stage1 import ArchStage1
+    from s5_answer import AnswerReadout, answer_symbols
+    from s5_vocab import build_vocab
+    from chendong_exam_facts import _facts
+
+    torch.manual_seed(9)
+    rows = _facts()[:6]
+    vocab = build_vocab([r["teach"] for r in rows])
+    stage1 = ArchStage1(vocab, d_h=64, t_steps=8, beta=0.9)
+    torch.manual_seed(9)
+    b6, b10, b14, b15 = B6FastLayer(), B10Readout(), B14Proposition(), B15OuterLoop()
+    head = AnswerReadout(answer_symbols(rows))
+
+    wg_init = b15.Wg.weight.clone()
+    opt = optim.Adam(
+        list(stage1.syn.parameters())
+        + list(b10.parameters())
+        + list(b14.Wp.parameters())
+        + list(b15.Wh.parameters())
+        + list(head.parameters()),
+        lr=3e-3,
+        weight_decay=0.0,
+    )
+    device = torch.device("cpu")
+    for rec in rows:
+        bb = Blackboard()
+        v = stage1._b1a_b2a_b3(rec["teach"], device)
+        run_outer_loop(
+            v,
+            b6,
+            b10,
+            b14,
+            b15,
+            lambda: make_b5_lif(beta=0.9),
+            bb,
+            y=None,
+            teach=True,
+            k_loop=6,
+            train_wp_opt=opt,
+            train_wh_opt=opt,
+            update_wg=True,
+            wh_cap_supervise=True,
+            answer_head=head,
+            answer_text=rec["answer"],
+        )
+
+    wg_changed = float((b15.Wg.weight - wg_init).norm())
+    assert wg_changed > 0.0, (
+        "LOOP-LIVE(d) 在 answer_head 路径未过：Wg 未变（m 取的是补位拍的 0）"
+    )
+
+
 def test_run_outer_loop_write_log_passthrough() -> None:
     """run_outer_loop 必须把 write_log 透传进 run_one_sample_tick_loop，
     使外层调用方能收集本条样本全部外层步的黑板写日志，供阶段末睡眠回灌用
