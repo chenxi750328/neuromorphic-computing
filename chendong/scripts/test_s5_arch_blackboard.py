@@ -506,6 +506,69 @@ def test_softmax_over_twenty_classes_sums_to_one() -> None:
     assert abs(float(p[0, 2]) + surprise - 1.0) < 1e-5
 
 
+def test_answer_head_short_answer_keeps_last_m_t_zero_but_m_step_t_nonzero() -> None:
+    """答案串短答案路的**核心不变量**：`last_m_t==0` 而 `m_step_t!=0`。
+
+    这是 2026-10-07 Wg 修复的安全边界，必须卡死：
+    - 答案长度 `answer_supervise`（< 8）之后的补位拍 `m_t==0`；`last_m_t` 取
+      「第 8 拍（最后一拍）」→ 短答案下**恒 0**（保持旧行为，O1 等探针不受影响）；
+    - `m_step_t` 取「最后一次真正带调制那拍」→ **非 0**（Wg 局部规则靠它）。
+    若将来有人把 `m_step_t` 误并回 `last_m_t`（或反之），本条会红。
+    """
+    import torch.optim as optim
+
+    from s5_answer import AnswerReadout, answer_symbols, encode_answer
+
+    torch.manual_seed(3)
+    rows = [
+        {"label": 100, "teach": "一", "answer": "100"},
+        {"label": 10, "teach": "二", "answer": "10"},
+    ]
+    head = AnswerReadout(answer_symbols(rows))
+    # 取一个答案长度为 2 的短答案，保证 8 拍里前 2 拍监督、其余是补位拍。
+    short = "10"
+    targets = encode_answer(short, head.symbols, 8)
+    supervise_len = targets.index(len(head.symbols) - 1) + 1
+    assert 0 < supervise_len < 8, "本用例要的是短答案（监督拍数 < 8）"
+
+    b6, b10 = B6FastLayer(), B10Readout()
+    opt = optim.Adam(
+        list(b10.parameters()) + list(head.parameters()), lr=3e-3, weight_decay=0.0
+    )
+    v = torch.randn(1, 64)
+    v = v / v.norm()
+    stats = run_one_sample_tick_loop(
+        v, b6, b10, Blackboard(), make_b5_lif(beta=0.9),
+        y=None, t_steps=8, teach=True,
+        online_ce=True, online_opt=opt,
+        answer_head=head, answer_text=short,
+    )
+    assert stats["m_n"] == supervise_len, "只该在答案监督的那几拍累计 m"
+    assert stats["last_m_t"] == 0.0, "短答案的最后一拍是补位、last_m_t 必须仍是 0（旧行为）"
+    assert stats["m_step_t"] != 0.0, "m_step_t 必须取到最后一次真正带调制那拍（Wg 靠它）"
+
+
+def test_label_path_m_step_t_equals_last_m_t() -> None:
+    """`y=label`（20 类）路径：`m_step_t` 必须**逐值等于** `last_m_t`。
+
+    这是 Wg 修复「对 O1 等走 y=label 路径的探针 no-op」的机械证据：
+    该路径每一拍 m 都非零，故「最后一拍」就是「最后一次带调制那拍」。
+    """
+    torch.manual_seed(3)
+    b6, b10 = B6FastLayer(), B10Readout()
+    v = torch.randn(1, 64)
+    v = v / v.norm()
+    stats = run_one_sample_tick_loop(
+        v, b6, b10, Blackboard(), make_b5_lif(beta=0.9),
+        y=5, t_steps=8, teach=True,
+    )
+    assert stats["m_n"] == 8
+    assert stats["last_m_t"] != 0.0
+    assert stats["m_step_t"] == stats["last_m_t"], (
+        "y=label 路径 m_step_t 必须等于 last_m_t，否则 O1 等探针会被本次修动到"
+    )
+
+
 def test_exam_third_factor_is_zero_even_with_a_label() -> None:
     """考试时第三因子是 0。标签还在参数上也不算。快层和资格迹因此不改。"""
     from s5_arch_blackboard import third_factor_signed
