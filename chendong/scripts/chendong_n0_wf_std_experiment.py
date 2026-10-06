@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timezone
 
 import torch
@@ -25,6 +26,7 @@ from s5_vocab import build_vocab
 
 EPOCHS = 8
 N_CLS = 20
+SEEDS = tuple(int(x) for x in os.environ.get("N0_SEEDS", "0,1,2").split(","))
 
 
 def _acc_full_arch(stage1, b6, b10, b14, b15, rows, field) -> float:
@@ -114,12 +116,23 @@ def _fresh_hash(seed: int, device: torch.device):
 
 
 def main() -> int:
-    seeds = [0, 1, 2]
+    seeds = list(SEEDS)
     std_candidates = [0.05, 0.15, 0.3]  # 0.05=设计原值（对照），其余为实验候选
 
     all_results = {}
     for std in std_candidates:
         all_results[str(std)] = [run_stage1_with_wf_std(s, std) for s in seeds]
+
+    summary = {}
+    for std, rs in all_results.items():
+        full = [r["exam_first_full_arch"] for r in rs]
+        hash_ = [r["exam_first_hash_paired"] for r in rs]
+        summary[std] = {
+            "full_arch_mean": sum(full) / len(full),
+            "hash_mean": sum(hash_) / len(hash_),
+            "line1_pass": sum(1 for r in rs if r["line1_pass"]),
+            "n_seeds": len(rs),
+        }
 
     payload = {
         "schema": "chendong-n0-wf-std-experiment-v0",
@@ -129,16 +142,20 @@ def main() -> int:
         "is_design_change": False,
         "purpose": "对照实验，不是设计变更；不改s5_arch_blackboard.py默认值；只为裁示提供证据",
         "spec": "docs/ops/完备类脑架构_N0规模实例_高级模型设计_V0.md §7.4（Wf写死N(0,0.05)）",
+        "seeds": seeds,
         "results_by_wf_std": all_results,
+        "summary_by_wf_std": summary,
         "note": (
             "Wf初值方差0.05是设计写死的原值（对照组）。0.15/0.3是实验候选，"
             "只跑出①号数看是否真改善，不代表已批准的架构调整，不据此擅自"
-            "改s5_arch_blackboard.py。三种子每档，同一套并排哈希基准。"
+            "改s5_arch_blackboard.py。同一套并排哈希基准。"
         ),
         "logged_at": datetime.now(timezone.utc).astimezone().isoformat(),
     }
     OUTBOX.mkdir(parents=True, exist_ok=True)
-    out = OUTBOX / "n0-wf-std-experiment-latest.json"
+    # 默认 3 种子写原证据路径；扩样本时另写 -5seed，不覆盖旧证据。
+    out_name = "n0-wf-std-experiment-latest.json" if len(seeds) == 3 else "n0-wf-std-experiment-5seed.json"
+    out = OUTBOX / out_name
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(payload, ensure_ascii=False, indent=2))
     return 0

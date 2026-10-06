@@ -1,0 +1,181 @@
+{
+  "schema": "chendong-n0-wf-std-experiment-v0",
+  "ok": true,
+  "has_neural_substrate": false,
+  "decides_complete_architecture": false,
+  "is_design_change": false,
+  "purpose": "对照实验，不是设计变更；不改s5_arch_blackboard.py默认值；只为裁示提供证据",
+  "spec": "docs/ops/完备类脑架构_N0规模实例_高级模型设计_V0.md §7.4（Wf写死N(0,0.05)）",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "results_by_wf_std": {
+    "0.05": [
+      {
+        "seed": 0,
+        "wf_init_std": 0.05,
+        "exam_first_full_arch": 0.6,
+        "exam_first_hash_paired": 0.7,
+        "line1_pass": false,
+        "steps_with_k_stop_ge_2": 77,
+        "total_outer_steps_used": 93
+      },
+      {
+        "seed": 1,
+        "wf_init_std": 0.05,
+        "exam_first_full_arch": 0.8,
+        "exam_first_hash_paired": 0.5,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 75,
+        "total_outer_steps_used": 89
+      },
+      {
+        "seed": 2,
+        "wf_init_std": 0.05,
+        "exam_first_full_arch": 0.9,
+        "exam_first_hash_paired": 0.5,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 76,
+        "total_outer_steps_used": 91
+      },
+      {
+        "seed": 3,
+        "wf_init_std": 0.05,
+        "exam_first_full_arch": 1.0,
+        "exam_first_hash_paired": 0.5,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 79,
+        "total_outer_steps_used": 95
+      },
+      {
+        "seed": 4,
+        "wf_init_std": 0.05,
+        "exam_first_full_arch": 0.7,
+        "exam_first_hash_paired": 0.7,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 73,
+        "total_outer_steps_used": 92
+      }
+    ],
+    "0.15": [
+      {
+        "seed": 0,
+        "wf_init_std": 0.15,
+        "exam_first_full_arch": 0.7,
+        "exam_first_hash_paired": 0.7,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 78,
+        "total_outer_steps_used": 94
+      },
+      {
+        "seed": 1,
+        "wf_init_std": 0.15,
+        "exam_first_full_arch": 0.8,
+        "exam_first_hash_paired": 0.5,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 76,
+        "total_outer_steps_used": 95
+      },
+      {
+        "seed": 2,
+        "wf_init_std": 0.15,
+        "exam_first_full_arch": 0.9,
+        "exam_first_hash_paired": 0.5,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 77,
+        "total_outer_steps_used": 90
+      },
+      {
+        "seed": 3,
+        "wf_init_std": 0.15,
+        "exam_first_full_arch": 0.8,
+        "exam_first_hash_paired": 0.5,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 76,
+        "total_outer_steps_used": 93
+      },
+      {
+        "seed": 4,
+        "wf_init_std": 0.15,
+        "exam_first_full_arch": 0.7,
+        "exam_first_hash_paired": 0.7,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 75,
+        "total_outer_steps_used": 92
+      }
+    ],
+    "0.3": [
+      {
+        "seed": 0,
+        "wf_init_std": 0.3,
+        "exam_first_full_arch": 0.8,
+        "exam_first_hash_paired": 0.7,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 76,
+        "total_outer_steps_used": 92
+      },
+      {
+        "seed": 1,
+        "wf_init_std": 0.3,
+        "exam_first_full_arch": 0.8,
+        "exam_first_hash_paired": 0.5,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 73,
+        "total_outer_steps_used": 89
+      },
+      {
+        "seed": 2,
+        "wf_init_std": 0.3,
+        "exam_first_full_arch": 0.8,
+        "exam_first_hash_paired": 0.5,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 78,
+        "total_outer_steps_used": 95
+      },
+      {
+        "seed": 3,
+        "wf_init_std": 0.3,
+        "exam_first_full_arch": 0.7,
+        "exam_first_hash_paired": 0.5,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 79,
+        "total_outer_steps_used": 91
+      },
+      {
+        "seed": 4,
+        "wf_init_std": 0.3,
+        "exam_first_full_arch": 0.7,
+        "exam_first_hash_paired": 0.7,
+        "line1_pass": true,
+        "steps_with_k_stop_ge_2": 74,
+        "total_outer_steps_used": 91
+      }
+    ]
+  },
+  "summary_by_wf_std": {
+    "0.05": {
+      "full_arch_mean": 0.8,
+      "hash_mean": 0.58,
+      "line1_pass": 4,
+      "n_seeds": 5
+    },
+    "0.15": {
+      "full_arch_mean": 0.78,
+      "hash_mean": 0.58,
+      "line1_pass": 5,
+      "n_seeds": 5
+    },
+    "0.3": {
+      "full_arch_mean": 0.76,
+      "hash_mean": 0.58,
+      "line1_pass": 5,
+      "n_seeds": 5
+    }
+  },
+  "note": "Wf初值方差0.05是设计写死的原值（对照组）。0.15/0.3是实验候选，只跑出①号数看是否真改善，不代表已批准的架构调整，不据此擅自改s5_arch_blackboard.py。同一套并排哈希基准。",
+  "logged_at": "2026-10-07T00:30:42.642736+08:00"
+}
