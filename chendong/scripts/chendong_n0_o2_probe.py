@@ -11,6 +11,7 @@ O2 无标签（y=None）、无反向、无 m；三因子组用标签算 m，但�
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 from datetime import datetime, timezone
@@ -31,7 +32,7 @@ from s5_o2_stdp import O2Stdp
 from s5_vocab import build_vocab
 
 EPOCHS = 8
-SEEDS = (0, 1, 2)
+SEEDS = tuple(int(x) for x in os.environ.get("N0_SEEDS", "0,1,2").split(","))
 
 
 def compare_vocab(rows):
@@ -124,10 +125,12 @@ def main() -> None:
         rec = _one(seed, rows, vocab)
         out.append(rec)
         print(rec, flush=True)
-    path = OUTBOX / "n0-o2-compare-latest.json"
+    # 默认 3 种子写原证据路径；扩样本时另写 -5seed，不覆盖旧证据。
+    fname = "n0-o2-compare-latest.json" if len(SEEDS) == 3 else "n0-o2-compare-5seed.json"
+    path = OUTBOX / fname
     path.write_text(json.dumps({
         "schema": "n0-o2-compare-v0",
-        "note": "Wf 两因子 STDP（pre=慢核脉冲, post=快层脉冲, γ=0.8, A±=0.02, 裁±1）vs 三因子 vs 不改权。指标=20 条教句/考句 B6 表征余弦均值。8 epoch，三种子。O2 无标签、无反向、无 m。不写检查点。",
+        "note": f"Wf 两因子 STDP（pre=慢核脉冲, post=快层脉冲, γ=0.8, A±=0.02, 裁±1）vs 三因子 vs 不改权。指标=20 条教句/考句 B6 表征余弦均值。8 epoch，{len(SEEDS)} 种子（{','.join(str(s) for s in SEEDS)}）。O2 无标签、无反向、无 m。不写检查点。",
         "checkpoint_written": False,
         "epochs": EPOCHS,
         "written_at": datetime.now(timezone.utc).astimezone().isoformat(),
