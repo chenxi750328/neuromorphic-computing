@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """FAST-LIVE 自检 v2：接慢核反传训 B2a/B10，同时局部规则训 Wf。
 
-v1（本探针上一版跑过）：只让 Wf 走局部规则，B2a/B10 不训，结果 m 逐轮均值
+v1（本探针上一版跑过）：只让 Wf 走局部规则，B2a/B10 不训，结果**惊讶 1−p 首末均值**
 2/3 种子不降反升——如实报未过，猜测原因是分类能力没提升。本版验证这个猜测：
 加 Adam 训 B2a(ArchStage1.syn) + B10(fc)，CE loss 在 8 拍走完的累计 logits 上算
 一次（BPTT，同 C1 粒度），每句一次 backward+step。
@@ -32,6 +32,16 @@ from s5_b4_latency import make_b5_lif
 from s5_vocab import build_vocab
 
 EPOCHS = 8
+
+
+def _strict_down(vals: list[float]) -> bool:
+    """官方 `_six_checks` 同型的强尺：逐遍**严格**下降（零容差）。"""
+    return len(vals) >= 2 and all(vals[i] > vals[i + 1] for i in range(len(vals) - 1))
+
+
+def _endpoint_down(vals: list[float]) -> bool:
+    """旧宽松诊断（弱尺）：只要求**首末均值**下降，允许中段反弹。"""
+    return len(vals) >= 2 and vals[-1] < vals[0]
 
 
 def _run(seed: int, train_readout: bool = True) -> dict:
@@ -81,8 +91,11 @@ def _run(seed: int, train_readout: bool = True) -> dict:
             epoch_ce_loss.append(sum(ce_values) / len(ce_values))
 
     wf_changed = float((b6.Wf - wf_init).norm())
-    # 逐轮均值下降：允许非严格单调，但首末必须体现下降趋势（首轮均值 > 末轮均值）
-    m_trend_down = epoch_mean_m[-1] < epoch_mean_m[0]
+    # 设计稿 §L78/§1432：FAST-LIVE = 「惊讶 1−p 逐遍下降」，与官方 `_six_checks` 同尺（严格单调）。
+    # 本探针早期只判「首末趋势」，与官方零容差严格判据**不是同一把尺**（对同一量可给出相反结论）。
+    # 现**双尺并露**：`fast_live_pass` 取官方严格尺；`fast_live_endpoint_pass` 保留旧宽松诊断。
+    strict_down = _strict_down(epoch_mean_m)
+    endpoint_down = _endpoint_down(epoch_mean_m)
 
     return {
         "seed": seed,
@@ -90,10 +103,11 @@ def _run(seed: int, train_readout: bool = True) -> dict:
         "trained_b2a_b10": train_readout,
         "wf_changed_norm": wf_changed,
         "fast_live_wf_pass": wf_changed > 0.0,
-        "epoch_mean_m": epoch_mean_m,
+        "surprise_epoch_means": epoch_mean_m,
         "epoch_ce_loss": epoch_ce_loss,
-        "fast_live_m_trend_pass": m_trend_down,
-        "fast_live_pass": wf_changed > 0.0 and m_trend_down,
+        "fast_live_endpoint_pass": endpoint_down,
+        "fast_live_strict_pass": strict_down,
+        "fast_live_pass": wf_changed > 0.0 and strict_down,
     }
 
 
@@ -101,6 +115,7 @@ def main() -> int:
     seeds = [0, 1, 2]
     results = [_run(s, train_readout=True) for s in seeds]
     all_pass = all(r["fast_live_pass"] for r in results)
+    all_endpoint = all(r["fast_live_endpoint_pass"] for r in results)
 
     payload = {
         "schema": "chendong-arch-fast-live-probe-v0",
@@ -109,6 +124,12 @@ def main() -> int:
         "decides_complete_architecture": False,
         "spec": "docs/ops/完备类脑架构_N0规模实例_高级模型设计_V0.md §7.4/§7.6",
         "arch_live_checks": {"FAST_LIVE": all_pass},
+        "arch_live_checks_endpoint_weak": {"FAST_LIVE": all_endpoint},
+        "criterion_note": (
+            "FAST-LIVE 双尺并露：`arch_live_checks`=官方同型严格尺（惊讶 1−p 逐遍严格下降，"
+            "阶段一；零容差），`arch_live_checks_endpoint_weak`=旧宽松尺（首末均值下降）。"
+            "两者对同一量可给相反结论，勿混读；官方过门只认严格尺（`_six_checks`）。"
+        ),
         "seeds": seeds,
         "results": results,
         "note": (
