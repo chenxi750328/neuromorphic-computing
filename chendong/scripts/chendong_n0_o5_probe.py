@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -39,7 +40,7 @@ from s5_b4_latency import make_b5_lif
 from s5_vocab import build_vocab
 
 EPOCHS = 8
-SEEDS = (0, 1, 2)
+SEEDS = tuple(int(x) for x in os.environ.get("N0_SEEDS", "0,1,2").split(","))
 KS = (4, 8, 16, 32)
 T_STEPS = 8
 K_LOOP = 6
@@ -173,7 +174,7 @@ def main() -> None:
     path = OUTBOX / "n0-o5-compare-latest.json"
     path.write_text(json.dumps({
         "schema": "n0-o5-compare-v0",
-        "note": "O5：慢核每拍 k-WTA（按膜电位留 top-k，其余置 0），阈值 k 本条新加，不动 B8 τ=0.15。8拍每拍做，外层 k_loop=6 不改。指标含慢核活动单元比例（考试上量）。从初值另起、8 epoch、三种子、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点。",
+        "note": f"O5：慢核每拍 k-WTA（按膜电位留 top-k，其余置 0），阈值 k 本条新加，不动 B8 τ=0.15。8拍每拍做，外层 k_loop=6 不改。指标含慢核活动单元比例（考试上量）。从初值另起、8 epoch、{len(SEEDS)} 种子（{','.join(str(s) for s in SEEDS)}）、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点。",
         "checkpoint_written": False,
         "epochs": EPOCHS,
         "lambda_ewc": LAMBDA_EWC,
