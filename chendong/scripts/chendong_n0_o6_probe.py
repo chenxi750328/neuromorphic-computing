@@ -15,6 +15,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -40,7 +41,7 @@ from s5_o6_growth import O6Growth
 from s5_vocab import build_vocab
 
 EPOCHS = 8
-SEEDS = (0, 1, 2)
+SEEDS = tuple(int(x) for x in os.environ.get("N0_SEEDS", "0,1,2").split(","))
 T_STEPS = 8
 K_LOOP = 6
 TOP_M = 4
@@ -170,10 +171,12 @@ def main() -> None:
             seeds.append(rec)
             print(name, rec, flush=True)
         arms.append({"arm": name, "seeds": seeds})
-    path = OUTBOX / "n0-o6-compare-latest.json"
+    # 默认 3 种子写原证据路径；扩样本时另写 -5seed，不覆盖旧证据。
+    fname = "n0-o6-compare-latest.json" if len(SEEDS) == 3 else "n0-o6-compare-5seed.json"
+    path = OUTBOX / fname
     path.write_text(json.dumps({
         "schema": "n0-o6-compare-v0",
-        "note": "O6：B6 生长矩阵 G（默认0，前向 Wf+G）；教句跑完用慢核脉冲计数 acc1 的新奇度（B8 τ=0.15 不改）比门才长，G 非零到 cap 封顶。top_m=4、g0=0.1、cap=256。从初值另起、8 epoch、三种子、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点。",
+        "note": f"O6：B6 生长矩阵 G（默认0，前向 Wf+G）；教句跑完用慢核脉冲计数 acc1 的新奇度（B8 τ=0.15 不改）比门才长，G 非零到 cap 封顶。top_m=4、g0=0.1、cap=256。从初值另起、8 epoch、{len(SEEDS)} 种子（{','.join(str(s) for s in SEEDS)}）、先教前10再教后10、阶段二冻读出0-9行、λ=100。不写检查点。",
         "checkpoint_written": False,
         "epochs": EPOCHS,
         "lambda_ewc": LAMBDA_EWC,
