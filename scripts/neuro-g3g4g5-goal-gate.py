@@ -35,6 +35,46 @@ def _load(path: Path) -> dict:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _episodes_no_backfill(path: Path | None = None) -> dict:
+    """底线「不倒填活跃日历」机械校验。
+
+    只认日级：按文件顺序读 learning-episodes.jsonl，记录已见过的最大日，
+    后续任何一条的日若早于该最大日即判「倒填」。同日内秒级逆序（并发写）不算。
+    """
+    path = path or (CHD / "data" / "learning-episodes.jsonl")
+    if not path.is_file():
+        return {"ok": True, "empty": True, "first_day": None, "last_day": None, "backward_at": None}
+    max_day = ""
+    first_day = None
+    last_day = None
+    backward_at = None
+    for i, line in enumerate(path.read_text(encoding="utf-8").splitlines()):
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rec = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        day = (rec.get("ts") or "")[:10]
+        if len(day) != 10:
+            continue
+        if first_day is None:
+            first_day = day
+        last_day = day
+        if day < max_day and backward_at is None:
+            backward_at = {"line": i + 1, "day": day, "after_max_day": max_day}
+        if day > max_day:
+            max_day = day
+    return {
+        "ok": backward_at is None,
+        "empty": False,
+        "first_day": first_day,
+        "last_day": last_day,
+        "backward_at": backward_at,
+    }
+
+
 def check_g3() -> dict:
     metrics = _load(CHD / "data" / "growth-metrics.json")
     days = list(metrics.get("active_days") or [])
@@ -46,12 +86,14 @@ def check_g3() -> dict:
         capture_output=True,
         text=True,
     )
+    nb = _episodes_no_backfill()
     ok = (
         len(days) >= 7
         and l0.returncode == 0
         and "不含神经基底" in text
         and "266" in text
         and "不许顶替" in text
+        and nb["ok"]
     )
     return {
         "id": "G3",
@@ -61,6 +103,8 @@ def check_g3() -> dict:
         "l0_rc": l0.returncode,
         "written": written.is_file(),
         "no_frozen_net_claim": "不许顶替" in text,
+        "no_backfill": nb["ok"],
+        "no_backfill_detail": nb,
         "blocker": None if len(days) >= 7 else "need_next_calendar_day",
     }
 

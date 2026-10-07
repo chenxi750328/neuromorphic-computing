@@ -90,6 +90,68 @@ def test_live_disk_already_green_promote_is_noop():
     assert before == after
 
 
+def test_no_backfill_day_level_monotonic(tmp_path):
+    """底线「不倒填活跃日历」：日级有序 -> ok。同日内秒级逆序不算倒填。"""
+    p = tmp_path / "learning-episodes.jsonl"
+    p.write_text(
+        "\n".join(
+            [
+                json.dumps({"ts": "2026-09-27T23:59:59+08:00"}),
+                json.dumps({"ts": "2026-09-28T00:05:05+08:00"}),
+                json.dumps({"ts": "2026-09-28T00:05:02+08:00"}),  # 同日秒级逆序：容忍
+                json.dumps({"ts": "2026-09-29T08:00:00+08:00"}),
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    nb = mod._episodes_no_backfill(p)
+    assert nb["ok"] is True
+    assert nb["first_day"] == "2026-09-27"
+    assert nb["last_day"] == "2026-09-29"
+    assert nb["backward_at"] is None
+
+
+def test_no_backfill_detects_backfilled_old_day(tmp_path):
+    """倒填：在 09-29 之后补一条 09-20 的旧日 -> 判红并给出定位。"""
+    p = tmp_path / "learning-episodes.jsonl"
+    p.write_text(
+        "\n".join(
+            [
+                json.dumps({"ts": "2026-09-28T10:00:00+08:00"}),
+                json.dumps({"ts": "2026-09-29T10:00:00+08:00"}),
+                json.dumps({"ts": "2026-09-20T10:00:00+08:00"}),  # 倒填
+            ]
+        )
+        + "\n",
+        encoding="utf-8",
+    )
+    nb = mod._episodes_no_backfill(p)
+    assert nb["ok"] is False
+    assert nb["backward_at"]["day"] == "2026-09-20"
+    assert nb["backward_at"]["after_max_day"] == "2026-09-29"
+    assert nb["backward_at"]["line"] == 3
+
+
+def test_no_backfill_tolerates_bad_lines_and_missing_file(tmp_path):
+    """坏行/空行跳过；缺文件不炸（视为无证据）。"""
+    p = tmp_path / "learning-episodes.jsonl"
+    p.write_text('{"ts": "2026-09-28T10:00:00+08:00"}\nnot-json\n\n{"no_ts": 1}\n', encoding="utf-8")
+    nb = mod._episodes_no_backfill(p)
+    assert nb["ok"] is True
+    assert nb["first_day"] == "2026-09-28"
+    missing = mod._episodes_no_backfill(tmp_path / "nope.jsonl")
+    assert missing["ok"] is True and missing["empty"] is True
+
+
+def test_live_gate_g3_enforces_no_backfill_and_is_green():
+    """真盘：G3 已把不倒填折进 ok，且当前为绿。"""
+    g3 = mod.check_g3()
+    assert g3["no_backfill"] is True
+    assert g3["no_backfill_detail"]["ok"] is True
+    assert g3["ok"] is True
+
+
 def test_g4_k1_baseline_surfaced_not_changed():
     """透明字段 additive：把「对哪个基线过」显式化；ok 判据不得变。"""
     g4 = mod.check_g4()
