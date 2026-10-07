@@ -30,6 +30,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from _paths import OUTBOX
 from chendong_exam_facts import _facts
 from chendong_n0_ind_probe import _build, _fisher, _hits, _teach, split_stages, compare_vocab
+from chendong_n0_o2_trigger_probe import _wf_stats
 from s5_arch_blackboard import Blackboard, run_one_sample_tick_loop
 from s5_b4_latency import make_b5_lif
 from s5_arch_outer_loop import run_outer_loop
@@ -38,6 +39,34 @@ from chendong_n0_full_arch_train import LAMBDA_EWC, zero_frozen_b10_moments
 EPOCHS = 8
 K_LOOP = 6
 SEEDS = tuple(int(x) for x in os.environ.get("N0_SEEDS", "0,1,2").split(","))
+
+
+def _tick_activity(stage1, b6, b10, device, text) -> tuple[float, float]:
+    """直接读一拍 8 tick 的慢核脉冲累计(s1)与快层累计(sf)，定位 B6 沉默在上游还是自身。"""
+    bb = Blackboard()
+    v = stage1._b1a_b2a_b3(text, device)
+    with torch.no_grad():
+        st = run_one_sample_tick_loop(
+            v, b6, b10, bb, make_b5_lif(beta=0.9), y=None, t_steps=8, teach=False
+        )
+    return float(st["acc1_spikes"].sum()), float(st["acc_f_spikes"].sum())
+
+
+def _activity_stats(stage1, b6, b10, device, rows) -> dict:
+    s1_total = 0.0
+    sf_total = 0.0
+    n_s1_silent = 0
+    for rec in rows:
+        a, f = _tick_activity(stage1, b6, b10, device, rec["exam"])
+        s1_total += a
+        sf_total += f
+        if a == 0.0:
+            n_s1_silent += 1
+    return {
+        "s1_spikes_total": round(s1_total, 4),
+        "sf_spikes_total": round(sf_total, 4),
+        "n_s1_silent_rows": n_s1_silent,
+    }
 
 
 def _exam_reprs(stage1, b6, b10, b14, b15, device, rows, ind_head, use_ind, ind_input) -> torch.Tensor:
@@ -66,10 +95,12 @@ def _repr_stats_from(t: torch.Tensor) -> dict:
 
 def _one(seed, first, second, vocab, use_ind, ind_input) -> dict:
     stage1, b6, b10, b14, b15, opt, device, ind_head, ind_opt = _build(seed, vocab, use_ind)
+    wf0 = _wf_stats(b6.Wf)
 
     _teach(stage1, b6, b10, b14, b15, opt, device, first, None, ind_head, ind_opt, ind_input)
     exam1 = _hits(stage1, b6, b10, b14, b15, device, first, ind_head, use_ind, ind_input)
     repr_after_first = _repr_stats_from(_exam_reprs(stage1, b6, b10, b14, b15, device, first, ind_head, use_ind, ind_input))
+    wf_after_first = _wf_stats(b6.Wf)
 
     fisher, theta, named = _fisher(stage1, b6, b10, b14, b15, opt, device, first)
     ewc = {"fisher": fisher, "theta_star": theta, "lambda": LAMBDA_EWC, "named_params": named}
@@ -80,6 +111,8 @@ def _one(seed, first, second, vocab, use_ind, ind_input) -> dict:
     exam2 = _hits(stage1, b6, b10, b14, b15, device, second, ind_head, use_ind, ind_input)
     retest = _hits(stage1, b6, b10, b14, b15, device, first, ind_head, use_ind, ind_input)
     repr_final = _repr_stats_from(_exam_reprs(stage1, b6, b10, b14, b15, device, first, ind_head, use_ind, ind_input))
+    wf_final = _wf_stats(b6.Wf)
+    activity_final = _activity_stats(stage1, b6, b10, device, first)
 
     return {
         "seed": seed,
@@ -88,6 +121,10 @@ def _one(seed, first, second, vocab, use_ind, ind_input) -> dict:
         "retest_first": retest,
         "repr_after_first": repr_after_first,
         "repr_final": repr_final,
+        "wf0": wf0,
+        "wf_after_first": wf_after_first,
+        "wf_final": wf_final,
+        "activity_final": activity_final,
     }
 
 
