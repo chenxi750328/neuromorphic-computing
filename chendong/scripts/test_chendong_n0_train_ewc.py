@@ -91,3 +91,35 @@ def test_train_embed_ewc_lambda_zero_still_runs() -> None:
     opt = torch.optim.Adam(net.parameters(), lr=T.LR)
     T._train_embed_ewc(net, opt, rows[:3], "teach", 1, fisher, theta_star, 0.0)
     assert not torch.allclose(w0, net.fc2.weight)
+
+
+# ---------- 设计稿 §六之一 验收表 ↔ 代码（doc↔code 守卫，端到端） ----------
+# 值取自 `docs/ops/N0架构与训练_高级模型设计_V0.md` §六之一「实测结果（三 seed 全过）」
+# 表。若某次机制改动**合法**地改变这些数，须**同时**更新设计稿表与本断言（两处一起动），
+# 否则守卫红=提示文档与代码已漂移——正是本测试要抓的。
+
+_DOC_TABLE = {
+    0: {"embed": (0.9, 0.4, 0.6), "hash": (0.7, 0.0, 0.4)},
+    1: {"embed": (0.8, 0.3, 0.8), "hash": (0.5, 0.0, 0.6)},
+    2: {"embed": (1.0, 0.5, 0.9), "hash": (0.5, 0.2, 0.4)},
+}
+
+
+def test_n0_embed_train_reproduces_design_doc_gate_table() -> None:
+    from s5_vocab import build_vocab
+
+    vocab = build_vocab()
+    for seed, exp in _DOC_TABLE.items():
+        r = T.run_one_seed(seed, vocab, torch.device("cpu"), T.EPOCHS)
+        assert r["ok"] is True, f"seed{seed} 门未过"
+        g = r["gate"]
+        # 三条线三 seed 全过（打平算失败）
+        assert g["vocab_gate_pass"] and g["line1_exam_first_pass"]
+        assert g["line2_exam_second_pass"] and g["line3_retest_first_pass"]
+        e = g["embed_seq"]
+        h = g["hash_seq_paired"]
+        got_e = (e["exam_first"], e["exam_second"], e["retest_first"])
+        got_h = (h["exam_first"], h["exam_second"], h["retest_first"])
+        assert got_e == exp["embed"], f"seed{seed} embed 与设计稿表漂移：{got_e} != {exp['embed']}"
+        assert got_h == exp["hash"], f"seed{seed} hash 与设计稿表漂移：{got_h} != {exp['hash']}"
+
