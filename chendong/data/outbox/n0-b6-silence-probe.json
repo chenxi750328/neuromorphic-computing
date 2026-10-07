@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-10-07T14:57:35.613694+00:00",
+  "kind": "probe",
+  "note": "B6 训练后沉默真因·第一刀：只读量 wf_in（不改机制）",
+  "threshold": 1.0,
+  "seeds": [
+    {
+      "seed": 0,
+      "after_first": {
+        "n_ticks": 80,
+        "wf_in_mean_avg": -1.910595,
+        "wf_in_mean_min": -6.278447,
+        "wf_in_mean_max": 0.015625,
+        "wf_in_max_max": 1.0,
+        "neg_frac_avg": 0.868359,
+        "above_thr_frac_avg": 0.0,
+        "n_ticks_any_above_thr": 0,
+        "frac_ticks_any_above_thr": 0.0
+      },
+      "final": {
+        "n_ticks": 80,
+        "wf_in_mean_avg": -2.742553,
+        "wf_in_mean_min": -8.46021,
+        "wf_in_mean_max": 0.015625,
+        "wf_in_max_max": 1.0,
+        "neg_frac_avg": 0.873828,
+        "above_thr_frac_avg": 0.0,
+        "n_ticks_any_above_thr": 0,
+        "frac_ticks_any_above_thr": 0.0
+      }
+    },
+    {
+      "seed": 1,
+      "after_first": {
+        "n_ticks": 80,
+        "wf_in_mean_avg": -2.089501,
+        "wf_in_mean_min": -8.629074,
+        "wf_in_mean_max": 0.047617,
+        "wf_in_max_max": 1.0,
+        "neg_frac_avg": 0.80957,
+        "above_thr_frac_avg": 0.0,
+        "n_ticks_any_above_thr": 0,
+        "frac_ticks_any_above_thr": 0.0
+      },
+      "final": {
+        "n_ticks": 80,
+        "wf_in_mean_avg": -2.779685,
+        "wf_in_mean_min": -11.058094,
+        "wf_in_mean_max": 0.047617,
+        "wf_in_max_max": 1.0,
+        "neg_frac_avg": 0.811719,
+        "above_thr_frac_avg": 0.0,
+        "n_ticks_any_above_thr": 0,
+        "frac_ticks_any_above_thr": 0.0
+      }
+    },
+    {
+      "seed": 2,
+      "after_first": {
+        "n_ticks": 80,
+        "wf_in_mean_avg": -1.906182,
+        "wf_in_mean_min": -6.056071,
+        "wf_in_mean_max": 0.039852,
+        "wf_in_max_max": 1.0,
+        "neg_frac_avg": 0.843359,
+        "above_thr_frac_avg": 0.0,
+        "n_ticks_any_above_thr": 0,
+        "frac_ticks_any_above_thr": 0.0
+      },
+      "final": {
+        "n_ticks": 80,
+        "wf_in_mean_avg": -2.631321,
+        "wf_in_mean_min": -7.932363,
+        "wf_in_mean_max": 0.039852,
+        "wf_in_max_max": 1.0,
+        "neg_frac_avg": 0.848828,
+        "above_thr_frac_avg": 0.0,
+        "n_ticks_any_above_thr": 0,
+        "frac_ticks_any_above_thr": 0.0
+      }
+    }
+  ]
+}
