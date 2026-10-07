@@ -1,0 +1,350 @@
+{
+  "schema": "n0-o2-trigger-probe-v0",
+  "note": "O2 双模态触发条件定位（诊断）：同一条 O2 路径加只读观测量，逐种子记 Wf 统计/表征内容敏感度与表面敏感度。不改 O2 规则、不写检查点。",
+  "epochs": 8,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "written_at": "2026-10-07T21:50:48.269747+08:00",
+  "rows": [
+    {
+      "seed": 0,
+      "para_cos": 0.196475,
+      "cross_fact_cos": 0.112599,
+      "cross_fact_cos_exam": 0.043549,
+      "para_cos_before": 0.540896,
+      "cross_fact_cos_before": 0.172757,
+      "repr_norm_mean": 3.778258,
+      "repr_norm_mean_before": 7.858049,
+      "wf0": {
+        "fro": 3.178582,
+        "mean_abs": 0.039361,
+        "frac_gt_0.9": 0.0,
+        "frac_gt_0.5": 0.0,
+        "n_nonzero": 4096
+      },
+      "wf1": {
+        "fro": 54.217888,
+        "mean_abs": 0.781934,
+        "frac_gt_0.9": 0.651123,
+        "frac_gt_0.5": 0.757812,
+        "n_nonzero": 4096
+      },
+      "wf_norm_growth": 51.039306,
+      "epoch_trajectory": [
+        {
+          "epoch": 1,
+          "repr_norm_mean": 37.358505,
+          "cross_fact_cos": 0.963607
+        },
+        {
+          "epoch": 2,
+          "repr_norm_mean": 41.233925,
+          "cross_fact_cos": 0.975257
+        },
+        {
+          "epoch": 3,
+          "repr_norm_mean": 35.967903,
+          "cross_fact_cos": 0.922681
+        },
+        {
+          "epoch": 4,
+          "repr_norm_mean": 28.325613,
+          "cross_fact_cos": 0.856541
+        },
+        {
+          "epoch": 5,
+          "repr_norm_mean": 17.423159,
+          "cross_fact_cos": 0.745436
+        },
+        {
+          "epoch": 6,
+          "repr_norm_mean": 8.831356,
+          "cross_fact_cos": 0.467305
+        },
+        {
+          "epoch": 7,
+          "repr_norm_mean": 5.118875,
+          "cross_fact_cos": 0.181244
+        },
+        {
+          "epoch": 8,
+          "repr_norm_mean": 3.778258,
+          "cross_fact_cos": 0.112599
+        }
+      ]
+    },
+    {
+      "seed": 1,
+      "para_cos": 0.985092,
+      "cross_fact_cos": 0.99196,
+      "cross_fact_cos_exam": 0.971029,
+      "para_cos_before": 0.503199,
+      "cross_fact_cos_before": 0.165802,
+      "repr_norm_mean": 44.791466,
+      "repr_norm_mean_before": 8.689687,
+      "wf0": {
+        "fro": 3.22317,
+        "mean_abs": 0.040103,
+        "frac_gt_0.9": 0.0,
+        "frac_gt_0.5": 0.0,
+        "n_nonzero": 4095
+      },
+      "wf1": {
+        "fro": 53.685677,
+        "mean_abs": 0.800602,
+        "frac_gt_0.9": 0.518555,
+        "frac_gt_0.5": 0.871094,
+        "n_nonzero": 4096
+      },
+      "wf_norm_growth": 50.462507,
+      "epoch_trajectory": [
+        {
+          "epoch": 1,
+          "repr_norm_mean": 42.335598,
+          "cross_fact_cos": 0.978298
+        },
+        {
+          "epoch": 2,
+          "repr_norm_mean": 46.916222,
+          "cross_fact_cos": 0.986964
+        },
+        {
+          "epoch": 3,
+          "repr_norm_mean": 46.563427,
+          "cross_fact_cos": 0.9862
+        },
+        {
+          "epoch": 4,
+          "repr_norm_mean": 46.10368,
+          "cross_fact_cos": 0.988211
+        },
+        {
+          "epoch": 5,
+          "repr_norm_mean": 45.665638,
+          "cross_fact_cos": 0.988482
+        },
+        {
+          "epoch": 6,
+          "repr_norm_mean": 45.30011,
+          "cross_fact_cos": 0.990556
+        },
+        {
+          "epoch": 7,
+          "repr_norm_mean": 45.101295,
+          "cross_fact_cos": 0.992044
+        },
+        {
+          "epoch": 8,
+          "repr_norm_mean": 44.791466,
+          "cross_fact_cos": 0.99196
+        }
+      ]
+    },
+    {
+      "seed": 2,
+      "para_cos": 0.898108,
+      "cross_fact_cos": 0.906772,
+      "cross_fact_cos_exam": 0.861553,
+      "para_cos_before": 0.522355,
+      "cross_fact_cos_before": 0.180492,
+      "repr_norm_mean": 24.080729,
+      "repr_norm_mean_before": 9.008941,
+      "wf0": {
+        "fro": 3.179742,
+        "mean_abs": 0.03948,
+        "frac_gt_0.9": 0.0,
+        "frac_gt_0.5": 0.0,
+        "n_nonzero": 4096
+      },
+      "wf1": {
+        "fro": 53.355312,
+        "mean_abs": 0.776557,
+        "frac_gt_0.9": 0.556641,
+        "frac_gt_0.5": 0.799072,
+        "n_nonzero": 4096
+      },
+      "wf_norm_growth": 50.17557,
+      "epoch_trajectory": [
+        {
+          "epoch": 1,
+          "repr_norm_mean": 43.931786,
+          "cross_fact_cos": 0.986832
+        },
+        {
+          "epoch": 2,
+          "repr_norm_mean": 43.921551,
+          "cross_fact_cos": 0.985975
+        },
+        {
+          "epoch": 3,
+          "repr_norm_mean": 41.312279,
+          "cross_fact_cos": 0.981613
+        },
+        {
+          "epoch": 4,
+          "repr_norm_mean": 36.786823,
+          "cross_fact_cos": 0.957884
+        },
+        {
+          "epoch": 5,
+          "repr_norm_mean": 34.420158,
+          "cross_fact_cos": 0.939823
+        },
+        {
+          "epoch": 6,
+          "repr_norm_mean": 31.409252,
+          "cross_fact_cos": 0.926886
+        },
+        {
+          "epoch": 7,
+          "repr_norm_mean": 29.203457,
+          "cross_fact_cos": 0.934444
+        },
+        {
+          "epoch": 8,
+          "repr_norm_mean": 24.080729,
+          "cross_fact_cos": 0.906772
+        }
+      ]
+    },
+    {
+      "seed": 3,
+      "para_cos": 0.992627,
+      "cross_fact_cos": 0.990373,
+      "cross_fact_cos_exam": 0.987929,
+      "para_cos_before": 0.511084,
+      "cross_fact_cos_before": 0.170516,
+      "repr_norm_mean": 45.438618,
+      "repr_norm_mean_before": 8.650391,
+      "wf0": {
+        "fro": 3.230943,
+        "mean_abs": 0.040279,
+        "frac_gt_0.9": 0.0,
+        "frac_gt_0.5": 0.0,
+        "n_nonzero": 4096
+      },
+      "wf1": {
+        "fro": 54.670425,
+        "mean_abs": 0.823038,
+        "frac_gt_0.9": 0.498535,
+        "frac_gt_0.5": 0.896973,
+        "n_nonzero": 4096
+      },
+      "wf_norm_growth": 51.439482,
+      "epoch_trajectory": [
+        {
+          "epoch": 1,
+          "repr_norm_mean": 40.460884,
+          "cross_fact_cos": 0.971079
+        },
+        {
+          "epoch": 2,
+          "repr_norm_mean": 46.886253,
+          "cross_fact_cos": 0.99402
+        },
+        {
+          "epoch": 3,
+          "repr_norm_mean": 47.207264,
+          "cross_fact_cos": 0.995161
+        },
+        {
+          "epoch": 4,
+          "repr_norm_mean": 47.216454,
+          "cross_fact_cos": 0.995456
+        },
+        {
+          "epoch": 5,
+          "repr_norm_mean": 46.629631,
+          "cross_fact_cos": 0.994287
+        },
+        {
+          "epoch": 6,
+          "repr_norm_mean": 45.790966,
+          "cross_fact_cos": 0.992667
+        },
+        {
+          "epoch": 7,
+          "repr_norm_mean": 45.557476,
+          "cross_fact_cos": 0.991747
+        },
+        {
+          "epoch": 8,
+          "repr_norm_mean": 45.438618,
+          "cross_fact_cos": 0.990373
+        }
+      ]
+    },
+    {
+      "seed": 4,
+      "para_cos": 0.226719,
+      "cross_fact_cos": 0.07349,
+      "cross_fact_cos_exam": 0.060541,
+      "para_cos_before": 0.519863,
+      "cross_fact_cos_before": 0.181618,
+      "repr_norm_mean": 2.534358,
+      "repr_norm_mean_before": 8.506827,
+      "wf0": {
+        "fro": 3.201261,
+        "mean_abs": 0.040147,
+        "frac_gt_0.9": 0.0,
+        "frac_gt_0.5": 0.0,
+        "n_nonzero": 4096
+      },
+      "wf1": {
+        "fro": 55.818188,
+        "mean_abs": 0.820761,
+        "frac_gt_0.9": 0.683105,
+        "frac_gt_0.5": 0.812012,
+        "n_nonzero": 4096
+      },
+      "wf_norm_growth": 52.616927,
+      "epoch_trajectory": [
+        {
+          "epoch": 1,
+          "repr_norm_mean": 44.835522,
+          "cross_fact_cos": 0.987836
+        },
+        {
+          "epoch": 2,
+          "repr_norm_mean": 42.079121,
+          "cross_fact_cos": 0.985643
+        },
+        {
+          "epoch": 3,
+          "repr_norm_mean": 31.324835,
+          "cross_fact_cos": 0.919669
+        },
+        {
+          "epoch": 4,
+          "repr_norm_mean": 8.003766,
+          "cross_fact_cos": 0.366064
+        },
+        {
+          "epoch": 5,
+          "repr_norm_mean": 4.374789,
+          "cross_fact_cos": 0.156353
+        },
+        {
+          "epoch": 6,
+          "repr_norm_mean": 3.314301,
+          "cross_fact_cos": 0.111438
+        },
+        {
+          "epoch": 7,
+          "repr_norm_mean": 2.788288,
+          "cross_fact_cos": 0.08503
+        },
+        {
+          "epoch": 8,
+          "repr_norm_mean": 2.534358,
+          "cross_fact_cos": 0.07349
+        }
+      ]
+    }
+  ]
+}
