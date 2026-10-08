@@ -2,6 +2,7 @@
 
 ## 2026-10-08
 
+- 15:30 **G3·前端分离度与广播余弦补直接单测**（loop 第 2 拍，§5.15）。front_separation 与 answer_broadcast 两支探针此前零直接单测。新增 4 例 PASS（1.9s）：换掉读检查点后，正交两事实同事实 1、跨事实 0、命中 2/2；考句对调则同事实 0、跨事实 1、命中 0/2；一条考句被拉到另一事实则命中 1/2。_cos 同向 1、反向 −1、正交 0。不读检查点、不写 outbox。登记：probe 跨事实分母 n*(n-1)，1 条时会除零，考卷 20 条用不到，不改公式。不改探针、不改 τ/λ/判据、不关单、不下单、不烧 PL、基底仍 false。
 - 15:25 **G3/G4·阶段一掩码与哈希停机汇总补直接单测**（推进面 §5.14）。chendong_n0_phase1_mask_probe.py 与 chendong_n0_hash_halt_probe.py 此前零直接单测。新增 5 例 PASS（2.1s）：标签 0–9 时 20 路读出的后 10 行梯度为 0（正确类梯度=0.1−1），标签≥10 时 20 路都进损失，非 20 路不切片；_pack 把 k_stop==1 与 label≥10 分开计，空表为零。不跑检查点、不写 outbox。板 192.168.137.2 与 .3 这一拍 ping 无回应，等人复位，不上板。16 条备选与 B6 机制补救仍等裁，不接总图、不改规则。不改探针、不改 τ/λ/判据、不关单、不下单、不烧 PL、基底仍 false。
 - 15:21 **G3·旧床 L1 探针补直接单测**（loop 第 1 拍，§5.13）。chendong_l0_l1_probe.py 此前零直接单测。新增 test_chendong_l0_l1_probe.py 3 例 PASS（2.1s）：_sigma(0)=alpha/2、偶函数恒正且随 |mem| 下降；单条样本 _train_l1 后 fc1/fc2 bias 逐值不变、权重绝对值不超过 CLIP、fc1 确有更新。不写 outbox、不跑 20 条考卷。chendong_n0_full_arch_diag.py 是整段训练诊断、没有纯函数，不造假守卫。不改探针、不改 τ/λ/判据、不关单、不下单、不烧 PL、基底仍 false。
 - 15:14 **自驱唤醒收工：P0 三门复读仍绿，其余待办没有可做的下一步**。`neuro-g3g4g5-goal-gate.py` ok=true。G3 活跃日 28（含 10-08）、l0_rc=0、书面在、不倒填、hasNeuralSubstrate=false。甲 pack-jia：A/B 回考都 0.4，b_beats_a_on_retest=false。乙 pack-yi：ann 换问法 0.5、回考 0.0。G4 O5 PASS、k1_pass（nearest_centroid）、对象 N0、n0.has_neural_substrate=false，不烧 PL、未交网。G5 Lava run_ok、not_on_chip、四格测不清，不下单。TR2/VP_QA 不代签；US-EN 不下单；G2 −3.4 不重训；SYS-M6 规格待裁单三轴未定值，不发明；SYS-M7 材料核盘已在，不出解释性报告。里程碑 last_hold 改到本次复读。wake 用 neuro-consume-wake.py 消费，不写新 wake。不关单、不烧 PL、不下单、不翻基底。
