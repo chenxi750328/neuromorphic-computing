@@ -2,6 +2,7 @@
 
 ## 2026-10-08
 
+- 15:21 **G3·旧床 L1 探针补直接单测**（loop 第 1 拍，§5.13）。chendong_l0_l1_probe.py 此前零直接单测。新增 test_chendong_l0_l1_probe.py 3 例 PASS（2.1s）：_sigma(0)=alpha/2、偶函数恒正且随 |mem| 下降；单条样本 _train_l1 后 fc1/fc2 bias 逐值不变、权重绝对值不超过 CLIP、fc1 确有更新。不写 outbox、不跑 20 条考卷。chendong_n0_full_arch_diag.py 是整段训练诊断、没有纯函数，不造假守卫。不改探针、不改 τ/λ/判据、不关单、不下单、不烧 PL、基底仍 false。
 - 15:14 **自驱唤醒收工：P0 三门复读仍绿，其余待办没有可做的下一步**。`neuro-g3g4g5-goal-gate.py` ok=true。G3 活跃日 28（含 10-08）、l0_rc=0、书面在、不倒填、hasNeuralSubstrate=false。甲 pack-jia：A/B 回考都 0.4，b_beats_a_on_retest=false。乙 pack-yi：ann 换问法 0.5、回考 0.0。G4 O5 PASS、k1_pass（nearest_centroid）、对象 N0、n0.has_neural_substrate=false，不烧 PL、未交网。G5 Lava run_ok、not_on_chip、四格测不清，不下单。TR2/VP_QA 不代签；US-EN 不下单；G2 −3.4 不重训；SYS-M6 规格待裁单三轴未定值，不发明；SYS-M7 材料核盘已在，不出解释性报告。里程碑 last_hold 改到本次复读。wake 用 neuro-consume-wake.py 消费，不写新 wake。不关单、不烧 PL、不下单、不翻基底。
 - 15:08 **loop 重武装 + G3/G4/G5 总门两条红线补直接单测**（推进面 §5.12）。核盘：上一支 loop pid 170598 与 pid 200002 **进程已不在**，终端文件仍标 running，`AwaitShell` 立刻吐回未增长的 `running_for_ms`（追踪失联）。确认没有第二条活的 `echo AGENT_LOOP_TICK_NEURO` 后，本会话重武装 600s 并挂 `notify_on_output`。总门 `scripts/neuro-g3g4g5-goal-gate.py` 此前零直接单测。新增 `chendong/scripts/test_neuro_g3g4g5_goal_gate.py` **9 例 PASS（0.07s）**：日级倒填必失败且只记第一处；同日时钟倒序不算倒填；坏 JSON/短 ts 跳过；`promote_milestones` 在门未绿、里程碑文件不存在、headline 已绿时文件字节不变，仅 ok 且未绿时写 GREEN_HEADLINE 并只改 SYS-M2 的 active_days。只用临时文件。现场只读：真实日历 ok、2026-06-23→2026-10-08、无倒填；总门仍 ok=true。登记不改判据：缺文件时函数返回 ok=true/empty=true（真空通过），真实文件在，当前没靠它假绿。不改门禁脚本、不改判据/常数/τ/λ、不关单、不下单、不烧 PL、基底仍 false。
 
