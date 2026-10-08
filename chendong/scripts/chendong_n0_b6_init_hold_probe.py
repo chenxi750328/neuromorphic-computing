@@ -3,7 +3,7 @@
 
 门控和「只暖第 1 个 epoch」已经测过。这一臂是「初值」：整个训练 m 按 0，
 Wf 保持构造时的采样。主路径默认不改。从初值各起，不写检查点。
-只写 `n0-b6-init-hold-probe.json`。
+默认写 `n0-b6-init-hold-probe.json`；`N0_OUT` 可改文件名，避免盖掉已有种子。
 """
 from __future__ import annotations
 
@@ -90,7 +90,8 @@ def main() -> int:
         "epochs": 8,
         "arms": arms,
     }
-    out = OUTBOX / "n0-b6-init-hold-probe.json"
+    out_name = os.environ.get("N0_OUT", "n0-b6-init-hold-probe.json")
+    out = OUTBOX / out_name
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(payload, ensure_ascii=False))
     print(out)
