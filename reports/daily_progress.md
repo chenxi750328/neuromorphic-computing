@@ -1,5 +1,9 @@
 # 类脑 · 日进展（陈正共）
 
+## 2026-10-08
+
+- 15:08 **loop 重武装 + G3/G4/G5 总门两条红线补直接单测**（推进面 §5.12）。核盘：上一支 loop pid 170598 与 pid 200002 **进程已不在**，终端文件仍标 running，`AwaitShell` 立刻吐回未增长的 `running_for_ms`（追踪失联）。确认没有第二条活的 `echo AGENT_LOOP_TICK_NEURO` 后，本会话重武装 600s 并挂 `notify_on_output`。总门 `scripts/neuro-g3g4g5-goal-gate.py` 此前零直接单测。新增 `chendong/scripts/test_neuro_g3g4g5_goal_gate.py` **9 例 PASS（0.07s）**：日级倒填必失败且只记第一处；同日时钟倒序不算倒填；坏 JSON/短 ts 跳过；`promote_milestones` 在门未绿、里程碑文件不存在、headline 已绿时文件字节不变，仅 ok 且未绿时写 GREEN_HEADLINE 并只改 SYS-M2 的 active_days。只用临时文件。现场只读：真实日历 ok、2026-06-23→2026-10-08、无倒填；总门仍 ok=true。登记不改判据：缺文件时函数返回 ok=true/empty=true（真空通过），真实文件在，当前没靠它假绿。不改门禁脚本、不改判据/常数/τ/λ、不关单、不下单、不烧 PL、基底仍 false。
+
 ## 2026-10-06
 
 - 00:0x **G4·B6 缺口待裁补一条负信号：把 Wf 换成能保 B6 活的 O2Stdp 规则后，B6 复活了但任务数没改善**（推进面 §5.10；承 B6 因果闭合链）。待裁项之一「若 B6 活着，任务数会否改善」→ 不猜直接测。新并排臂探针 `chendong_n0_b6_alive_arm_probe.py`（从初值各起、不写检查点、**不改主路径默认**）：baseline（三因子，B6 死）vs o2_alive（O2Stdp 无标签迹规则，B6 有放电）比任务准确率+B6 sf。3 种子：baseline 前10/后10/再考 = **6.00/1.67/5.00**、B6 sf=2.0；o2_alive = **5.00/1.33/5.00**、B6 sf=**52.7**（B6 确复活），**任务三数无一改善（前10 6.0→5.0）**。判读：**「让 B6 活」不是免费收益**——给「修复 B6 值得吗」的裁示加成本提示，不提机制结论。旁核盘：G4 官方门判据纯函数 judge_n0 已被 test_g4_n0_gate.py 覆盖 7+ 例（非缺测，本项关闭）。写回证据页 ⑤+质量活动 §5.10/§5.11+评审页「复活 B6」句。证据 `n0-b6-alive-arm-probe.json`。只测不改机制/常数/判词/τ/λ、不关单、不下单、不烧 PL、基底仍 false；机制补救＝机制变更留裁。
