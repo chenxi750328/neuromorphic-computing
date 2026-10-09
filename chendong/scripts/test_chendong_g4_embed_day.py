@@ -37,3 +37,6 @@ def test_g4_day_script_prints_chain_summary():
     pyi = payload["g4_day_chain"].get("pack_yi") or {}
     if pyi:
         assert pyi.get("ann_exam_second") is not None
+    k1 = payload["g4_day_chain"].get("k1_oldbed") or {}
+    if k1.get("k1_pass"):
+        assert k1.get("official_gate") is False

@@ -63,6 +63,17 @@ if yp.is_file():
         "ann_exam_second": ann.get("exam_second"),
         "note": "包乙 ANN 对照；旧床旁路",
     }
+k1_oldbed = None
+kp = ob / "g4-k1-seed-probe.json"
+if kp.is_file():
+    probe = json.loads(kp.read_text(encoding="utf-8"))
+    runs = probe.get("runs") or []
+    n_pass = sum(1 for r in runs if r.get("k1_pass"))
+    k1_oldbed = {
+        "k1_pass": f"{n_pass}/{len(runs)}" if runs else None,
+        "official_gate": False,
+        "note": "旧床 k1 旁证；与 N0 整网官方门分报",
+    }
 print(
     json.dumps(
         {
@@ -70,6 +81,7 @@ print(
                 "embed_acc": embed,
                 "l0_l1_oldbed": l0_l1,
                 "n0_gate": gate,
+                "k1_oldbed": k1_oldbed,
                 "pack_jia": pack_jia,
                 "pack_yi": pack_yi,
             },
