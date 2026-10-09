@@ -46,6 +46,9 @@ def test_checkpoint_script_fast_path_exits_zero():
     if head.get("board_bypass"):
         assert head["board_bypass"].get("hash_exam_hits") is not None
         assert head["train_path"].get("hash_exam_second") is not None
+    matrix = payload.get("g3_train_vs_board_all_seeds") or {}
+    if matrix.get("hash"):
+        assert matrix["hash"][0].get("board_exam_hits") is not None
 
 
 def test_xprocess_checkpoint_alias_exits_zero():
