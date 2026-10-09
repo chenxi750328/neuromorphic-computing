@@ -57,6 +57,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     surprise5 = _load(outbox / f"n0-phase2-surprise-probe-{tag}-5seed.json")
     embed_naive = _load(outbox / f"n0-embed-acc-{tag}-naive.json")
     embed_ewc = _load(outbox / f"n0-embed-acc-{tag}-ewc.json")
+    pack_jia = _load(outbox / "pack-jia-latest.json")
+    pack_yi = _load(outbox / "pack-yi-latest.json")
 
     hash_seeds: list[dict] = []
     char_seeds: list[dict] = []
@@ -101,6 +103,22 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             "naive": _embed_acc_triple(embed_naive),
             "ewc": _embed_acc_triple(embed_ewc),
         },
+        "g4_pack_jia": {
+            "b_beats_a_on_retest": pack_jia.get("b_beats_a_on_retest") if pack_jia else None,
+            "arms": {
+                k: {
+                    "exam_first": v.get("exam_first"),
+                    "exam_second": v.get("exam_second"),
+                    "retest_first": v.get("retest_first"),
+                }
+                for k, v in (pack_jia or {}).get("arms", {}).items()
+                if isinstance(v, dict)
+            },
+        } if pack_jia else None,
+        "g4_pack_yi": {
+            "ann": (pack_yi or {}).get("ann"),
+            "after_convert": (pack_yi or {}).get("after_convert"),
+        } if pack_yi else None,
         "sources": {
             k: str(v.relative_to(root))
             for k, v in {
@@ -117,6 +135,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "surprise5": outbox / f"n0-phase2-surprise-probe-{tag}-5seed.json",
                 "embed_acc_naive": outbox / f"n0-embed-acc-{tag}-naive.json",
                 "embed_acc_ewc": outbox / f"n0-embed-acc-{tag}-ewc.json",
+                "pack_jia": outbox / "pack-jia-latest.json",
+                "pack_yi": outbox / "pack-yi-latest.json",
             }.items()
             if v.is_file()
         },
