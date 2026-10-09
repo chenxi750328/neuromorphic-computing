@@ -21,12 +21,35 @@ rollup = json.loads(
     (root / "chendong/data/outbox/n0-g3-evidence-rollup-${TAG}.json").read_text(encoding="utf-8")
 )
 g = rollup.get("g3_goal_hash_seed0_breakpoint") or {}
+matrix = rollup.get("g3_train_vs_board_all_seeds") or {}
+h5 = rollup.get("g3_board_exam20_hash_5seed") or {}
+
+
+def _seed0_hits(arm: str):
+    for row in matrix.get(arm) or []:
+        if row.get("seed") == 0:
+            return row.get("board_exam_hits"), row.get("train_exam_second")
+    return None, None
+
+
+hh, ht = _seed0_hits("hash")
+ch, ct = _seed0_hits("char")
 print(
     json.dumps(
         {
             "goal_hash_seed0_breakpoint_ok": g.get("goal_breakpoint_ok"),
             "xprocess_breakpoints_all_confirmed": rollup.get("g3_xprocess_breakpoints_all_confirmed"),
             "train_path": g.get("train_path"),
+            "g3_board_exam_seed0": {
+                "hash_board_hits": hh,
+                "hash_train_exam_second": ht,
+                "char_board_hits": ch,
+                "char_train_exam_second": ct,
+                "note": "推进面 20 考句 vs 训练三数分报，非 FAST-LIVE",
+            },
+            "g3_hash_5seed_mean_exam": h5.get("mean_exam_exact"),
+            "g3_hash_5seed_from_probes": h5.get("aggregated_from_per_seed_probes"),
+            "g4_day_headline": rollup.get("g4_day_headline"),
         },
         ensure_ascii=False,
     )

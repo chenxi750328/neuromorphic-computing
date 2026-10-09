@@ -19,3 +19,15 @@ def test_embed_day_script_prints_acc_summary():
         (root / f"chendong/data/outbox/n0-embed-acc-{tag}-ewc.json").read_text(encoding="utf-8")
     )
     assert payload["g4_embed_acc_day"]["ewc"]["exam_second"] == on_disk.get("exam_second")
+
+
+def test_g4_day_script_prints_chain_summary():
+    root = Path(__file__).resolve().parents[2]
+    sh = root / "chendong/scripts/chendong_g4_day.sh"
+    r = subprocess.run(["bash", str(sh)], cwd=root, capture_output=True, text=True, timeout=180)
+    assert r.returncode == 0, r.stderr[-800:]
+    line = [ln for ln in r.stdout.splitlines() if ln.startswith("{") and "g4_day_chain" in ln][-1]
+    payload = json.loads(line)
+    assert payload["official_gate"] is False
+    assert payload["g4_day_chain"]["embed_acc"]["ewc"]["acc_only"] is True
+    assert payload["g4_day_chain"]["l0_l1_oldbed"]["L0_seed0"]["exam_first"] is not None
