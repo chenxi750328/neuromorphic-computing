@@ -93,6 +93,8 @@ def test_live_rollup_20261009_when_present():
         assert data["g3_hash_seed0_breakpoint"].get("confirmed") is True
     if data.get("g3_hash_seed12_breakpoint"):
         assert data["g3_hash_seed12_breakpoint"].get("confirmed") is True
+    if data.get("g3_hash_seed34_breakpoint"):
+        assert data["g3_hash_seed34_breakpoint"].get("confirmed") is True
     if data.get("g3_hash_seed0_phase2_verify"):
         assert data["g3_hash_seed0_phase2_verify"].get("verified") is True
     side = data.get("g3_hash_seed0_train_vs_board") or {}
