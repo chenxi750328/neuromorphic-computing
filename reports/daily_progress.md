@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 18:22 **G3·哈希 seed0 phase2 只读复验 verified=true**（推进面）。108s 重算三数与 outbox 一致；证据 `n0-hash-seed0-phase2-verify-20261009.json`。
 - 18:12 **G3·跨进程写字 CLI**（推进面）。`chendong_n0_answer_persistent_spell.py` + 单测；day_regress 32 passed；未重跑 seed0 80 遍。
 - 18:07 **守口·day_regress 复跑 + 旁路刷新脚本**（推进面）。30 pytest + breakpoint confirmed；`chendong_g3_board_refresh.sh`（可选，不进默认链）。git de7fc91；总门 ok=true；Atlas/FPGA 100% loss。
 - 18:03 **G3·哈希 seed0 断点 confirmed + reconcile 后10**（推进面）。e8cc82e；rollup sources 26。
