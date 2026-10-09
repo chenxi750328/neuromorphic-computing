@@ -5,6 +5,7 @@ from pathlib import Path
 
 CHECKPOINT_REQUIRED_KEYS = (
     "goal_hash_seed0_breakpoint_ok",
+    "g3_goal_hash_seed0_breakpoint",
     "xprocess_breakpoints_all_confirmed",
     "spell_train_all_fast_live_false",
     "g4_n0_gate_official",
@@ -71,6 +72,7 @@ def test_checkpoint_script_fast_path_exits_zero():
     on_disk = json.loads(latest.read_text(encoding="utf-8"))
     assert on_disk.get("schema") == "n0-g3-checkpoint-latest"
     assert on_disk.get("goal_hash_seed0_breakpoint_ok") == payload["goal_hash_seed0_breakpoint_ok"]
+    assert on_disk.get("g3_goal_hash_seed0_breakpoint") == payload.get("g3_goal_hash_seed0_breakpoint")
 
 
 def test_xprocess_checkpoint_alias_exits_zero():

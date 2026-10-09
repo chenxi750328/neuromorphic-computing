@@ -69,6 +69,7 @@ payload = {
         "day": rollup.get("day"),
         "sources_n": len(rollup.get("sources") or {}),
         "rollup_relpath": f"chendong/data/outbox/n0-g3-evidence-rollup-${TAG}.json",
+        "checkpoint_relpath": "chendong/data/outbox/n0-g3-checkpoint-latest.json",
         "official_gate": False,
         "note": "推进面一页证据索引；不含 FAST-LIVE 过门声明",
     },
