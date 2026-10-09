@@ -142,6 +142,35 @@ def _zero_frozen_fc2_moments(opt: torch.optim.Optimizer, net: EmbedLifReadout) -
                 state[key][sl] = 0
 
 
+def run_acc_only(ckpt_path: Path) -> dict:
+    """只载入检查点跑 20 题考试，不训练、不存盘。"""
+    rows = _facts()
+    first, second = rows[:10], rows[10:]
+    vocab = _vocab()
+    if not ckpt_path.is_file():
+        raise SystemExit(f"missing ckpt: {ckpt_path}")
+    net, opt = _fresh_net(vocab)
+    step, meta = load_body(ckpt_path, net, opt)
+    digest = weight_digest(net)
+    exam_all = _acc_embed(net, rows, "exam")
+    return {
+        "acc_only": True,
+        "weight_changed_this_process": False,
+        "step": step,
+        "weight_digest": digest,
+        "exam_before": exam_all,
+        "exam_after": exam_all,
+        "exam_first": _acc_embed(net, first, "exam"),
+        "exam_second": _acc_embed(net, second, "exam"),
+        "retest_first": _acc_embed(net, first, "exam"),
+        "replayed_first_ten": False,
+        "n_facts": len(rows),
+        "vocab_size": vocab.size,
+        "ckpt": str(ckpt_path),
+        "encode_meta": meta,
+    }
+
+
 def run_ewc_phase(ckpt_path: Path, epochs: int = EPOCHS_PER_CALL, seed: int | None = None) -> dict:
     """跨进程拆开官方两阶段：1=前10+Fisher，2=冻旧行+后10+EWC，不回放。"""
     rows = _facts()
@@ -310,9 +339,33 @@ def main() -> int:
     ap.add_argument("--reset", action="store_true")
     ap.add_argument("--protocol", choices=("naive", "ewc"), default="ewc")
     ap.add_argument("--seed", type=int, default=None, help="首次建网种子；默认取 N0_SEED，否则 0")
+    ap.add_argument(
+        "--acc-only",
+        action="store_true",
+        help="只读考试准确率，不训练、不写检查点、不追加 curve",
+    )
+    ap.add_argument("--acc-label", default="", help="--acc-only 时 outbox 文件名后缀")
     args = ap.parse_args()
     ckpt_path = Path(args.ckpt or (DEFAULT_EWC_CKPT if args.protocol == "ewc" else DEFAULT_CKPT))
     side = _ewc_sidecar(ckpt_path)
+    if args.acc_only:
+        tag = datetime.now(timezone.utc).astimezone().strftime("%Y%m%d")
+        result = run_acc_only(ckpt_path)
+        payload = {
+            "schema": f"chendong-n0-embed-acc-{tag}",
+            "ok": True,
+            "has_neural_substrate": False,
+            "object": "N0-embed",
+            "note": "只读字向量检查点 20 题考试。不训练、不存盘。推进面，不是官方门。",
+            **result,
+            "logged_at": datetime.now(timezone.utc).astimezone().isoformat(),
+        }
+        OUTBOX.mkdir(parents=True, exist_ok=True)
+        suffix = f"-{args.acc_label}" if args.acc_label else ""
+        dest = OUTBOX / f"n0-embed-acc-{tag}{suffix}.json"
+        dest.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps(payload, ensure_ascii=False, indent=2))
+        return 0
     if args.reset:
         if ckpt_path.is_file():
             ckpt_path.unlink()

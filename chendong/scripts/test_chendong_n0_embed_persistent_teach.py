@@ -5,7 +5,16 @@ import sys
 import tempfile
 from pathlib import Path
 
-from chendong_n0_embed_persistent_teach import run_ewc_phase, run_one_process
+from chendong_n0_embed_persistent_teach import run_acc_only, run_ewc_phase, run_one_process
+
+
+def test_acc_only_does_not_change_digest() -> None:
+    with tempfile.TemporaryDirectory() as tmp:
+        ckpt = Path(tmp) / "n0-embed-acc.pt"
+        run_one_process(ckpt, epochs=1)
+        d0 = run_acc_only(ckpt)["weight_digest"]
+        d1 = run_acc_only(ckpt)["weight_digest"]
+        assert d0 == d1
 
 
 def test_first_then_second_continues() -> None:
