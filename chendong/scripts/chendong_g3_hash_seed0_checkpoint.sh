@@ -65,6 +65,9 @@ payload = {
     "g4_embed_ewc_5seed": rollup.get("g4_embed_ewc_5seed_headline"),
     "g3_holdout_third_wording": rollup.get("g3_holdout_third_wording_headline"),
     "g3_phase2_surprise": rollup.get("g3_phase2_surprise_headline"),
+    "g3_hash_seed0_phase2_verify": rollup.get("g3_hash_seed0_phase2_verify"),
+    "g3_growth_metrics_headline": rollup.get("g3_growth_metrics_headline"),
+    "g3_section3_goal_gate_official": rollup.get("g3_section3_goal_gate_headline"),
     "rollup_meta": {
         "day": rollup.get("day"),
         "sources_n": len(rollup.get("sources") or {}),

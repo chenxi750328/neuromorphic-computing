@@ -1,7 +1,13 @@
 import json
 from pathlib import Path
 
-from chendong_n0_g3_evidence_rollup import _embed_acc_triple, _extract_seeds, _load, build_payload
+from chendong_n0_g3_evidence_rollup import (
+    _embed_acc_triple,
+    _extract_seeds,
+    _g3_growth_metrics_headline,
+    _load,
+    build_payload,
+)
 
 
 def test_embed_acc_triple_extracts_exam_fields():
@@ -28,6 +34,15 @@ def test_extract_seeds_from_single_blob():
         "knobs": {"seed": 0},
     })
     assert len(rows) == 1 and rows[0]["seed"] == 0
+
+
+def test_g3_growth_metrics_headline_official_gate_false():
+    row = _g3_growth_metrics_headline(
+        {"active_day_count": 29, "active_days": ["2026-10-08", "2026-10-09"], "episodes_total": 44}
+    )
+    assert row["official_gate"] is False
+    assert row["active_last"] == "2026-10-09"
+    assert row["active_day_count"] == 29
 
 
 def test_load_roundtrip(tmp_path: Path):
@@ -58,11 +73,19 @@ def test_build_payload_merges_char_and_hash(tmp_path: Path):
         }),
         encoding="utf-8",
     )
+    gm_dir = root / "chendong/data"
+    gm_dir.mkdir(parents=True, exist_ok=True)
+    (gm_dir / "growth-metrics.json").write_text(
+        json.dumps({"active_day_count": 2, "active_days": ["2026-10-08", "2026-10-09"], "episodes_total": 1}),
+        encoding="utf-8",
+    )
     payload = build_payload(root, tag)
+    assert payload["g3_growth_metrics_headline"]["active_day_count"] == 2
+    assert "growth_metrics" in payload["sources"]
     assert len(payload["char_cross_process"]["seeds"]) == 1
     assert len(payload["hash_cross_process"]["seeds"]) == 1
     assert payload["char_cross_process"]["all_fast_live_false"] is True
-    assert set(payload["sources"]) == {"char0", "hash0"}
+    assert set(payload["sources"]) == {"char0", "hash0", "growth_metrics"}
 
 
 def test_live_rollup_20261009_when_present():
@@ -141,6 +164,15 @@ def test_live_rollup_20261009_when_present():
         assert data["g3_char_seed34_breakpoint"].get("confirmed") is True
     if data.get("g3_hash_seed0_phase2_verify"):
         assert data["g3_hash_seed0_phase2_verify"].get("verified") is True
+    gm_h = data.get("g3_growth_metrics_headline") or {}
+    if gm_h.get("active_day_count"):
+        assert gm_h.get("official_gate") is False
+        assert (data.get("sources") or {}).get("growth_metrics")
+    s3 = data.get("g3_section3_goal_gate_headline") or {}
+    if s3.get("official_gate"):
+        assert s3.get("ok") is True
+        assert s3.get("active_day_counts_match") is True
+        assert (data.get("sources") or {}).get("section3_goal_gate")
     side = data.get("g3_hash_seed0_train_vs_board") or {}
     if side.get("board_exam_split"):
         assert side.get("train_exam_second") is not None

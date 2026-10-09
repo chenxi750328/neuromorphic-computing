@@ -29,4 +29,5 @@ exec "${PY}" -m pytest \
   test_chendong_n0_hash_seed0_phase2_verify.py \
   test_chendong_n0_full_arch_diag.py \
   test_chendong_g3_hash_seed0_checkpoint.py \
+  test_chendong_day_regress.py \
   -q "$@"

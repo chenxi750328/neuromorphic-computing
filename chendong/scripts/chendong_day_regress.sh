@@ -15,5 +15,6 @@ bash "${DIR}/chendong_g4_day.sh"
 "${ROOT}/.venv/bin/python" "${DIR}/chendong_n0_board_exam_5seed_from_probes.py" --optional
 "${ROOT}/.venv/bin/python" "${DIR}/chendong_n0_board_exam_compare.py"
 "${ROOT}/.venv/bin/python" "${DIR}/chendong_n0_board_train_exam_reconcile.py"
+"${ROOT}/.venv/bin/python" "${ROOT}/scripts/neuro-g3g4g5-goal-gate.py" --write-latest > /dev/null
 "${ROOT}/.venv/bin/python" "${DIR}/chendong_n0_g3_evidence_rollup.py"
 bash "${DIR}/chendong_g3_hash_seed0_checkpoint.sh" > /dev/null

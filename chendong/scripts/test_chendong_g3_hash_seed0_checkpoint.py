@@ -8,6 +8,8 @@ CHECKPOINT_REQUIRED_KEYS = (
     "g3_goal_hash_seed0_breakpoint",
     "xprocess_breakpoints_all_confirmed",
     "spell_train_all_fast_live_false",
+    "g3_growth_metrics_headline",
+    "g3_section3_goal_gate_official",
     "g4_n0_gate_official",
     "rollup_meta",
 )
@@ -33,7 +35,7 @@ def test_checkpoint_script_fast_path_exits_zero():
         assert key in payload, f"missing checkpoint key {key}"
     meta = payload["rollup_meta"]
     assert meta.get("official_gate") is False
-    assert (meta.get("sources_n") or 0) >= 30
+    assert (meta.get("sources_n") or 0) >= 38
     assert payload["goal_hash_seed0_breakpoint_ok"] is True
     goal = payload.get("g3_goal_hash_seed0_breakpoint") or {}
     ckpt = goal.get("phase1_ckpt") or ""
@@ -73,6 +75,17 @@ def test_checkpoint_script_fast_path_exits_zero():
     assert on_disk.get("schema") == "n0-g3-checkpoint-latest"
     assert on_disk.get("goal_hash_seed0_breakpoint_ok") == payload["goal_hash_seed0_breakpoint_ok"]
     assert on_disk.get("g3_goal_hash_seed0_breakpoint") == payload.get("g3_goal_hash_seed0_breakpoint")
+    gm = payload.get("g3_growth_metrics_headline") or {}
+    assert gm.get("official_gate") is False
+    assert (gm.get("active_day_count") or 0) >= 29
+    assert gm.get("active_last") == "2026-10-09"
+    p2v = payload.get("g3_hash_seed0_phase2_verify") or {}
+    assert p2v.get("verified") is True
+    assert p2v.get("scores_match") is True
+    s3 = payload.get("g3_section3_goal_gate_official") or {}
+    if s3.get("official_gate"):
+        assert s3.get("ok") is True
+        assert s3.get("active_day_counts_match") is True
 
 
 def test_xprocess_checkpoint_alias_exits_zero():

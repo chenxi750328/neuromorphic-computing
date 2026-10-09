@@ -2,6 +2,13 @@
 
 ## 2026-10-09
 
+- 23:34 **loop hold**（checkpoint 刷新；§3/G4 官方门 ok；FAST-LIVE false；G5 loss）。
+- 23:32 **守口·test_chendong_day_regress 日链顺序**（64 passed；G5 hold）。
+- 23:30 **守口·day_regress 全链绿 + checkpoint 契约补 §3/growth keys**（G5 hold）。
+- 23:26 **守口·§3 goal-gate 进 rollup/checkpoint + day_regress write-latest**（官方门；G5 hold）。
+- 23:22 **守口·growth-metrics 进 rollup 真源（37 sources）**（推进面；62 passed；G5 hold）。
+- 23:18 **守口·checkpoint 挂 growth-metrics + phase2 verify**（推进面；61 passed；G5 hold）。
+- 23:12 **loop·核盘 hold**（快检+§3门绿；FAST-LIVE false；G5 ping loss）。
 - 22:55 **守口·checkpoint 契约补 g3_goal + L0/§3 门 ok**（推进面；G5 hold）。
 - 22:50 **G3·checkpoint 含 goal 断点全对象 + phase1_ckpt 路径**（推进面）。
 - 22:45 **核盘复验 day_regress 全绿 + checkpoint-latest 刷新**（hold：FAST-LIVE false、G5 ping loss）。

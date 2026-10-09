@@ -222,6 +222,41 @@ def _g3_holdout_third_wording_headline(
     }
 
 
+def _g3_section3_goal_gate_headline(latest: dict | None, gm: dict | None) -> dict | None:
+    if not latest:
+        return None
+    g3 = latest.get("g3") or {}
+    gm_days = (gm or {}).get("active_day_count")
+    gate_days = g3.get("active_day_count")
+    return {
+        "note": "全景 §3 机侧完成门禁（官方）。≠ FAST-LIVE ≠ 北极星 spell 六条。",
+        "official_gate": True,
+        "ok": latest.get("ok"),
+        "g3_ok": g3.get("ok"),
+        "g4_ok": (latest.get("g4") or {}).get("ok"),
+        "g5_ok": (latest.get("g5") or {}).get("ok"),
+        "active_day_count": gate_days,
+        "growth_metrics_active_day_count": gm_days,
+        "active_day_counts_match": gm_days == gate_days if gm_days is not None else None,
+        "no_backfill_ok": (g3.get("no_backfill_detail") or {}).get("ok"),
+        "logged_at": latest.get("logged_at"),
+    }
+
+
+def _g3_growth_metrics_headline(gm: dict | None) -> dict | None:
+    if not gm:
+        return None
+    days = gm.get("active_days") or []
+    return {
+        "note": "G3 活跃日/episode 成长看板；§3 门禁读 active_days。≠ FAST-LIVE。",
+        "official_gate": False,
+        "active_day_count": gm.get("active_day_count"),
+        "active_last": days[-1] if days else None,
+        "episodes_total": gm.get("episodes_total"),
+        "last_episode_at": gm.get("last_episode_at"),
+    }
+
+
 def _g4_k1_oldbed_headline(probe: dict | None) -> dict | None:
     if not probe:
         return None
@@ -330,6 +365,10 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     char_seed34_bp = _load(outbox / f"n0-char-seed34-breakpoint-confirm-{tag}.json")
     hash_seed0_p2v = _load(outbox / f"n0-hash-seed0-phase2-verify-{tag}.json")
     l0_l1 = _load(outbox / "l0-l1-probe-latest.json")
+    growth_metrics_path = root / "chendong/data/growth-metrics.json"
+    growth_metrics = _load(growth_metrics_path)
+    section3_gate_path = root / "data/g3g4g5-goal-gate-latest.json"
+    section3_gate = _load(section3_gate_path)
 
     hash_seeds: list[dict] = []
     char_seeds: list[dict] = []
@@ -550,6 +589,10 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
         "g3_goal_hash_seed0_breakpoint": _goal_hash_seed0_breakpoint(
             hash0, hash_seed0_bp, hash_seed0_p2v
         ),
+        "g3_growth_metrics_headline": _g3_growth_metrics_headline(growth_metrics),
+        "g3_section3_goal_gate_headline": _g3_section3_goal_gate_headline(
+            section3_gate, growth_metrics
+        ),
         "g3_board_exam20_hash_5seed": (
             {
                 "mean_exam_exact": board_exam_hash5.get("mean_exam_exact"),
@@ -636,6 +679,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "char_seed34_breakpoint": outbox / f"n0-char-seed34-breakpoint-confirm-{tag}.json",
                 "hash_seed0_phase2_verify": outbox / f"n0-hash-seed0-phase2-verify-{tag}.json",
                 "l0_l1_probe": outbox / "l0-l1-probe-latest.json",
+                "growth_metrics": growth_metrics_path,
+                "section3_goal_gate": section3_gate_path,
             }.items()
             if v.is_file()
         },
