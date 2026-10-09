@@ -1,7 +1,12 @@
 import json
 from pathlib import Path
 
-from chendong_n0_g3_evidence_rollup import _extract_seeds, _load, build_payload
+from chendong_n0_g3_evidence_rollup import _embed_acc_triple, _extract_seeds, _load, build_payload
+
+
+def test_embed_acc_triple_extracts_exam_fields():
+    row = _embed_acc_triple({"exam_first": 0.7, "exam_second": 0.4, "retest_first": 0.7, "acc_only": True})
+    assert row == {"exam_first": 0.7, "exam_second": 0.4, "retest_first": 0.7, "acc_only": True}
 
 
 def test_load_missing_returns_none(tmp_path: Path):
