@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 17:20 **G4·字向量 EWC 只读复读**（推进面）。already_done，0.7/0.4/0.7，不改权重。证据 n0-embed-ewc-teach-latest.json。
 - 17:28 **质量·G3 当日单测束**（推进面）。`chendong_g3_day_regress.sh` → 19 passed（2.1s）。无新训练；板 ping 不通。
 - 17:26 **G4·包甲乙复读**（推进面）。B 回考 0.4，b_beats_a_on_retest=false；乙 ann 0.5/回考 0.0。
 - 17:25 **G3·卷外逐题同日前端差**（推进面）。hash_weaker_than_char_xprocess top f04/f05/f07。
