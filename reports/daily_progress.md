@@ -2,6 +2,12 @@
 
 ## 2026-10-09
 
+- 19:26 **G3·rollup 20 考句 headline + 跨进程断点总闸**（推进面）。`g3_xprocess_breakpoints_all_confirmed=true`；headline 训练 0.8/0.6 vs 看板 14/13；47 passed。
+- 19:22 **G3·seed0 compare 与 probe 对齐**（推进面）。char 0.65 hash 0.7；split 7+6 vs 6+8；board_refresh 补 seed0 双 probe。
+- 19:18 **G3·字表 seed0 train vs board 并排**（推进面）。训练 0.6 vs 看板 13/20（7+6）；reconcile `char_seed0_train_vs_board`。
+- 19:12 **G3·字表五种子断点守口**（推进面）。char seed0/12/34 confirmed；44 passed。
+- 19:08 **G3·哈希 seed3/4 断点 + 分组探针**（推进面）。hash seed12/34 confirmed；rollup sources 29。
+- 19:02 **G3·哈希 seed1/2 断点确认**（推进面）。seed12 confirmed；进 checkpoint/day_regress。
 - 18:52 **G3·reconcile hash seed0 train vs board 并排**（推进面）。0.8 vs 14/20 后10=8。
 - 18:48 **G3·考句 probe 增 exam_split/load_meta + rollup**（推进面）。哈希旁路后10 8/10。
 - 18:38 **G3·看板考句 hydration+路径修复**（推进面）。哈希 seed0 旁路 exam 14/20；`board_ask` phase2 内存续训。

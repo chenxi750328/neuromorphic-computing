@@ -9,3 +9,12 @@ def test_checkpoint_script_fast_path_exits_zero():
     assert r.returncode == 0, r.stderr[-500:]
     assert "confirmed" in r.stdout
     assert "sources" in r.stdout
+    assert "n0-char-seed0-breakpoint" in r.stdout
+
+
+def test_xprocess_checkpoint_alias_exits_zero():
+    root = Path(__file__).resolve().parents[2]
+    sh = root / "chendong/scripts/chendong_g3_xprocess_checkpoint.sh"
+    r = subprocess.run(["bash", str(sh)], cwd=root, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr[-500:]
+    assert "n0-hash-seed34-breakpoint" in r.stdout
