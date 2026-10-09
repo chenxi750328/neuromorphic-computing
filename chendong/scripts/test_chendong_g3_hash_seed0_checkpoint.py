@@ -35,6 +35,9 @@ def test_checkpoint_script_fast_path_exits_zero():
     if hold.get("hash_third_sheet_hit") is not None:
         assert hold.get("official_gate") is False
         assert hold["hash_third_sheet_hit"] >= 0
+    sur = payload.get("g3_phase2_surprise") or {}
+    if sur.get("exam_second_no_ctr_mean") is not None:
+        assert sur.get("official_gate") is False
 
 
 def test_xprocess_checkpoint_alias_exits_zero():

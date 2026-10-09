@@ -1,6 +1,7 @@
 from chendong_n0_g3_evidence_rollup import (
     _board_exam20_seed0_headline,
     _g3_holdout_third_wording_headline,
+    _g3_phase2_surprise_headline,
     _g3_train_vs_board_all_seeds,
     _g4_day_headline,
     _g4_k1_oldbed_headline,
@@ -43,6 +44,14 @@ def test_g3_train_vs_board_all_seeds_flattens_reconcile():
     assert len(m["hash"]) == 2
     assert m["hash"][0]["board_exam_hits"] == 14
     assert m["hash"][1]["seed"] == 1
+
+
+def test_g3_phase2_surprise_headline_not_gate():
+    h = _g3_phase2_surprise_headline(
+        {"summary": {"first_rise_epoch_all_1": True, "exam_second_no_ctr_mean": 0.02}}
+    )
+    assert h["official_gate"] is False
+    assert h["first_rise_epoch_all_1"] is True
 
 
 def test_g3_holdout_headline_merges_three_arms():

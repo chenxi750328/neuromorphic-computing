@@ -74,6 +74,9 @@ def test_live_rollup_20261009_when_present():
     assert "char_cross_process" in data
     if data.get("holdout_third_wording_hash"):
         assert data["holdout_third_wording_hash"].get("third_sheet_hit") is not None
+    sur_h = data.get("g3_phase2_surprise_headline") or {}
+    if sur_h.get("exam_second_no_ctr_mean") is not None:
+        assert sur_h.get("official_gate") is False
     hold_h = data.get("g3_holdout_third_wording_headline") or {}
     if hold_h.get("hash_third_sheet_hit") is not None:
         assert hold_h.get("official_gate") is False

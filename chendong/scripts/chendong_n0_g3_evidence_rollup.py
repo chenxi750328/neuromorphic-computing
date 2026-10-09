@@ -167,6 +167,19 @@ def _third_sheet_hit_from_mean(mean_blob: dict | float | None) -> float | None:
     return mean_blob
 
 
+def _g3_phase2_surprise_headline(surprise5: dict | None) -> dict | None:
+    summary = (surprise5 or {}).get("summary")
+    if not summary:
+        return None
+    return {
+        "note": "阶段二惊讶只读诊断（5seed）。解释后10/新奇度机制，不是 FAST-LIVE 门。",
+        "official_gate": False,
+        "first_rise_epoch_all_1": summary.get("first_rise_epoch_all_1"),
+        "n_rises_approved_mean": summary.get("n_rises_approved_mean"),
+        "exam_second_no_ctr_mean": summary.get("exam_second_no_ctr_mean"),
+    }
+
+
 def _g3_holdout_third_wording_headline(
     hold5_hash: dict | None,
     hold5_char_xp: dict | None,
@@ -337,6 +350,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             hold5_hash, hold5_char_xp, hold5, hold_compare
         ),
         "phase2_surprise": surprise5.get("summary") if surprise5 else None,
+        "g3_phase2_surprise_headline": _g3_phase2_surprise_headline(surprise5),
         "g4_embed_acc": {
             "object": "N0-embed",
             "note": "字向量旁路只读考试，不是整网 spell 官方门",

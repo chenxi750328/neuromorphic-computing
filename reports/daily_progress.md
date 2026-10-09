@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 22:18 **G3·阶段二惊讶 headline 进 rollup/checkpoint**（推进面诊断；d7bf21f 后）。
 - 22:14 **G3·rollup holdout headline + checkpoint 引真源**（推进面）。
 - 22:10 **G3·checkpoint 含 holdout third_wording 三臂**（推进面；卷外第三种说法分报）。
 - 22:06 **G4·rollup g4_day_headline 含 k1_oldbed_pass**（推进面，与 k1 headline 5/5 对齐）。
