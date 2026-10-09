@@ -2,6 +2,9 @@
 
 ## 2026-10-09
 
+- 00:18 **G3 hash spell phase2 outbox seed3/4**（0.9/0.7/0.4 & 0.9/0.7/0.6；推进面；G5 hold）。
+- 00:10 **loop hold**（55a629d char goal rollup/checkpoint；快检六断点+§3/G4 官方门 ok；FAST-LIVE false；G5 ping loss）。
+- 23:56 **G3·g3_goal_char_seed0_breakpoint 进 rollup/checkpoint**（推进面旁路；65 passed）。
 - 23:48 **G3·char seed0 phase2 verify 脚本+verified**（推进面；sources 39；G5 hold）。
 - 23:44 **loop hold**（快检绿；G5 loss；e66bd88）。
 - 23:42 **G3·phase2 全量复验 verified**（推进面；不写 ckpt；G5 hold）。
