@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# 当日 G3 探针单测 + G4 字向量只读 acc + G3 一页 rollup 刷新（不训练）。
+set -euo pipefail
+DIR="$(cd "$(dirname "$0")" && pwd)"
+ROOT="$(cd "${DIR}/../.." && pwd)"
+bash "${DIR}/chendong_g3_day_regress.sh"
+bash "${DIR}/chendong_g4_embed_day.sh"
+"${ROOT}/.venv/bin/python" "${DIR}/chendong_n0_g3_evidence_rollup.py"
