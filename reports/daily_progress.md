@@ -2,6 +2,9 @@
 
 ## 2026-10-09
 
+- 17:05 **质量·G3 一页 rollup 可测化**（推进面）。抽出 `build_payload`；合成 outbox 集成测 + 盘上 20261009 不变量测。pytest **5 passed**。证据仍 `n0-g3-evidence-rollup-20261009.json`（8 sources）。无新训练。基底 false。
+- 17:02 **G3·一页汇总补字表跨进程**（推进面）。rollup 并入 char0/12/34；字表与哈希五种子 FAST-LIVE 均 false。单测 3 passed。Atlas/FPGA ping 不通。
+- 16:59 **G3·推进面证据一页汇总**（推进面）。哈希五种子 + 卷外 + 惊讶摘要 → `n0-g3-evidence-rollup-20261009.json`。
 - 16:51 **质量·阶段二惊讶只读探针补单测**（推进面）。`_first_rise` 3 例 PASS（1.7s）。不改 τ/FAST-LIVE。
 - 16:48 **自驱唤醒收工**。总门 ok=true（活跃日 29、L0=0、不倒填、基底 false）。甲 A/B 回考 0.4，b_beats_a_on_retest=false。乙 ann 换问法 0.5、回考 0.0。G4 O5+k1、未交网。G5 四格测不清、Lava 非片上。推进面同日：哈希五种子跨进程对齐；卷外第三种说法 5 种子（配对 13.6/20、第三种 10.4/20）；阶段二惊讶 5 种子均在第 2 遍回升（证据 n0-phase2-surprise-probe-20261009-5seed.json）。TR2/VP_QA/US-EN/G2/SYS-M6/M7 无机侧动作。板 ping 不通。里程碑 updated 刷新；wake 消费。不写新 wake。
 - 16:23 **G3·阶段二惊讶只读两臂（种子 0）**（推进面）。照批旋钮阶段二开头 4–5 遍先升后降；关阶段二对比只减回升次数、后 10 换问法掉到 0.0。证据 n0-phase2-surprise-probe-20261009-seed0.json。

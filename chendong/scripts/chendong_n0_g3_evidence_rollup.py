@@ -27,11 +27,11 @@ def _extract_seeds(blob: dict) -> list[dict]:
     }]
 
 
-def main() -> None:
-    root = Path(__file__).resolve().parents[2]
+def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
+    """只读合并当日 outbox；tag 形如 20261009。"""
     outbox = root / "chendong/data/outbox"
-    day = date.today().isoformat()
-    tag = day.replace("-", "")
+    if day is None:
+        day = f"{tag[:4]}-{tag[4:6]}-{tag[6:8]}"
 
     hash0 = _load(outbox / f"n0-answer-persistent-{tag}-seed0-e80-spell-hash.json")
     hash12 = _load(outbox / f"n0-answer-persistent-{tag}-seed12-e80-spell-hash.json")
@@ -49,7 +49,7 @@ def main() -> None:
     for blob in (char0, char12, char34):
         char_seeds.extend(_extract_seeds(blob) if blob else [])
 
-    payload = {
+    return {
         "schema": f"n0-g3-evidence-rollup-{tag}",
         "official_gate": False,
         "has_neural_substrate": False,
@@ -86,7 +86,14 @@ def main() -> None:
             if v.is_file()
         },
     }
-    dest = outbox / f"n0-g3-evidence-rollup-{tag}.json"
+
+
+def main() -> None:
+    root = Path(__file__).resolve().parents[2]
+    day = date.today().isoformat()
+    tag = day.replace("-", "")
+    payload = build_payload(root, tag, day=day)
+    dest = root / "chendong/data/outbox" / f"n0-g3-evidence-rollup-{tag}.json"
     dest.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"out": str(dest.relative_to(root)), "sources": len(payload["sources"])}, ensure_ascii=False))
 

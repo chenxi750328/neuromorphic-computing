@@ -1,7 +1,7 @@
 import json
 from pathlib import Path
 
-from chendong_n0_g3_evidence_rollup import _extract_seeds, _load
+from chendong_n0_g3_evidence_rollup import _extract_seeds, _load, build_payload
 
 
 def test_load_missing_returns_none(tmp_path: Path):
@@ -23,3 +23,43 @@ def test_load_roundtrip(tmp_path: Path):
     p = tmp_path / "x.json"
     p.write_text(json.dumps({"ok": True}), encoding="utf-8")
     assert _load(p) == {"ok": True}
+
+
+def test_build_payload_merges_char_and_hash(tmp_path: Path):
+    root = tmp_path
+    outbox = root / "chendong/data/outbox"
+    outbox.mkdir(parents=True)
+    tag = "20261009"
+    (outbox / f"n0-answer-persistent-{tag}-seed0-e80-spell.json").write_text(
+        json.dumps({
+            "exam_first": 1.0,
+            "exam_second": 0.6,
+            "retest_first": 0.7,
+            "FAST-LIVE": False,
+            "knobs": {"front": "char", "seed": 0},
+        }),
+        encoding="utf-8",
+    )
+    (outbox / f"n0-answer-persistent-{tag}-seed0-e80-spell-hash.json").write_text(
+        json.dumps({
+            "seeds": [{"seed": 0, "exam_first": 0.9, "FAST-LIVE": False}],
+            "knobs": {"front": "hash"},
+        }),
+        encoding="utf-8",
+    )
+    payload = build_payload(root, tag)
+    assert len(payload["char_cross_process"]["seeds"]) == 1
+    assert len(payload["hash_cross_process"]["seeds"]) == 1
+    assert payload["char_cross_process"]["all_fast_live_false"] is True
+    assert set(payload["sources"]) == {"char0", "hash0"}
+
+
+def test_live_rollup_20261009_when_present():
+    root = Path(__file__).resolve().parents[2]
+    rollup = root / "chendong/data/outbox/n0-g3-evidence-rollup-20261009.json"
+    if not rollup.is_file():
+        return
+    data = json.loads(rollup.read_text(encoding="utf-8"))
+    assert "char_cross_process" in data
+    assert len(data.get("sources") or {}) >= 6
+    assert data["hash_cross_process"]["all_fast_live_false"] is True
