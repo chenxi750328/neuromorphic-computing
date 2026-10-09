@@ -126,6 +126,34 @@ def _g4_day_headline(
     }
 
 
+def _g4_n0_gate_headline(latest: dict | None, five: dict | None) -> dict | None:
+    if not latest and not five:
+        return None
+    return {
+        "note": (
+            "N0 整网 G4 门（改权 vs 不改权）。与 embed 只读 / spell 20 考句旁路分报。"
+            "过门 ≠ FAST-LIVE ≠ 有基底。"
+        ),
+        "official_gate": True,
+        "latest_ok": None if not latest else latest.get("ok"),
+        "latest_seed": None if not latest else latest.get("seed"),
+        "update_vs_no_train": None
+        if not latest
+        else {
+            "exam_first": (
+                latest.get("exam_first_update"),
+                latest.get("exam_first_no_train"),
+            ),
+            "retest_first": (
+                latest.get("retest_update"),
+                latest.get("retest_no_train"),
+            ),
+        },
+        "five_seed_n_ok": None if not five else five.get("n_ok"),
+        "five_seed_total": None if not five else five.get("n_seeds"),
+    }
+
+
 def _goal_hash_seed0_breakpoint(
     train_hash0: dict | None,
     breakpoint: dict | None,
@@ -192,6 +220,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     embed_ewc = _load(outbox / f"n0-embed-acc-{tag}-ewc.json")
     pack_jia = _load(outbox / "pack-jia-latest.json")
     pack_yi = _load(outbox / "pack-yi-latest.json")
+    g4_gate = _load(outbox / "g4-n0-gate-latest.json")
+    g4_gate5 = _load(outbox / "g4-n0-gate-5seed.json")
     board_hash = _load(
         outbox / f"n0-board-sheet-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json"
     )
@@ -262,6 +292,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             "ewc": _embed_acc_triple(embed_ewc),
         },
         "g4_day_headline": _g4_day_headline(embed_naive, embed_ewc, l0_l1, pack_jia),
+        "g4_n0_gate_headline": _g4_n0_gate_headline(g4_gate, g4_gate5),
         "g4_pack_jia": {
             "b_beats_a_on_retest": pack_jia.get("b_beats_a_on_retest") if pack_jia else None,
             "arms": {
@@ -483,6 +514,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "embed_acc_ewc": outbox / f"n0-embed-acc-{tag}-ewc.json",
                 "pack_jia": outbox / "pack-jia-latest.json",
                 "pack_yi": outbox / "pack-yi-latest.json",
+                "g4_n0_gate_latest": outbox / "g4-n0-gate-latest.json",
+                "g4_n0_gate_5seed": outbox / "g4-n0-gate-5seed.json",
                 "board_hash_seed0": outbox
                 / f"n0-board-sheet-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json",
                 "board_char_xp_seed0": outbox

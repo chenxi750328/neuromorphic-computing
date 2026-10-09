@@ -33,10 +33,22 @@ if lp.is_file():
         "L0_seed0": (arms.get("L0") or [{}])[0],
         "L1_seed0": (arms.get("L1") or [{}])[0],
     }
+gate = None
+gp = ob / "g4-n0-gate-latest.json"
+if gp.is_file():
+    g = json.loads(gp.read_text(encoding="utf-8"))
+    gate = {
+        "ok": g.get("ok"),
+        "exam_first_update": g.get("exam_first_update"),
+        "exam_first_no_train": g.get("exam_first_no_train"),
+        "retest_update": g.get("retest_update"),
+        "retest_no_train": g.get("retest_no_train"),
+        "note": "官方 G4 N0 门摘要；与 embed 只读分报",
+    }
 print(
     json.dumps(
         {
-            "g4_day_chain": {"embed_acc": embed, "l0_l1_oldbed": l0_l1},
+            "g4_day_chain": {"embed_acc": embed, "l0_l1_oldbed": l0_l1, "n0_gate": gate},
             "official_gate": False,
         },
         ensure_ascii=False,

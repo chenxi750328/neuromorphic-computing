@@ -86,6 +86,10 @@ def test_live_rollup_20261009_when_present():
         assert g4h["embed_acc"]["ewc"].get("exam_second") is not None
     if data.get("g4_pack_jia"):
         assert data["g4_pack_jia"].get("b_beats_a_on_retest") is False
+    g4g = data.get("g4_n0_gate_headline") or {}
+    if g4g.get("official_gate"):
+        assert g4g.get("latest_ok") is True
+        assert g4g.get("five_seed_n_ok") == 5
     if data.get("g3_board_sheet_hash_seed0"):
         assert data["g3_board_sheet_hash_seed0"].get("hits") is not None
     if data.get("g3_board_sheet_xp_seed0_compare"):

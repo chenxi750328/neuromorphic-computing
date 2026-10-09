@@ -2,6 +2,7 @@ from chendong_n0_g3_evidence_rollup import (
     _board_exam20_seed0_headline,
     _g3_train_vs_board_all_seeds,
     _g4_day_headline,
+    _g4_n0_gate_headline,
     _goal_hash_seed0_breakpoint,
     _xprocess_breakpoints_ok,
 )
@@ -40,6 +41,15 @@ def test_g3_train_vs_board_all_seeds_flattens_reconcile():
     assert len(m["hash"]) == 2
     assert m["hash"][0]["board_exam_hits"] == 14
     assert m["hash"][1]["seed"] == 1
+
+
+def test_g4_n0_gate_headline_marks_official():
+    h = _g4_n0_gate_headline(
+        {"ok": True, "seed": 0, "exam_first_update": 0.7, "exam_first_no_train": 0.1},
+        {"n_ok": 5, "n_seeds": 5},
+    )
+    assert h["official_gate"] is True
+    assert h["five_seed_n_ok"] == 5
 
 
 def test_g4_day_headline_merges_embed_and_l0():
