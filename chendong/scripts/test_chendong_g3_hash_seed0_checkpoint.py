@@ -13,6 +13,7 @@ def test_checkpoint_script_fast_path_exits_zero():
     assert "goal_hash_seed0_breakpoint_ok" in r.stdout
     assert "g3_board_exam_seed0" in r.stdout
     assert "g3_hash_5seed_mean_exam" in r.stdout
+    assert "g4_n0_gate_official" in r.stdout
 
 
 def test_xprocess_checkpoint_alias_exits_zero():

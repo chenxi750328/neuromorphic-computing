@@ -50,6 +50,7 @@ print(
             "g3_hash_5seed_mean_exam": h5.get("mean_exam_exact"),
             "g3_hash_5seed_from_probes": h5.get("aggregated_from_per_seed_probes"),
             "g4_day_headline": rollup.get("g4_day_headline"),
+            "g4_n0_gate_official": rollup.get("g4_n0_gate_headline"),
         },
         ensure_ascii=False,
     )
