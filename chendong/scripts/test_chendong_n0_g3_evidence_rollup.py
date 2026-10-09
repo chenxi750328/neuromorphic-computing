@@ -84,6 +84,9 @@ def test_live_rollup_20261009_when_present():
     g4h = data.get("g4_day_headline") or {}
     if g4h.get("embed_acc", {}).get("ewc"):
         assert g4h["embed_acc"]["ewc"].get("exam_second") is not None
+    k1h = data.get("g4_k1_oldbed_headline") or {}
+    if k1h.get("k1_pass") and g4h.get("k1_oldbed_pass"):
+        assert g4h["k1_oldbed_pass"] == k1h["k1_pass"]
     if data.get("g4_pack_jia"):
         assert data["g4_pack_jia"].get("b_beats_a_on_retest") is False
     g4g = data.get("g4_n0_gate_headline") or {}

@@ -2,6 +2,9 @@
 
 ## 2026-10-09
 
+- 22:06 **G4·rollup g4_day_headline 含 k1_oldbed_pass**（推进面，与 k1 headline 5/5 对齐）。
+- 22:02 **守口·g4_day_chain k1_oldbed**（推进面；f936e5a）。
+- 21:58 **守口·checkpoint g4_k1_oldbed**（推进面；a899016）。
 - 21:52 **G4·rollup 旧床 k1 5/5 旁证 headline**（推进面，≠ N0 门）。
 - 21:48 **G4·rollup g4_day_headline 含 pack 乙 ann**（推进面）。
 - 21:42 **G4·g4_day 含 pack 甲/乙摘要**（推进面只读 outbox）。

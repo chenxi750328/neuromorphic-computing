@@ -109,10 +109,12 @@ def _g4_day_headline(
     l0_l1: dict | None,
     pack_jia: dict | None,
     pack_yi: dict | None,
+    g4_k1_probe: dict | None = None,
 ) -> dict | None:
     if not embed_ewc and not l0_l1:
         return None
     l0 = (l0_l1 or {}).get("arms") or {}
+    k1_h = _g4_k1_oldbed_headline(g4_k1_probe)
     return {
         "note": "推进面 G4 日链摘要（embed 只读 + L0/L1 旧床）。不是整网 spell 官方门。",
         "embed_acc": {
@@ -125,6 +127,7 @@ def _g4_day_headline(
         },
         "pack_jia_b_beats_a_on_retest": pack_jia.get("b_beats_a_on_retest") if pack_jia else None,
         "pack_yi_ann_exam_second": (pack_yi or {}).get("ann", {}).get("exam_second") if pack_yi else None,
+        "k1_oldbed_pass": k1_h.get("k1_pass") if k1_h else None,
     }
 
 
@@ -307,7 +310,9 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             "naive": _embed_acc_triple(embed_naive),
             "ewc": _embed_acc_triple(embed_ewc),
         },
-        "g4_day_headline": _g4_day_headline(embed_naive, embed_ewc, l0_l1, pack_jia, pack_yi),
+        "g4_day_headline": _g4_day_headline(
+            embed_naive, embed_ewc, l0_l1, pack_jia, pack_yi, g4_k1_probe
+        ),
         "g4_n0_gate_headline": _g4_n0_gate_headline(g4_gate, g4_gate5),
         "g4_k1_oldbed_headline": _g4_k1_oldbed_headline(g4_k1_probe),
         "g4_pack_jia": {
