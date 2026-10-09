@@ -91,3 +91,5 @@ def test_live_rollup_20261009_when_present():
         assert cmp_["exam_split_seed0"]["hash"]["second10_hits"] is not None
     if data.get("g3_hash_seed0_breakpoint"):
         assert data["g3_hash_seed0_breakpoint"].get("confirmed") is True
+    if data.get("g3_hash_seed0_phase2_verify"):
+        assert data["g3_hash_seed0_phase2_verify"].get("verified") is True
