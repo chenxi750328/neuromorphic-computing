@@ -2,6 +2,8 @@
 
 ## 2026-10-09
 
+- 17:32 **G4·字向量 --acc-only 双盘**（推进面）。naive 0.2/0.2/0.2；EWC 0.7/0.4/0.7。证据 n0-embed-acc-20261009-naive.json、-ewc.json。git 8cba30e。
+- 17:35 **质量·G4 embed 日脚本**（推进面）。`chendong_g4_embed_day.sh`：acc-only 双盘刷新 + 单测 1 passed。
 - 17:20 **G4·字向量 EWC 只读复读**（推进面）。already_done，0.7/0.4/0.7，不改权重。证据 n0-embed-ewc-teach-latest.json。
 - 17:28 **质量·G3 当日单测束**（推进面）。`chendong_g3_day_regress.sh` → 19 passed（2.1s）。无新训练；板 ping 不通。
 - 17:26 **G4·包甲乙复读**（推进面）。B 回考 0.4，b_beats_a_on_retest=false；乙 ann 0.5/回考 0.0。
