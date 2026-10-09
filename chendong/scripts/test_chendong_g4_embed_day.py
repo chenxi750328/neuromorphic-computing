@@ -1,0 +1,15 @@
+import json
+import subprocess
+from pathlib import Path
+
+
+def test_embed_day_script_prints_acc_summary():
+    root = Path(__file__).resolve().parents[2]
+    sh = root / "chendong/scripts/chendong_g4_embed_day.sh"
+    r = subprocess.run(["bash", str(sh)], cwd=root, capture_output=True, text=True, timeout=120)
+    assert r.returncode == 0, r.stderr[-800:]
+    assert "g4_embed_acc_day" in r.stdout
+    line = [ln for ln in r.stdout.splitlines() if ln.startswith("{") and "g4_embed_acc_day" in ln][-1]
+    payload = json.loads(line)
+    assert payload["official_gate"] is False
+    assert payload["g4_embed_acc_day"]["ewc"]["acc_only"] is True

@@ -10,4 +10,24 @@ cd "${ROOT}/chendong/scripts"
   --ckpt "${BODY}/n0-embed-persistent.pt" >/dev/null
 "${PY}" chendong_n0_embed_persistent_teach.py --acc-only --acc-label ewc \
   --ckpt "${BODY}/n0-embed-ewc-persistent.pt" >/dev/null
+TAG="$(date +%Y%m%d)"
+"${PY}" - <<PY
+import json
+from pathlib import Path
+root = Path("${ROOT}")
+ob = root / "chendong/data/outbox"
+out = {}
+for label in ("naive", "ewc"):
+    p = ob / f"n0-embed-acc-${TAG}-{label}.json"
+    if p.is_file():
+        b = json.loads(p.read_text(encoding="utf-8"))
+        out[label] = {
+            "exam_first": b.get("exam_first"),
+            "exam_second": b.get("exam_second"),
+            "retest_first": b.get("retest_first"),
+            "acc_only": b.get("acc_only"),
+            "weight_changed_this_process": b.get("weight_changed_this_process"),
+        }
+print(json.dumps({"g4_embed_acc_day": out, "official_gate": False}, ensure_ascii=False))
+PY
 echo "G4 embed acc-only ok (naive + ewc outbox refreshed)"

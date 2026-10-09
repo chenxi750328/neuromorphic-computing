@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # 当日 G3 探针单测 + G4 字向量只读 acc + G3 一页 rollup 刷新（不训练）。
+# G4 段末 stdout 含 g4_embed_acc_day JSON（推进面，非官方门）。
 set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "${DIR}/../.." && pwd)"
@@ -9,6 +10,7 @@ bash "${DIR}/chendong_g3_day_regress.sh"
 "${ROOT}/.venv/bin/python" "${DIR}/chendong_n0_char_seed0_breakpoint_confirm.py"
 "${ROOT}/.venv/bin/python" "${DIR}/chendong_n0_char_seed_group_breakpoint_confirm.py"
 bash "${DIR}/chendong_g4_embed_day.sh"
+"${ROOT}/.venv/bin/python" -m pytest "${DIR}/test_chendong_g4_embed_day.py" -q
 bash "${DIR}/chendong_g4_l0_l1_day.sh"
 "${ROOT}/.venv/bin/python" "${DIR}/chendong_n0_holdout_wording_compare.py"
 "${ROOT}/.venv/bin/python" "${DIR}/chendong_n0_board_exam_compare.py"

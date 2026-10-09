@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # 当日 G3 推进面探针/rollup 单测束（不跑训练、不上板）。
+# 守口入口：只跑本脚本列出的 pytest；勿对 chendong/scripts 整目录 pytest（会混入无关用例）。
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PY="${ROOT}/.venv/bin/python"

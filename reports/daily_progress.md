@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 19:42 **守口·checkpoint  stdout goal 摘要 JSON**（推进面）。goal_ok + xprocess 六件 true；50 passed。
 - 19:38 **G3·goal 哈希 seed0 文案断点 rollup 摘要**（推进面）。`goal_breakpoint_ok=true`；0.9/0.8/0.6；50 passed。
 - 19:34 **G3·字表 seed0 断点 phase1_ckpt 语义**（推进面）。legacy outbox 仍 confirmed；phase2_verify 仍 true；49 passed。
 - 19:30 **守口·day_regress 全链 + xprocess_checkpoint 别名**（推进面）。g3 48；daily_progress 同步。
