@@ -18,6 +18,11 @@ from chendong_n0_full_arch_train import continue_answer_phase2
 from s5_vocab import build_vocab
 
 
+def phase1_ckpt_path(seed: int, root: Path | None = None) -> Path:
+    root = root or Path(__file__).resolve().parents[2]
+    return root / f"chendong/data/body/n0-answer-persistent-20261009-seed{seed}-e80-spell-hash.pt"
+
+
 def _first_rise(vals: list[float]) -> int | None:
     for i in range(len(vals) - 1):
         if vals[i + 1] >= vals[i]:
@@ -49,7 +54,7 @@ def _arm(resume: dict, vocab, first, second, contrast_stage2: bool) -> dict:
 def main() -> None:
     root = Path(__file__).resolve().parents[2]
     seed = int(os.environ.get("N0_SEED", "0"))
-    ckpt = root / f"chendong/data/body/n0-answer-persistent-20261009-seed{seed}-e80-spell-hash.pt"
+    ckpt = phase1_ckpt_path(seed, root)
     mtime = ckpt.stat().st_mtime
     rows = _facts()
     first, second = rows[:10], rows[10:]
