@@ -185,6 +185,11 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             else None
         ),
         "g3_board_train_vs_board_note": board_train_reconcile if board_train_reconcile else None,
+        "g3_hash_seed0_train_vs_board": (
+            board_train_reconcile.get("hash_seed0_train_vs_board")
+            if board_train_reconcile
+            else None
+        ),
         "g3_hash_seed0_breakpoint": (
             {
                 "confirmed": hash_seed0_bp.get("confirmed"),

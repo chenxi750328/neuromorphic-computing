@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 18:52 **G3·reconcile hash seed0 train vs board 并排**（推进面）。0.8 vs 14/20 后10=8。
 - 18:48 **G3·考句 probe 增 exam_split/load_meta + rollup**（推进面）。哈希旁路后10 8/10。
 - 18:38 **G3·看板考句 hydration+路径修复**（推进面）。哈希 seed0 旁路 exam 14/20；`board_ask` phase2 内存续训。
 - 18:32 **质量·full_arch_diag + checkpoint shell 单测**（推进面）。g3 day_regress 35 passed。

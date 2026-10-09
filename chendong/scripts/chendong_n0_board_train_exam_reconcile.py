@@ -43,22 +43,44 @@ def _train_seeds(tag: str, outbox: Path, arm: str) -> list[dict]:
     return out
 
 
+def _seed0_train_row(rows: list[dict]) -> dict | None:
+    for r in rows:
+        if r.get("seed") == 0:
+            return r
+    return rows[0] if len(rows) == 1 else None
+
+
 def build_payload(tag: str, root: Path) -> dict:
     outbox = root / "chendong/data/outbox"
     hash_board = _load(outbox / f"n0-board-exam-probe-{tag}-hash-5seed.json")
     char_board = _load(outbox / f"n0-board-exam-probe-{tag}-char-5seed.json")
+    hash_seed0_board = _load(
+        outbox / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json"
+    )
+    train_hash = _train_seeds(tag, outbox, "hash")
+    train_char = _train_seeds(tag, outbox, "char")
+    h0_train = _seed0_train_row(train_hash)
     return {
         "schema": "n0-board-train-exam-reconcile-v0",
         "official_gate": False,
-        "note": "训练路径为脉冲/类门三数；看板旁路为写字整串相等。数值不可直接比过门。",
-        "train_hash_cross_process": _train_seeds(tag, outbox, "hash"),
-        "train_char_cross_process": _train_seeds(tag, outbox, "char"),
+        "note": (
+            "训练路径为脉冲/类门三数；看板旁路为写字整串相等。数值不可直接比过门。"
+            "哈希 seed0 看板若用阶段一盘，须内存 phase2 hydration（见 load_meta）。"
+        ),
+        "train_hash_cross_process": train_hash,
+        "train_char_cross_process": train_char,
         "board_hash_5seed_mean_exam": None if not hash_board else hash_board.get("mean_exam_exact"),
         "board_char_5seed_mean_exam": None if not char_board else char_board.get("mean_exam_exact"),
         "board_hash_5seed_mean_second10": None if not hash_board else hash_board.get("mean_second10_exam_rate"),
         "board_char_5seed_mean_second10": None if not char_board else char_board.get("mean_second10_exam_rate"),
-        "train_hash_mean_exam_second": _mean_field(_train_seeds(tag, outbox, "hash"), "exam_second"),
-        "train_char_mean_exam_second": _mean_field(_train_seeds(tag, outbox, "char"), "exam_second"),
+        "train_hash_mean_exam_second": _mean_field(train_hash, "exam_second"),
+        "train_char_mean_exam_second": _mean_field(train_char, "exam_second"),
+        "hash_seed0_train_vs_board": {
+            "train_exam_second": None if not h0_train else h0_train.get("exam_second"),
+            "board_exam_hits": None if not hash_seed0_board else hash_seed0_board.get("exam_hits"),
+            "board_exam_split": None if not hash_seed0_board else hash_seed0_board.get("exam_split"),
+            "board_load_meta": None if not hash_seed0_board else hash_seed0_board.get("load_meta"),
+        },
     }
 
 
