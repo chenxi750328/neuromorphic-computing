@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 22:55 **守口·checkpoint 契约补 g3_goal + L0/§3 门 ok**（推进面；G5 hold）。
 - 22:50 **G3·checkpoint 含 goal 断点全对象 + phase1_ckpt 路径**（推进面）。
 - 22:45 **核盘复验 day_regress 全绿 + checkpoint-latest 刷新**（hold：FAST-LIVE false、G5 ping loss）。
 - 22:40 **守口·n0-g3-checkpoint-latest.json 落盘 + day_regress 末步**（推进面）。
