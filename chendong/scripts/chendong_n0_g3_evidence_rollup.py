@@ -301,6 +301,38 @@ def _goal_hash_seed0_breakpoint(
     }
 
 
+def _goal_char_seed0_breakpoint(
+    train_char0: dict | None,
+    breakpoint: dict | None,
+    phase2_verify: dict | None,
+) -> dict | None:
+    """字表臂 seed0 跨进程断点摘要（旁路，文案主断点仍是哈希 seed0）。"""
+    if not train_char0 and not breakpoint:
+        return None
+    knobs = (train_char0 or {}).get("knobs") or {}
+    return {
+        "note": "推进面字表臂断点摘要。不是 FAST-LIVE 过门、不是北极星达成声明。",
+        "phase1_ckpt": knobs.get("phase1_ckpt") or ((breakpoint or {}).get("checkpoint_body")),
+        "breakpoint_confirmed": None if not breakpoint else breakpoint.get("confirmed"),
+        "phase1_only_load": (breakpoint or {}).get("phase1_only_load") if breakpoint else None,
+        "legacy_outbox_no_phase1_ckpt": (breakpoint or {}).get("legacy_outbox_no_phase1_ckpt"),
+        "phase2_verified": None if not phase2_verify else phase2_verify.get("verified"),
+        "phase1_mtime_unchanged": None if not phase2_verify else phase2_verify.get("phase1_mtime_unchanged"),
+        "train_path": {
+            "exam_first": (train_char0 or {}).get("exam_first"),
+            "exam_second": (train_char0 or {}).get("exam_second"),
+            "retest_first": (train_char0 or {}).get("retest_first"),
+            "FAST-LIVE": (train_char0 or {}).get("FAST-LIVE"),
+            "all_six": (train_char0 or {}).get("all_six"),
+        },
+        "goal_breakpoint_ok": bool(
+            breakpoint
+            and breakpoint.get("confirmed") is True
+            and (phase2_verify is None or phase2_verify.get("verified") is True)
+        ),
+    }
+
+
 def _xprocess_breakpoints_ok(
     hash0: dict | None,
     hash12: dict | None,
@@ -599,6 +631,9 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
         ),
         "g3_goal_hash_seed0_breakpoint": _goal_hash_seed0_breakpoint(
             hash0, hash_seed0_bp, hash_seed0_p2v
+        ),
+        "g3_goal_char_seed0_breakpoint": _goal_char_seed0_breakpoint(
+            char0, char_seed0_bp, char_seed0_p2v
         ),
         "g3_growth_metrics_headline": _g3_growth_metrics_headline(growth_metrics),
         "g3_section3_goal_gate_headline": _g3_section3_goal_gate_headline(

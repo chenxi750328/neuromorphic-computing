@@ -40,6 +40,10 @@ def test_checkpoint_script_fast_path_exits_zero():
     goal = payload.get("g3_goal_hash_seed0_breakpoint") or {}
     ckpt = goal.get("phase1_ckpt") or ""
     assert "seed0-e80-spell-hash.pt" in ckpt
+    gchar = payload.get("g3_goal_char_seed0_breakpoint") or {}
+    if gchar.get("goal_breakpoint_ok") is not None:
+        assert payload.get("goal_char_seed0_breakpoint_ok") is True
+        assert "seed0-e80-spell.pt" in (gchar.get("phase1_ckpt") or "")
     assert payload["xprocess_breakpoints_all_confirmed"] is True
     assert payload["spell_train_all_fast_live_false"] is True
     assert payload["g3_hash_5seed_mean_exam"] is not None

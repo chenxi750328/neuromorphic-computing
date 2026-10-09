@@ -22,6 +22,7 @@ rollup = json.loads(
     (root / "chendong/data/outbox/n0-g3-evidence-rollup-${TAG}.json").read_text(encoding="utf-8")
 )
 g = rollup.get("g3_goal_hash_seed0_breakpoint") or {}
+gc = rollup.get("g3_goal_char_seed0_breakpoint") or {}
 matrix = rollup.get("g3_train_vs_board_all_seeds") or {}
 h5 = rollup.get("g3_board_exam20_hash_5seed") or {}
 c5 = rollup.get("g3_board_exam20_char_5seed") or {}
@@ -41,6 +42,8 @@ payload = {
     "official_gate": False,
     "goal_hash_seed0_breakpoint_ok": g.get("goal_breakpoint_ok"),
     "g3_goal_hash_seed0_breakpoint": g,
+    "goal_char_seed0_breakpoint_ok": gc.get("goal_breakpoint_ok"),
+    "g3_goal_char_seed0_breakpoint": gc or None,
     "xprocess_breakpoints_all_confirmed": rollup.get("g3_xprocess_breakpoints_all_confirmed"),
     "train_path": g.get("train_path"),
     "g3_board_exam_seed0": {
