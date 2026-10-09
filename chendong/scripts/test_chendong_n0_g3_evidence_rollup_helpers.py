@@ -1,5 +1,6 @@
 from chendong_n0_g3_evidence_rollup import (
     _board_exam20_seed0_headline,
+    _g3_holdout_third_wording_headline,
     _g3_train_vs_board_all_seeds,
     _g4_day_headline,
     _g4_k1_oldbed_headline,
@@ -42,6 +43,18 @@ def test_g3_train_vs_board_all_seeds_flattens_reconcile():
     assert len(m["hash"]) == 2
     assert m["hash"][0]["board_exam_hits"] == 14
     assert m["hash"][1]["seed"] == 1
+
+
+def test_g3_holdout_headline_merges_three_arms():
+    h = _g3_holdout_third_wording_headline(
+        {"mean": {"third_sheet_hit": 1.2}},
+        {"mean": {"third_sheet_hit": 6.8}},
+        {"mean": {"third_sheet_hit": 10.4}},
+        {"hash_weaker_than_spell1002": [{"fact_id": "f00"}]},
+    )
+    assert h["official_gate"] is False
+    assert h["hash_third_sheet_hit"] == 1.2
+    assert h["n_facts_hash_weaker_than_spell1002"] == 1
 
 
 def test_g4_k1_oldbed_headline_not_official_gate():

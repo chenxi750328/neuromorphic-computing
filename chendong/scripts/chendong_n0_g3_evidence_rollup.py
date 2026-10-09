@@ -159,6 +159,36 @@ def _g4_n0_gate_headline(latest: dict | None, five: dict | None) -> dict | None:
     }
 
 
+def _third_sheet_hit_from_mean(mean_blob: dict | float | None) -> float | None:
+    if mean_blob is None:
+        return None
+    if isinstance(mean_blob, dict):
+        return mean_blob.get("third_sheet_hit")
+    return mean_blob
+
+
+def _g3_holdout_third_wording_headline(
+    hold5_hash: dict | None,
+    hold5_char_xp: dict | None,
+    hold5_spell: dict | None,
+    hold_compare: dict | None,
+) -> dict | None:
+    h = _third_sheet_hit_from_mean(hold5_hash.get("mean") if hold5_hash else None)
+    c = _third_sheet_hit_from_mean(hold5_char_xp.get("mean") if hold5_char_xp else None)
+    s = _third_sheet_hit_from_mean(hold5_spell.get("mean") if hold5_spell else None)
+    if h is None and c is None and s is None:
+        return None
+    weaker = (hold_compare or {}).get("hash_weaker_than_spell1002") or []
+    return {
+        "note": "卷外第三种说法 third_sheet_hit（5seed 均值）。与看板 20 考句旁路分报。",
+        "official_gate": False,
+        "hash_third_sheet_hit": h,
+        "char_xprocess_third_sheet_hit": c,
+        "spell1002_third_sheet_hit": s,
+        "n_facts_hash_weaker_than_spell1002": len(weaker) if weaker else None,
+    }
+
+
 def _g4_k1_oldbed_headline(probe: dict | None) -> dict | None:
     if not probe:
         return None
@@ -302,6 +332,9 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
         ),
         "holdout_third_fact_gaps_hash_vs_char_xprocess": (
             hold_compare.get("hash_weaker_than_char_xprocess") if hold_compare else None
+        ),
+        "g3_holdout_third_wording_headline": _g3_holdout_third_wording_headline(
+            hold5_hash, hold5_char_xp, hold5, hold_compare
         ),
         "phase2_surprise": surprise5.get("summary") if surprise5 else None,
         "g4_embed_acc": {

@@ -74,6 +74,11 @@ def test_live_rollup_20261009_when_present():
     assert "char_cross_process" in data
     if data.get("holdout_third_wording_hash"):
         assert data["holdout_third_wording_hash"].get("third_sheet_hit") is not None
+    hold_h = data.get("g3_holdout_third_wording_headline") or {}
+    if hold_h.get("hash_third_sheet_hit") is not None:
+        assert hold_h.get("official_gate") is False
+        raw = data.get("holdout_third_wording_hash") or {}
+        assert hold_h["hash_third_sheet_hit"] == raw.get("third_sheet_hit")
     assert len(data.get("sources") or {}) >= 6
     assert data["hash_cross_process"]["all_fast_live_false"] is True
     if data.get("g4_embed_acc", {}).get("ewc"):
