@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 17:40 **质量·chendong_day_regress.sh**（推进面）。G3 19 passed + G4 acc + rollup 11 sources；G3 哈希 seed0 断点已在盘。
 - 17:32 **G4·字向量 --acc-only 双盘**（推进面）。naive 0.2/0.2/0.2；EWC 0.7/0.4/0.7。证据 n0-embed-acc-20261009-naive.json、-ewc.json。git 8cba30e。
 - 17:35 **质量·G4 embed 日脚本**（推进面）。`chendong_g4_embed_day.sh`：acc-only 双盘刷新 + 单测 1 passed。
 - 17:20 **G4·字向量 EWC 只读复读**（推进面）。already_done，0.7/0.4/0.7，不改权重。证据 n0-embed-ewc-teach-latest.json。
