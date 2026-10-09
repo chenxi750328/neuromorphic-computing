@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 22:40 **守口·n0-g3-checkpoint-latest.json 落盘 + day_regress 末步**（推进面）。
 - 22:35 **守口·checkpoint rollup_meta + 必含键契约单测**（推进面）。
 - 22:30 **G3·checkpoint 含 train_vs_board_all_seeds 矩阵**（推进面 reconcile）。
 - 22:26 **G3·checkpoint 含 board_exam20_seed0_headline**（推进面 20 考句 train vs board）。

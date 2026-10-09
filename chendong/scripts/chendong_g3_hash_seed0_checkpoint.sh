@@ -35,44 +35,45 @@ def _seed0_hits(arm: str):
 
 hh, ht = _seed0_hits("hash")
 ch, ct = _seed0_hits("char")
-print(
-    json.dumps(
-        {
-            "goal_hash_seed0_breakpoint_ok": g.get("goal_breakpoint_ok"),
-            "xprocess_breakpoints_all_confirmed": rollup.get("g3_xprocess_breakpoints_all_confirmed"),
-            "train_path": g.get("train_path"),
-            "g3_board_exam_seed0": {
-                "hash_board_hits": hh,
-                "hash_train_exam_second": ht,
-                "char_board_hits": ch,
-                "char_train_exam_second": ct,
-                "note": "推进面 20 考句 vs 训练三数分报，非 FAST-LIVE",
-            },
-            "g3_board_exam20_seed0_headline": rollup.get("g3_board_exam20_seed0_headline"),
-            "g3_train_vs_board_all_seeds": rollup.get("g3_train_vs_board_all_seeds"),
-            "g3_hash_5seed_mean_exam": h5.get("mean_exam_exact"),
-            "g3_char_5seed_mean_exam": c5.get("mean_exam_exact"),
-            "g3_hash_5seed_from_probes": h5.get("aggregated_from_per_seed_probes"),
-            "g3_char_5seed_from_probes": c5.get("aggregated_from_per_seed_probes"),
-            "spell_train_all_fast_live_false": (
-                (rollup.get("hash_cross_process") or {}).get("all_fast_live_false") is True
-                and (rollup.get("char_cross_process") or {}).get("all_fast_live_false") is True
-            ),
-            "g4_day_headline": rollup.get("g4_day_headline"),
-            "g4_n0_gate_official": rollup.get("g4_n0_gate_headline"),
-            "g4_k1_oldbed": rollup.get("g4_k1_oldbed_headline"),
-            "g4_embed_ewc_5seed": rollup.get("g4_embed_ewc_5seed_headline"),
-            "g3_holdout_third_wording": rollup.get("g3_holdout_third_wording_headline"),
-            "g3_phase2_surprise": rollup.get("g3_phase2_surprise_headline"),
-            "rollup_meta": {
-                "day": rollup.get("day"),
-                "sources_n": len(rollup.get("sources") or {}),
-                "rollup_relpath": f"chendong/data/outbox/n0-g3-evidence-rollup-${TAG}.json",
-                "official_gate": False,
-                "note": "推进面一页证据索引；不含 FAST-LIVE 过门声明",
-            },
-        },
-        ensure_ascii=False,
-    )
-)
+payload = {
+    "schema": "n0-g3-checkpoint-latest",
+    "official_gate": False,
+    "goal_hash_seed0_breakpoint_ok": g.get("goal_breakpoint_ok"),
+    "xprocess_breakpoints_all_confirmed": rollup.get("g3_xprocess_breakpoints_all_confirmed"),
+    "train_path": g.get("train_path"),
+    "g3_board_exam_seed0": {
+        "hash_board_hits": hh,
+        "hash_train_exam_second": ht,
+        "char_board_hits": ch,
+        "char_train_exam_second": ct,
+        "note": "推进面 20 考句 vs 训练三数分报，非 FAST-LIVE",
+    },
+    "g3_board_exam20_seed0_headline": rollup.get("g3_board_exam20_seed0_headline"),
+    "g3_train_vs_board_all_seeds": rollup.get("g3_train_vs_board_all_seeds"),
+    "g3_hash_5seed_mean_exam": h5.get("mean_exam_exact"),
+    "g3_char_5seed_mean_exam": c5.get("mean_exam_exact"),
+    "g3_hash_5seed_from_probes": h5.get("aggregated_from_per_seed_probes"),
+    "g3_char_5seed_from_probes": c5.get("aggregated_from_per_seed_probes"),
+    "spell_train_all_fast_live_false": (
+        (rollup.get("hash_cross_process") or {}).get("all_fast_live_false") is True
+        and (rollup.get("char_cross_process") or {}).get("all_fast_live_false") is True
+    ),
+    "g4_day_headline": rollup.get("g4_day_headline"),
+    "g4_n0_gate_official": rollup.get("g4_n0_gate_headline"),
+    "g4_k1_oldbed": rollup.get("g4_k1_oldbed_headline"),
+    "g4_embed_ewc_5seed": rollup.get("g4_embed_ewc_5seed_headline"),
+    "g3_holdout_third_wording": rollup.get("g3_holdout_third_wording_headline"),
+    "g3_phase2_surprise": rollup.get("g3_phase2_surprise_headline"),
+    "rollup_meta": {
+        "day": rollup.get("day"),
+        "sources_n": len(rollup.get("sources") or {}),
+        "rollup_relpath": f"chendong/data/outbox/n0-g3-evidence-rollup-${TAG}.json",
+        "official_gate": False,
+        "note": "推进面一页证据索引；不含 FAST-LIVE 过门声明",
+    },
+}
+dest = root / "chendong/data/outbox/n0-g3-checkpoint-latest.json"
+dest.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+print(json.dumps(payload, ensure_ascii=False))
+print(json.dumps({"out": str(dest.relative_to(root))}, ensure_ascii=False))
 PY

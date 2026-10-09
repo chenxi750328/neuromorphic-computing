@@ -28,6 +28,11 @@ def test_checkpoint_script_fast_path_exits_zero():
         ln for ln in r.stdout.splitlines() if ln.startswith("{") and "goal_hash_seed0_breakpoint_ok" in ln
     ][-1]
     payload = json.loads(summary)
+    for key in CHECKPOINT_REQUIRED_KEYS:
+        assert key in payload, f"missing checkpoint key {key}"
+    meta = payload["rollup_meta"]
+    assert meta.get("official_gate") is False
+    assert (meta.get("sources_n") or 0) >= 30
     assert payload["goal_hash_seed0_breakpoint_ok"] is True
     assert payload["xprocess_breakpoints_all_confirmed"] is True
     assert payload["spell_train_all_fast_live_false"] is True
@@ -58,6 +63,11 @@ def test_checkpoint_script_fast_path_exits_zero():
     matrix = payload.get("g3_train_vs_board_all_seeds") or {}
     if matrix.get("hash"):
         assert matrix["hash"][0].get("board_exam_hits") is not None
+    latest = root / "chendong/data/outbox/n0-g3-checkpoint-latest.json"
+    assert latest.is_file(), "checkpoint should write n0-g3-checkpoint-latest.json"
+    on_disk = json.loads(latest.read_text(encoding="utf-8"))
+    assert on_disk.get("schema") == "n0-g3-checkpoint-latest"
+    assert on_disk.get("goal_hash_seed0_breakpoint_ok") == payload["goal_hash_seed0_breakpoint_ok"]
 
 
 def test_xprocess_checkpoint_alias_exits_zero():
