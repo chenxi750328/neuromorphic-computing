@@ -164,6 +164,8 @@ def test_live_rollup_20261009_when_present():
         assert data["g3_char_seed34_breakpoint"].get("confirmed") is True
     if data.get("g3_hash_seed0_phase2_verify"):
         assert data["g3_hash_seed0_phase2_verify"].get("verified") is True
+    if data.get("g3_char_seed0_phase2_verify"):
+        assert data["g3_char_seed0_phase2_verify"].get("verified") is True
     gm_h = data.get("g3_growth_metrics_headline") or {}
     if gm_h.get("active_day_count"):
         assert gm_h.get("official_gate") is False

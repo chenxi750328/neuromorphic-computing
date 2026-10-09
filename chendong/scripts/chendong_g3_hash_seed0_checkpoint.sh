@@ -10,6 +10,7 @@ DIR="${ROOT}/chendong/scripts"
 "${PY}" "${DIR}/chendong_n0_char_seed_group_breakpoint_confirm.py"
 if [[ "${1:-}" == "--full-phase2-verify" ]]; then
   "${PY}" "${DIR}/chendong_n0_hash_seed0_phase2_verify.py"
+  "${PY}" "${DIR}/chendong_n0_char_seed0_phase2_verify.py"
 fi
 "${PY}" "${DIR}/chendong_n0_g3_evidence_rollup.py"
 TAG="$(date +%Y%m%d)"
@@ -66,6 +67,7 @@ payload = {
     "g3_holdout_third_wording": rollup.get("g3_holdout_third_wording_headline"),
     "g3_phase2_surprise": rollup.get("g3_phase2_surprise_headline"),
     "g3_hash_seed0_phase2_verify": rollup.get("g3_hash_seed0_phase2_verify"),
+    "g3_char_seed0_phase2_verify": rollup.get("g3_char_seed0_phase2_verify"),
     "g3_growth_metrics_headline": rollup.get("g3_growth_metrics_headline"),
     "g3_section3_goal_gate_official": rollup.get("g3_section3_goal_gate_headline"),
     "rollup_meta": {

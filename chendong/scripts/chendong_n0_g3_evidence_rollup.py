@@ -364,6 +364,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     char_seed12_bp = _load(outbox / f"n0-char-seed12-breakpoint-confirm-{tag}.json")
     char_seed34_bp = _load(outbox / f"n0-char-seed34-breakpoint-confirm-{tag}.json")
     hash_seed0_p2v = _load(outbox / f"n0-hash-seed0-phase2-verify-{tag}.json")
+    char_seed0_p2v = _load(outbox / f"n0-char-seed0-phase2-verify-{tag}.json")
     l0_l1 = _load(outbox / "l0-l1-probe-latest.json")
     growth_metrics_path = root / "chendong/data/growth-metrics.json"
     growth_metrics = _load(growth_metrics_path)
@@ -586,6 +587,16 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             if hash_seed0_p2v
             else None
         ),
+        "g3_char_seed0_phase2_verify": (
+            {
+                "verified": char_seed0_p2v.get("verified"),
+                "scores_match": char_seed0_p2v.get("scores_match"),
+                "recomputed": char_seed0_p2v.get("recomputed"),
+                "phase1_mtime_unchanged": char_seed0_p2v.get("phase1_mtime_unchanged"),
+            }
+            if char_seed0_p2v
+            else None
+        ),
         "g3_goal_hash_seed0_breakpoint": _goal_hash_seed0_breakpoint(
             hash0, hash_seed0_bp, hash_seed0_p2v
         ),
@@ -678,6 +689,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "char_seed12_breakpoint": outbox / f"n0-char-seed12-breakpoint-confirm-{tag}.json",
                 "char_seed34_breakpoint": outbox / f"n0-char-seed34-breakpoint-confirm-{tag}.json",
                 "hash_seed0_phase2_verify": outbox / f"n0-hash-seed0-phase2-verify-{tag}.json",
+                "char_seed0_phase2_verify": outbox / f"n0-char-seed0-phase2-verify-{tag}.json",
                 "l0_l1_probe": outbox / "l0-l1-probe-latest.json",
                 "growth_metrics": growth_metrics_path,
                 "section3_goal_gate": section3_gate_path,

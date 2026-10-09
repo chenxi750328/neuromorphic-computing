@@ -2,6 +2,8 @@
 
 ## 2026-10-09
 
+- 23:48 **G3·char seed0 phase2 verify 脚本+verified**（推进面；sources 39；G5 hold）。
+- 23:44 **loop hold**（快检绿；G5 loss；e66bd88）。
 - 23:42 **G3·phase2 全量复验 verified**（推进面；不写 ckpt；G5 hold）。
 - 23:38 **loop hold**（checkpoint 绿；G5 loss；无新训）。
 - 23:36 **守口 commit 4f77c00**（§3/growth rollup+checkpoint；G5 hold）。
