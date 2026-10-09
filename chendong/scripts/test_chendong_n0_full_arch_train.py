@@ -8,6 +8,7 @@
 - 冻行 + 清动量之后，**一次优化步不得改动冻行权重/偏置**（同一个契约的端到端面）。
 - 冻行的梯度 hook 真把冻行梯度清零、新行梯度保留。
 - `OLD_ROWS` / `EPOCHS` / `LAMBDA_EWC` 是设计稿 §三 钉死的量。
+- 写字路径拆成两个进程后，阶段二只载入存盘，不回放前 10。默认仍是一个进程跑完。
 
 不改任何机制/判据；只加断言。
 """
@@ -139,3 +140,30 @@ def test_pinned_design_constants() -> None:
     assert list(OLD_ROWS) == list(range(0, N_FROZEN))
     assert EPOCHS == 8
     assert LAMBDA_EWC == 100.0
+
+
+def test_answer_phase2_sees_only_the_saved_bundle(tmp_path) -> None:
+    """阶段二只载入存盘。默认仍是一个进程跑完；不回放前 10。"""
+    import inspect
+
+    from chendong_exam_facts import _facts
+    from chendong_n0_full_arch_train import _run_protocol, continue_answer_phase2
+    from s5_vocab import build_vocab
+
+    assert inspect.signature(_run_protocol).parameters["stop_after_phase1"].default is False
+    rows = _facts()
+    vocab = build_vocab([r["teach"] for r in rows])
+    bundle = _run_protocol(
+        0, vocab, rows[:10], rows[10:], "char", epochs=1, stop_after_phase1=True,
+    )
+    assert bundle["phase_done"] == 1
+    ckpt = tmp_path / "phase1.pt"
+    torch.save(bundle, ckpt)
+    del bundle
+    loaded = torch.load(ckpt, map_location="cpu", weights_only=False)
+    out = continue_answer_phase2(loaded, vocab, rows[:10], rows[10:])
+    assert out["replayed_first_ten"] is False
+    assert out["exam_first"] == loaded["exam_first"]
+    assert set(out["six_checks"]) == {
+        "T-INFO", "FAST-LIVE", "NG-LIVE", "WS-LIVE", "CONSOL-LIVE", "LOOP-LIVE", "all_six",
+    }
