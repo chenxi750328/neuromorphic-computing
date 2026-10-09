@@ -3,6 +3,15 @@ import subprocess
 from pathlib import Path
 
 
+CHECKPOINT_REQUIRED_KEYS = (
+    "goal_hash_seed0_breakpoint_ok",
+    "xprocess_breakpoints_all_confirmed",
+    "spell_train_all_fast_live_false",
+    "g4_n0_gate_official",
+    "rollup_meta",
+)
+
+
 def test_checkpoint_script_fast_path_exits_zero():
     root = Path(__file__).resolve().parents[2]
     sh = root / "chendong/scripts/chendong_g3_hash_seed0_checkpoint.sh"

@@ -64,6 +64,13 @@ print(
             "g4_embed_ewc_5seed": rollup.get("g4_embed_ewc_5seed_headline"),
             "g3_holdout_third_wording": rollup.get("g3_holdout_third_wording_headline"),
             "g3_phase2_surprise": rollup.get("g3_phase2_surprise_headline"),
+            "rollup_meta": {
+                "day": rollup.get("day"),
+                "sources_n": len(rollup.get("sources") or {}),
+                "rollup_relpath": f"chendong/data/outbox/n0-g3-evidence-rollup-${TAG}.json",
+                "official_gate": False,
+                "note": "推进面一页证据索引；不含 FAST-LIVE 过门声明",
+            },
         },
         ensure_ascii=False,
     )
