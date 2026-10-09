@@ -90,6 +90,9 @@ def test_live_rollup_20261009_when_present():
     if g4g.get("official_gate"):
         assert g4g.get("latest_ok") is True
         assert g4g.get("five_seed_n_ok") == 5
+    k1 = data.get("g4_k1_oldbed_headline") or {}
+    if k1.get("k1_pass"):
+        assert k1.get("official_gate") is False
     if data.get("g3_board_sheet_hash_seed0"):
         assert data["g3_board_sheet_hash_seed0"].get("hits") is not None
     if data.get("g3_board_sheet_xp_seed0_compare"):

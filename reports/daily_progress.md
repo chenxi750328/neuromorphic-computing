@@ -2,6 +2,8 @@
 
 ## 2026-10-09
 
+- 21:52 **G4·rollup 旧床 k1 5/5 旁证 headline**（推进面，≠ N0 门）。
+- 21:48 **G4·rollup g4_day_headline 含 pack 乙 ann**（推进面）。
 - 21:42 **G4·g4_day 含 pack 甲/乙摘要**（推进面只读 outbox）。
 - 21:35 **核盘 hold + checkpoint 增 char5seed/FAST-LIVE 旗**（hash/char mean 0.61/0.62；all FAST-LIVE false；day_regress 绿）。
 - 21:30 **守口·checkpoint 含 g4_n0_gate_official**（官方门摘要进快检 JSON）。

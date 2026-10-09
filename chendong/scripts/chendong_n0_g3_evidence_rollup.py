@@ -156,6 +156,19 @@ def _g4_n0_gate_headline(latest: dict | None, five: dict | None) -> dict | None:
     }
 
 
+def _g4_k1_oldbed_headline(probe: dict | None) -> dict | None:
+    if not probe:
+        return None
+    runs = probe.get("runs") or []
+    n_pass = sum(1 for r in runs if r.get("k1_pass"))
+    return {
+        "note": "旧床 O34/STDP k1 仿真旁证。不是 N0 整网 G4 门。不烧 PL。",
+        "official_gate": False,
+        "k1_pass": f"{n_pass}/{len(runs)}" if runs else None,
+        "purpose": probe.get("purpose"),
+    }
+
+
 def _goal_hash_seed0_breakpoint(
     train_hash0: dict | None,
     breakpoint: dict | None,
@@ -224,6 +237,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     pack_yi = _load(outbox / "pack-yi-latest.json")
     g4_gate = _load(outbox / "g4-n0-gate-latest.json")
     g4_gate5 = _load(outbox / "g4-n0-gate-5seed.json")
+    g4_k1_probe = _load(outbox / "g4-k1-seed-probe.json")
     board_hash = _load(
         outbox / f"n0-board-sheet-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json"
     )
@@ -295,6 +309,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
         },
         "g4_day_headline": _g4_day_headline(embed_naive, embed_ewc, l0_l1, pack_jia, pack_yi),
         "g4_n0_gate_headline": _g4_n0_gate_headline(g4_gate, g4_gate5),
+        "g4_k1_oldbed_headline": _g4_k1_oldbed_headline(g4_k1_probe),
         "g4_pack_jia": {
             "b_beats_a_on_retest": pack_jia.get("b_beats_a_on_retest") if pack_jia else None,
             "arms": {
@@ -518,6 +533,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "pack_yi": outbox / "pack-yi-latest.json",
                 "g4_n0_gate_latest": outbox / "g4-n0-gate-latest.json",
                 "g4_n0_gate_5seed": outbox / "g4-n0-gate-5seed.json",
+                "g4_k1_seed_probe": outbox / "g4-k1-seed-probe.json",
                 "board_hash_seed0": outbox
                 / f"n0-board-sheet-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json",
                 "board_char_xp_seed0": outbox
