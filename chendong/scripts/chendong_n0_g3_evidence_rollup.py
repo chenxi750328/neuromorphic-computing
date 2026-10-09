@@ -12,6 +12,17 @@ def _load(path: Path) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _embed_acc_triple(blob: dict | None) -> dict | None:
+    if not blob:
+        return None
+    return {
+        "exam_first": blob.get("exam_first"),
+        "exam_second": blob.get("exam_second"),
+        "retest_first": blob.get("retest_first"),
+        "acc_only": blob.get("acc_only"),
+    }
+
+
 def _extract_seeds(blob: dict) -> list[dict]:
     if blob.get("seeds"):
         return list(blob["seeds"])
@@ -44,6 +55,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     hold5_char_xp = _load(outbox / f"n0-holdout-wording-{tag}-5seed-char-xp.json")
     hold_compare = _load(outbox / f"n0-holdout-wording-compare-{tag}.json")
     surprise5 = _load(outbox / f"n0-phase2-surprise-probe-{tag}-5seed.json")
+    embed_naive = _load(outbox / f"n0-embed-acc-{tag}-naive.json")
+    embed_ewc = _load(outbox / f"n0-embed-acc-{tag}-ewc.json")
 
     hash_seeds: list[dict] = []
     char_seeds: list[dict] = []
@@ -82,6 +95,12 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             hold_compare.get("hash_weaker_than_char_xprocess") if hold_compare else None
         ),
         "phase2_surprise": surprise5.get("summary") if surprise5 else None,
+        "g4_embed_acc": {
+            "object": "N0-embed",
+            "note": "字向量旁路只读考试，不是整网 spell 官方门",
+            "naive": _embed_acc_triple(embed_naive),
+            "ewc": _embed_acc_triple(embed_ewc),
+        },
         "sources": {
             k: str(v.relative_to(root))
             for k, v in {
@@ -96,6 +115,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "holdout5_char_xp": outbox / f"n0-holdout-wording-{tag}-5seed-char-xp.json",
                 "holdout_compare": outbox / f"n0-holdout-wording-compare-{tag}.json",
                 "surprise5": outbox / f"n0-phase2-surprise-probe-{tag}-5seed.json",
+                "embed_acc_naive": outbox / f"n0-embed-acc-{tag}-naive.json",
+                "embed_acc_ewc": outbox / f"n0-embed-acc-{tag}-ewc.json",
             }.items()
             if v.is_file()
         },
