@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 17:40 **G3·看板旁路哈希 seed0 盘**（推进面）。5 问 2/2 卷上命中；卷外仍坍缩写 12。证据 n0-board-sheet-probe-20261009-…-spell-hash.json；rollup sources 17。
 - 17:36 **守口·day_regress + rollup 15 sources**（推进面）。20+1 pytest；5c0e66b 挂包甲乙；FAST-LIVE 仍 false；板 ping 不通。
 - 18:00 **rollup 挂包甲乙摘要**（推进面）。sources 15；day_regress 全绿。
 - 17:55 **日回归链补 compare 刷新**（推进面）。rollup 13 sources。

@@ -59,6 +59,10 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     embed_ewc = _load(outbox / f"n0-embed-acc-{tag}-ewc.json")
     pack_jia = _load(outbox / "pack-jia-latest.json")
     pack_yi = _load(outbox / "pack-yi-latest.json")
+    board_hash = _load(
+        outbox / f"n0-board-sheet-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json"
+    )
+    board_month = _load(outbox / f"n0-board-month-collapse-{tag}.json")
 
     hash_seeds: list[dict] = []
     char_seeds: list[dict] = []
@@ -119,6 +123,14 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             "ann": (pack_yi or {}).get("ann"),
             "after_convert": (pack_yi or {}).get("after_convert"),
         } if pack_yi else None,
+        "g3_board_sheet_hash_seed0": board_hash.get("summary") if board_hash else None,
+        "g3_board_month_spell_default": {
+            "checkpoint": board_month.get("checkpoint"),
+            "summary": {
+                "hits": sum(1 for a in (board_month.get("asks") or []) if a.get("hit")),
+                "n_asks": len(board_month.get("asks") or []),
+            },
+        } if board_month else None,
         "sources": {
             k: str(v.relative_to(root))
             for k, v in {
@@ -137,6 +149,9 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "embed_acc_ewc": outbox / f"n0-embed-acc-{tag}-ewc.json",
                 "pack_jia": outbox / "pack-jia-latest.json",
                 "pack_yi": outbox / "pack-yi-latest.json",
+                "board_hash_seed0": outbox
+                / f"n0-board-sheet-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json",
+                "board_month": outbox / f"n0-board-month-collapse-{tag}.json",
             }.items()
             if v.is_file()
         },

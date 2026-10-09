@@ -74,3 +74,5 @@ def test_live_rollup_20261009_when_present():
         assert data["g4_embed_acc"]["ewc"].get("exam_first") is not None
     if data.get("g4_pack_jia"):
         assert data["g4_pack_jia"].get("b_beats_a_on_retest") is False
+    if data.get("g3_board_sheet_hash_seed0"):
+        assert data["g3_board_sheet_hash_seed0"].get("hits") is not None
