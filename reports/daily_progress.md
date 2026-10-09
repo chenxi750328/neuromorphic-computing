@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 21:05 **G3·rollup 全种子 train vs board 矩阵 + G4 日链入分支**（推进面）。54 passed；day_regress 绿。
 - 20:52 **G3·seed3/4 看板考句 + reconcile seed34**（推进面）。hash 11+13/20 char 14+12/20；53 passed。
 - 20:12 **G3·seed1/2 看板考句 vs 训练并排**（推进面）。hash/char 11+12/20；reconcile seed12 字段；52 passed。
 - 19:54 **G4·日链 + rollup `g4_day_headline`**（推进面）。`chendong_g4_day.sh`；embed EWC 0.7/0.4/0.7 + L0 0.7；g3 束 51 passed；day_regress 全绿 sources 32。
