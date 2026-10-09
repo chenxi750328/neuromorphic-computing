@@ -58,10 +58,12 @@ def test_g4_day_headline_merges_embed_and_l0():
         {"exam_first": 0.7, "exam_second": 0.4, "retest_first": 0.7, "acc_only": True, "weight_changed_this_process": False},
         {"arms": {"L0": [{"exam_first": 0.7}], "L1": [{"exam_first": 0.1}]}},
         {"b_beats_a_on_retest": False},
+        {"ann": {"exam_second": 0.2}, "ok": True},
     )
     assert h["embed_acc"]["ewc"]["exam_second"] == 0.4
     assert h["l0_l1_seed0"]["L0"]["exam_first"] == 0.7
     assert h["pack_jia_b_beats_a_on_retest"] is False
+    assert h["pack_yi_ann_exam_second"] == 0.2
 
 
 def test_goal_hash_seed0_breakpoint_ok():

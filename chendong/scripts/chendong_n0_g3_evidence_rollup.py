@@ -108,6 +108,7 @@ def _g4_day_headline(
     embed_ewc: dict | None,
     l0_l1: dict | None,
     pack_jia: dict | None,
+    pack_yi: dict | None,
 ) -> dict | None:
     if not embed_ewc and not l0_l1:
         return None
@@ -123,6 +124,7 @@ def _g4_day_headline(
             "L1": (l0.get("L1") or [{}])[0] if l0.get("L1") else None,
         },
         "pack_jia_b_beats_a_on_retest": pack_jia.get("b_beats_a_on_retest") if pack_jia else None,
+        "pack_yi_ann_exam_second": (pack_yi or {}).get("ann", {}).get("exam_second") if pack_yi else None,
     }
 
 
@@ -291,7 +293,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             "naive": _embed_acc_triple(embed_naive),
             "ewc": _embed_acc_triple(embed_ewc),
         },
-        "g4_day_headline": _g4_day_headline(embed_naive, embed_ewc, l0_l1, pack_jia),
+        "g4_day_headline": _g4_day_headline(embed_naive, embed_ewc, l0_l1, pack_jia, pack_yi),
         "g4_n0_gate_headline": _g4_n0_gate_headline(g4_gate, g4_gate5),
         "g4_pack_jia": {
             "b_beats_a_on_retest": pack_jia.get("b_beats_a_on_retest") if pack_jia else None,
