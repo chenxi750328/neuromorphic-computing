@@ -117,6 +117,10 @@ def test_live_rollup_20261009_when_present():
         assert split["hash"].get("second10_hits") is not None
     if data.get("g3_xprocess_breakpoints_all_confirmed") is not None:
         assert data["g3_xprocess_breakpoints_all_confirmed"] is True
+    goal = data.get("g3_goal_hash_seed0_breakpoint") or {}
+    if goal.get("goal_breakpoint_ok") is not None:
+        assert goal["goal_breakpoint_ok"] is True
+        assert goal["train_path"].get("exam_second") is not None
     head = data.get("g3_board_exam20_seed0_headline") or {}
     if head.get("train_path"):
         assert head["train_path"].get("hash_exam_second") is not None

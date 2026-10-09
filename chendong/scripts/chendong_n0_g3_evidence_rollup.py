@@ -67,6 +67,37 @@ def _board_exam20_seed0_headline(
     }
 
 
+def _goal_hash_seed0_breakpoint(
+    train_hash0: dict | None,
+    breakpoint: dict | None,
+    phase2_verify: dict | None,
+) -> dict | None:
+    """全景§3 文案断点：哈希 seed0 只载入阶段一盘、continue_answer_phase2（机读摘要）。"""
+    if not train_hash0 and not breakpoint:
+        return None
+    knobs = (train_hash0 or {}).get("knobs") or {}
+    return {
+        "note": "推进面文案断点摘要。不是 FAST-LIVE 过门、不是北极星达成声明。",
+        "phase1_ckpt": knobs.get("phase1_ckpt") or ((breakpoint or {}).get("checkpoint_body")),
+        "breakpoint_confirmed": None if not breakpoint else breakpoint.get("confirmed"),
+        "phase1_only_load": (breakpoint or {}).get("phase1_only_load") if breakpoint else None,
+        "phase2_verified": None if not phase2_verify else phase2_verify.get("verified"),
+        "phase1_mtime_unchanged": None if not phase2_verify else phase2_verify.get("phase1_mtime_unchanged"),
+        "train_path": {
+            "exam_first": (train_hash0 or {}).get("exam_first"),
+            "exam_second": (train_hash0 or {}).get("exam_second"),
+            "retest_first": (train_hash0 or {}).get("retest_first"),
+            "FAST-LIVE": (train_hash0 or {}).get("FAST-LIVE"),
+            "all_six": (train_hash0 or {}).get("all_six"),
+        },
+        "goal_breakpoint_ok": bool(
+            breakpoint
+            and breakpoint.get("confirmed") is True
+            and (phase2_verify is None or phase2_verify.get("verified") is True)
+        ),
+    }
+
+
 def _xprocess_breakpoints_ok(
     hash0: dict | None,
     hash12: dict | None,
@@ -304,6 +335,9 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             }
             if hash_seed0_p2v
             else None
+        ),
+        "g3_goal_hash_seed0_breakpoint": _goal_hash_seed0_breakpoint(
+            hash0, hash_seed0_bp, hash_seed0_p2v
         ),
         "g3_board_exam20_hash_5seed": (
             {

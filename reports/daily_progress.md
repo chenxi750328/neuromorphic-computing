@@ -2,6 +2,9 @@
 
 ## 2026-10-09
 
+- 19:38 **G3·goal 哈希 seed0 文案断点 rollup 摘要**（推进面）。`goal_breakpoint_ok=true`；0.9/0.8/0.6；50 passed。
+- 19:34 **G3·字表 seed0 断点 phase1_ckpt 语义**（推进面）。legacy outbox 仍 confirmed；phase2_verify 仍 true；49 passed。
+- 19:30 **守口·day_regress 全链 + xprocess_checkpoint 别名**（推进面）。g3 48；daily_progress 同步。
 - 19:26 **G3·rollup 20 考句 headline + 跨进程断点总闸**（推进面）。`g3_xprocess_breakpoints_all_confirmed=true`；headline 训练 0.8/0.6 vs 看板 14/13；47 passed。
 - 19:22 **G3·seed0 compare 与 probe 对齐**（推进面）。char 0.65 hash 0.7；split 7+6 vs 6+8；board_refresh 补 seed0 双 probe。
 - 19:18 **G3·字表 seed0 train vs board 并排**（推进面）。训练 0.6 vs 看板 13/20（7+6）；reconcile `char_seed0_train_vs_board`。
