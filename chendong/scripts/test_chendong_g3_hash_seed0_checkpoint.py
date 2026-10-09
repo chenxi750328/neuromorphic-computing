@@ -35,7 +35,7 @@ def test_checkpoint_script_fast_path_exits_zero():
         assert key in payload, f"missing checkpoint key {key}"
     meta = payload["rollup_meta"]
     assert meta.get("official_gate") is False
-    assert (meta.get("sources_n") or 0) >= 38
+    assert (meta.get("sources_n") or 0) >= 39
     assert payload["goal_hash_seed0_breakpoint_ok"] is True
     goal = payload.get("g3_goal_hash_seed0_breakpoint") or {}
     ckpt = goal.get("phase1_ckpt") or ""
@@ -82,6 +82,10 @@ def test_checkpoint_script_fast_path_exits_zero():
     p2v = payload.get("g3_hash_seed0_phase2_verify") or {}
     assert p2v.get("verified") is True
     assert p2v.get("scores_match") is True
+    cp2 = payload.get("g3_char_seed0_phase2_verify") or {}
+    if cp2:
+        assert cp2.get("verified") is True
+        assert cp2.get("scores_match") is True
     s3 = payload.get("g3_section3_goal_gate_official") or {}
     if s3.get("official_gate"):
         assert s3.get("ok") is True
