@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# 当日 G3 推进面探针/rollup 单测束（不跑训练、不上板）。
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+PY="${ROOT}/.venv/bin/python"
+cd "${ROOT}/chendong/scripts"
+exec "${PY}" -m pytest \
+  test_chendong_n0_g3_evidence_rollup.py \
+  test_chendong_n0_holdout_wording_probe.py \
+  test_chendong_n0_holdout_wording_compare.py \
+  test_chendong_n0_phase2_surprise_probe.py \
+  test_chendong_n0_answer_train.py \
+  -q "$@"
