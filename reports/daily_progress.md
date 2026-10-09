@@ -2,6 +2,8 @@
 
 ## 2026-10-09
 
+- 23:42 **G3·phase2 全量复验 verified**（推进面；不写 ckpt；G5 hold）。
+- 23:38 **loop hold**（checkpoint 绿；G5 loss；无新训）。
 - 23:36 **守口 commit 4f77c00**（§3/growth rollup+checkpoint；G5 hold）。
 - 23:34 **loop hold**（checkpoint 刷新；§3/G4 官方门 ok；FAST-LIVE false；G5 loss）。
 - 23:32 **守口·test_chendong_day_regress 日链顺序**（64 passed；G5 hold）。
