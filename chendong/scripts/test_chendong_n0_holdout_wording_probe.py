@@ -1,5 +1,5 @@
 from chendong_exam_facts import _facts
-from chendong_n0_holdout_wording_probe import COMPOSE, THIRDS, hash_ckpt, spell_ckpt
+from chendong_n0_holdout_wording_probe import COMPOSE, THIRDS, char_xprocess_ckpt, hash_ckpt, spell_ckpt
 
 
 def test_thirds_cover_every_fact_once_and_never_reuse_sheet_sentences():
@@ -22,3 +22,7 @@ def test_spell_ckpt_uses_approved_knob_suffix():
 
 def test_hash_ckpt_points_at_persistent_cross_process_body():
     assert hash_ckpt(2) == "n0-answer-persistent-20261009-seed2-e80-spell-hash.pt"
+
+
+def test_char_xprocess_ckpt_same_day_as_hash():
+    assert char_xprocess_ckpt(1) == "n0-answer-persistent-20261009-seed1-e80-spell.pt"

@@ -73,9 +73,15 @@ def hash_ckpt(seed: int, tag: str = "20261009") -> str:
     return f"n0-answer-persistent-{tag}-seed{seed}-e80-spell-hash.pt"
 
 
+def char_xprocess_ckpt(seed: int, tag: str = "20261009") -> str:
+    return f"n0-answer-persistent-{tag}-seed{seed}-e80-spell.pt"
+
+
 def ckpt_for(seed: int, arm: str = "char", tag: str = "20261009") -> str:
     if arm == "hash":
         return hash_ckpt(seed, tag=tag)
+    if arm in ("char_xp", "char_xprocess"):
+        return char_xprocess_ckpt(seed, tag=tag)
     return spell_ckpt(seed)
 
 
@@ -196,10 +202,12 @@ def main() -> None:
         results = [probe(seed, ckpt_for(seed, arm=arm, tag=tag)) for seed in seeds]
         n = len(results)
         arm_note = {
-            "char": "只读已批写字旋钮字表盘",
+            "char": "只读已批写字旋钮字表盘（10-02 单进程门形）",
+            "char_xp": f"只读已批写字旋钮字表跨进程盘（tag={tag}）",
+            "char_xprocess": f"只读已批写字旋钮字表跨进程盘（tag={tag}）",
             "hash": f"只读已批写字旋钮哈希臂跨进程盘（tag={tag}）",
         }.get(arm, f"arm={arm}")
-        suffix = "-hash" if arm == "hash" else ""
+        suffix = {"hash": "-hash", "char_xp": "-char-xp", "char_xprocess": "-char-xp"}.get(arm, "")
         payload = {
             "schema": f"n0-holdout-wording-20261009-5seed{suffix}",
             "official_gate": False,
