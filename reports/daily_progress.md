@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 22:45 **核盘复验 day_regress 全绿 + checkpoint-latest 刷新**（hold：FAST-LIVE false、G5 ping loss）。
 - 22:40 **守口·n0-g3-checkpoint-latest.json 落盘 + day_regress 末步**（推进面）。
 - 22:35 **守口·checkpoint rollup_meta + 必含键契约单测**（推进面）。
 - 22:30 **G3·checkpoint 含 train_vs_board_all_seeds 矩阵**（推进面 reconcile）。
