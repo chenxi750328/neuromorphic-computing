@@ -2,6 +2,9 @@
 
 ## 2026-10-09
 
+- 17:36 **守口·day_regress + rollup 15 sources**（推进面）。20+1 pytest；5c0e66b 挂包甲乙；FAST-LIVE 仍 false；板 ping 不通。
+- 18:00 **rollup 挂包甲乙摘要**（推进面）。sources 15；day_regress 全绿。
+- 17:55 **日回归链补 compare 刷新**（推进面）。rollup 13 sources。
 - 17:45 **G3 rollup 挂 g4_embed_acc**（推进面）。sources 13；2051ba9。
 - 17:40 **质量·chendong_day_regress.sh**（推进面）。G3 19 passed + G4 acc + rollup 11 sources；G3 哈希 seed0 断点已在盘。
 - 17:32 **G4·字向量 --acc-only 双盘**（推进面）。naive 0.2/0.2/0.2；EWC 0.7/0.4/0.7。证据 n0-embed-acc-20261009-naive.json、-ewc.json。git 8cba30e。
