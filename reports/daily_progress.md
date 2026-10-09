@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 21:30 **守口·checkpoint 含 g4_n0_gate_official**（官方门摘要进快检 JSON）。
 - 21:26 **G4·rollup 官方 N0 门 headline 分报**（官方门 5/5 ok；≠ spell FAST-LIVE）。57 passed。
 - 21:22 **守口·checkpoint + g4_day 末行 JSON 摘要**（推进面）。hash 14/13 board；g4 ewc 0.7/0.4/0.7。
 - 21:18 **守口·day_regress 前置 5seed 汇总**（推进面）。56 passed。
