@@ -13,6 +13,18 @@ def build_compare(char_blob: dict, hash_blob: dict) -> dict:
     char_only = []
     hash_only = []
     both_wrong = []
+    both_miss_detail: list[dict] = []
+
+    def _row_detail(fid: str) -> dict:
+        c = char_by.get(fid, {})
+        h = hash_by.get(fid, {})
+        return {
+            "fact_id": fid,
+            "gold": c.get("gold") or h.get("gold"),
+            "char_spelled": c.get("spelled"),
+            "hash_spelled": h.get("spelled"),
+        }
+
     for fid in fids:
         ce = char_by.get(fid, {}).get("exact")
         he = hash_by.get(fid, {}).get("exact")
@@ -22,6 +34,7 @@ def build_compare(char_blob: dict, hash_blob: dict) -> dict:
             hash_only.append(fid)
         elif ce is False and he is False:
             both_wrong.append(fid)
+            both_miss_detail.append(_row_detail(fid))
     return {
         "schema": "n0-board-exam-compare-v0",
         "official_gate": False,
@@ -32,6 +45,7 @@ def build_compare(char_blob: dict, hash_blob: dict) -> dict:
         "both_miss_exam": both_wrong,
         "n_char_only": len(char_only),
         "n_hash_only": len(hash_only),
+        "both_miss_detail": both_miss_detail,
     }
 
 
