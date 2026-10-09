@@ -1,3 +1,4 @@
+import json
 import subprocess
 from pathlib import Path
 
@@ -14,6 +15,18 @@ def test_checkpoint_script_fast_path_exits_zero():
     assert "g3_board_exam_seed0" in r.stdout
     assert "g3_hash_5seed_mean_exam" in r.stdout
     assert "g4_n0_gate_official" in r.stdout
+    summary = [
+        ln for ln in r.stdout.splitlines() if ln.startswith("{") and "goal_hash_seed0_breakpoint_ok" in ln
+    ][-1]
+    payload = json.loads(summary)
+    assert payload["goal_hash_seed0_breakpoint_ok"] is True
+    assert payload["xprocess_breakpoints_all_confirmed"] is True
+    assert payload["spell_train_all_fast_live_false"] is True
+    assert payload["g3_hash_5seed_mean_exam"] is not None
+    assert payload["g3_char_5seed_mean_exam"] is not None
+    gate = payload.get("g4_n0_gate_official") or {}
+    assert gate.get("latest_ok") is True
+    assert gate.get("five_seed_n_ok") == 5
 
 
 def test_xprocess_checkpoint_alias_exits_zero():
