@@ -42,6 +42,10 @@ def test_checkpoint_script_fast_path_exits_zero():
     if e5.get("exam_second_mean") is not None:
         assert e5.get("official_gate") is False
         assert e5.get("frozen_all") is True
+    head = payload.get("g3_board_exam20_seed0_headline") or {}
+    if head.get("board_bypass"):
+        assert head["board_bypass"].get("hash_exam_hits") is not None
+        assert head["train_path"].get("hash_exam_second") is not None
 
 
 def test_xprocess_checkpoint_alias_exits_zero():

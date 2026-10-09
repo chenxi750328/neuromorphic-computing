@@ -48,6 +48,7 @@ print(
                 "char_train_exam_second": ct,
                 "note": "推进面 20 考句 vs 训练三数分报，非 FAST-LIVE",
             },
+            "g3_board_exam20_seed0_headline": rollup.get("g3_board_exam20_seed0_headline"),
             "g3_hash_5seed_mean_exam": h5.get("mean_exam_exact"),
             "g3_char_5seed_mean_exam": c5.get("mean_exam_exact"),
             "g3_hash_5seed_from_probes": h5.get("aggregated_from_per_seed_probes"),
