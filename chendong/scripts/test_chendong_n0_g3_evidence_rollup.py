@@ -89,3 +89,5 @@ def test_live_rollup_20261009_when_present():
     cmp_ = (data.get("g3_board_exam20_xp_compare") or {})
     if cmp_.get("exam_split_seed0"):
         assert cmp_["exam_split_seed0"]["hash"]["second10_hits"] is not None
+    if data.get("g3_hash_seed0_breakpoint"):
+        assert data["g3_hash_seed0_breakpoint"].get("confirmed") is True

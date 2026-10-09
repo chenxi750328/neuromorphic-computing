@@ -55,7 +55,18 @@ def build_payload(tag: str, root: Path) -> dict:
         "train_char_cross_process": _train_seeds(tag, outbox, "char"),
         "board_hash_5seed_mean_exam": None if not hash_board else hash_board.get("mean_exam_exact"),
         "board_char_5seed_mean_exam": None if not char_board else char_board.get("mean_exam_exact"),
+        "board_hash_5seed_mean_second10": None if not hash_board else hash_board.get("mean_second10_exam_rate"),
+        "board_char_5seed_mean_second10": None if not char_board else char_board.get("mean_second10_exam_rate"),
+        "train_hash_mean_exam_second": _mean_field(_train_seeds(tag, outbox, "hash"), "exam_second"),
+        "train_char_mean_exam_second": _mean_field(_train_seeds(tag, outbox, "char"), "exam_second"),
     }
+
+
+def _mean_field(rows: list[dict], key: str) -> float | None:
+    vals = [r[key] for r in rows if r.get(key) is not None]
+    if not vals:
+        return None
+    return round(sum(vals) / len(vals), 4)
 
 
 def main() -> None:

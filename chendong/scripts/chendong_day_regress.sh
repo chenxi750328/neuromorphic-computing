@@ -4,6 +4,7 @@ set -euo pipefail
 DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "${DIR}/../.." && pwd)"
 bash "${DIR}/chendong_g3_day_regress.sh"
+"${ROOT}/.venv/bin/python" "${DIR}/chendong_n0_hash_seed0_breakpoint_confirm.py"
 bash "${DIR}/chendong_g4_embed_day.sh"
 bash "${DIR}/chendong_g4_l0_l1_day.sh"
 "${ROOT}/.venv/bin/python" "${DIR}/chendong_n0_holdout_wording_compare.py"

@@ -76,6 +76,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     board_exam_hash5 = _load(outbox / f"n0-board-exam-probe-{tag}-hash-5seed.json")
     board_exam_char5 = _load(outbox / f"n0-board-exam-probe-{tag}-char-5seed.json")
     board_train_reconcile = _load(outbox / f"n0-board-train-exam-reconcile-{tag}.json")
+    hash_seed0_bp = _load(outbox / f"n0-hash-seed0-breakpoint-confirm-{tag}.json")
     l0_l1 = _load(outbox / "l0-l1-probe-latest.json")
 
     hash_seeds: list[dict] = []
@@ -181,6 +182,15 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             else None
         ),
         "g3_board_train_vs_board_note": board_train_reconcile if board_train_reconcile else None,
+        "g3_hash_seed0_breakpoint": (
+            {
+                "confirmed": hash_seed0_bp.get("confirmed"),
+                "exam_second_train_path": hash_seed0_bp.get("exam_second"),
+                "FAST-LIVE": hash_seed0_bp.get("FAST-LIVE"),
+            }
+            if hash_seed0_bp
+            else None
+        ),
         "g3_board_exam20_hash_5seed": (
             {
                 "mean_exam_exact": board_exam_hash5.get("mean_exam_exact"),
@@ -240,6 +250,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "board_exam_hash5": outbox / f"n0-board-exam-probe-{tag}-hash-5seed.json",
                 "board_exam_char5": outbox / f"n0-board-exam-probe-{tag}-char-5seed.json",
                 "board_train_reconcile": outbox / f"n0-board-train-exam-reconcile-{tag}.json",
+                "hash_seed0_breakpoint": outbox / f"n0-hash-seed0-breakpoint-confirm-{tag}.json",
                 "l0_l1_probe": outbox / "l0-l1-probe-latest.json",
             }.items()
             if v.is_file()
