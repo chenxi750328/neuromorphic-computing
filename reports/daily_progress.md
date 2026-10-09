@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 17:58 **G3·看板考句前10/后10 拆分**（推进面）。char 10+0/10；hash 9+0/10 旁路。
 - 17:57 **G3·字表五种子旁路 + train/board reconcile**（推进面）。char mean 0.49；rollup sources 25。
 - 17:55 **G3·哈希五种子 20 考句旁路**（推进面）。mean exam 0.47；证据 hash-5seed.json；rollup sources 23。
 - 17:52 **质量·G4 L0/L1 进 day_regress**（推进面）。compare 补 both_miss_detail；f59267c。

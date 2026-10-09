@@ -6,11 +6,13 @@ def test_build_fiveseed_monkeypatch(monkeypatch):
 
     def fake_build(ckpt, seed=0):
         calls.append(seed)
+        rows = [{"label": i, "exact": i < 9} for i in range(20)]
         return {
             "exam_exact": 0.4 + seed * 0.1,
             "teach_exact": 0.3,
             "exam_hits": 8,
             "teach_hits": 6,
+            "exam_rows": rows,
         }
 
     monkeypatch.setattr("chendong_n0_board_exam_hash5seed.build_payload", fake_build)

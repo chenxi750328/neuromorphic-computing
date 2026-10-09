@@ -8,6 +8,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import chendong_n0_board_ask as board_ask
+from chendong_n0_board_exam_compare import _exam_split
 from chendong_n0_board_exam_probe import build_payload
 
 
@@ -25,9 +26,15 @@ def build_fiveseed(tag: str, seeds: tuple[int, ...] = (0, 1, 2, 3, 4)) -> dict:
                 "teach_exact": blob["teach_exact"],
                 "exam_hits": blob["exam_hits"],
                 "teach_hits": blob["teach_hits"],
+                "exam_split": _exam_split(blob["exam_rows"]),
             }
         )
     exam_rates = [x["exam_exact"] for x in summaries]
+    second_rates = [
+        x["exam_split"]["second10_rate"]
+        for x in summaries
+        if x.get("exam_split", {}).get("second10_rate") is not None
+    ]
     teach_rates = [x["teach_exact"] for x in summaries]
     return {
         "schema": "n0-board-exam-probe-hash-5seed-v0",
@@ -39,6 +46,7 @@ def build_fiveseed(tag: str, seeds: tuple[int, ...] = (0, 1, 2, 3, 4)) -> dict:
         "seeds": summaries,
         "mean_exam_exact": round(statistics.mean(exam_rates), 4) if exam_rates else None,
         "mean_teach_exact": round(statistics.mean(teach_rates), 4) if teach_rates else None,
+        "mean_second10_exam_rate": round(statistics.mean(second_rates), 4) if second_rates else None,
         "logged_at": datetime.now(timezone.utc).astimezone().isoformat(),
     }
 

@@ -174,6 +174,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             {
                 "mean_exam_exact": board_exam_char5.get("mean_exam_exact"),
                 "mean_teach_exact": board_exam_char5.get("mean_teach_exact"),
+                "mean_second10_exam_rate": board_exam_char5.get("mean_second10_exam_rate"),
                 "seeds": board_exam_char5.get("seeds"),
             }
             if board_exam_char5
@@ -184,6 +185,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             {
                 "mean_exam_exact": board_exam_hash5.get("mean_exam_exact"),
                 "mean_teach_exact": board_exam_hash5.get("mean_teach_exact"),
+                "mean_second10_exam_rate": board_exam_hash5.get("mean_second10_exam_rate"),
                 "seeds": board_exam_hash5.get("seeds"),
             }
             if board_exam_hash5
