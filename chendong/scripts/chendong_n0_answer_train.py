@@ -22,27 +22,47 @@ from s5_vocab import build_vocab
 OLD = DATA / "body" / "n0-full-arch-rerun-20260929-seed0-char.pt"
 
 
-def main() -> None:
-    epochs = int(sys.argv[1]) if len(sys.argv) > 1 else 40
-    suffix = sys.argv[2] if len(sys.argv) > 2 else ""
-    seed = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+def parse_spell_suffix(suffix: str) -> dict:
+    """把检查点后缀译成写字旋钮。与 main 原来的内联解析同一套规则。"""
     m_ctr = re.search(r"-ctr(\d+\.\d+)", suffix)
     if m_ctr:
         contrast_w = float(m_ctr.group(1))
     else:
         contrast_w = float(os.environ.get("NEURO_CONTRAST_W", "1.0")) if "-ctr" in suffix else 0.0
     m_mrg = re.search(r"-mrg([0-9.]+)", suffix)
-    contrast_margin = float(m_mrg.group(1)) if m_mrg else 0.0
     m_idfp = re.search(r"-idfp([0-9.]+)", suffix)
-    idf_pow = float(m_idfp.group(1)) if m_idfp else 1.0
-    front = "hash" if "-hash" in suffix else ("charmix" if "-charmix" in suffix else "char")
-    slot_extra = "-slot" in suffix
     m_slotk = re.search(r"-slotk(\d+)", suffix)
-    slot_k = int(m_slotk.group(1)) if m_slotk else 1
     m_ctrtau = re.search(r"-ctrtau([0-9.]+)", suffix)
-    contrast_tau = float(m_ctrtau.group(1)) if m_ctrtau else 0.07
-    contrast_level = "spike" if "-ctrspk" in suffix else "current"
-    contrast_stage2 = "-ctr2" in suffix
+    return {
+        "class_weighted": "-w" in suffix,
+        "extra_dim": 64 if "-aux" in suffix else 0,
+        "aux_detach": "-auxd" in suffix,
+        "contrast_w": contrast_w,
+        "contrast_margin": float(m_mrg.group(1)) if m_mrg else 0.0,
+        "contrast_tau": float(m_ctrtau.group(1)) if m_ctrtau else 0.07,
+        "contrast_level": "spike" if "-ctrspk" in suffix else "current",
+        "contrast_stage2": "-ctr2" in suffix,
+        "idf_pow": float(m_idfp.group(1)) if m_idfp else 1.0,
+        "front": "hash" if "-hash" in suffix else ("charmix" if "-charmix" in suffix else "char"),
+        "slot_extra": "-slot" in suffix,
+        "slot_k": int(m_slotk.group(1)) if m_slotk else 1,
+    }
+
+
+def main() -> None:
+    epochs = int(sys.argv[1]) if len(sys.argv) > 1 else 40
+    suffix = sys.argv[2] if len(sys.argv) > 2 else ""
+    seed = int(sys.argv[3]) if len(sys.argv) > 3 else 0
+    knobs = parse_spell_suffix(suffix)
+    contrast_w = knobs["contrast_w"]
+    contrast_margin = knobs["contrast_margin"]
+    idf_pow = knobs["idf_pow"]
+    front = knobs["front"]
+    slot_extra = knobs["slot_extra"]
+    slot_k = knobs["slot_k"]
+    contrast_tau = knobs["contrast_tau"]
+    contrast_level = knobs["contrast_level"]
+    contrast_stage2 = knobs["contrast_stage2"]
     tag = f"n0-answer-spell-20261002-seed{seed}-e{epochs}{suffix}"
     new = DATA / "body" / f"{tag}.pt"
     report = OUTBOX / f"{tag}.json"
@@ -52,8 +72,8 @@ def main() -> None:
     vocab = build_vocab([r["teach"] for r in rows])
     trained = _run_protocol(
         seed, vocab, first, second, front, keep_state=True, epochs=epochs,
-        class_weighted="-w" in suffix, extra_dim=64 if "-aux" in suffix else 0,
-        aux_detach="-auxd" in suffix,
+        class_weighted=knobs["class_weighted"], extra_dim=knobs["extra_dim"],
+        aux_detach=knobs["aux_detach"],
         contrast_w=contrast_w,
         contrast_margin=contrast_margin,
         contrast_tau=contrast_tau,
