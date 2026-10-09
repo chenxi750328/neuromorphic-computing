@@ -76,3 +76,5 @@ def test_live_rollup_20261009_when_present():
         assert data["g4_pack_jia"].get("b_beats_a_on_retest") is False
     if data.get("g3_board_sheet_hash_seed0"):
         assert data["g3_board_sheet_hash_seed0"].get("hits") is not None
+    if data.get("g3_board_sheet_xp_seed0_compare"):
+        assert data["g3_board_sheet_xp_seed0_compare"].get("hash_fewer_off_sheet_month_12") is True

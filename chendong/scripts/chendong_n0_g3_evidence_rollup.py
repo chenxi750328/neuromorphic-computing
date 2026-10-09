@@ -62,6 +62,9 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     board_hash = _load(
         outbox / f"n0-board-sheet-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json"
     )
+    board_char_xp = _load(
+        outbox / f"n0-board-sheet-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell.json"
+    )
     board_month = _load(outbox / f"n0-board-month-collapse-{tag}.json")
 
     hash_seeds: list[dict] = []
@@ -124,6 +127,19 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             "after_convert": (pack_yi or {}).get("after_convert"),
         } if pack_yi else None,
         "g3_board_sheet_hash_seed0": board_hash.get("summary") if board_hash else None,
+        "g3_board_sheet_char_xp_seed0": board_char_xp.get("summary") if board_char_xp else None,
+        "g3_board_sheet_xp_seed0_compare": (
+            {
+                "char": board_char_xp.get("summary"),
+                "hash": board_hash.get("summary"),
+                "hash_fewer_off_sheet_month_12": (
+                    (board_hash.get("summary") or {}).get("off_sheet_wrong_shape", 99)
+                    < (board_char_xp.get("summary") or {}).get("off_sheet_wrong_shape", -1)
+                ),
+            }
+            if board_char_xp and board_hash
+            else None
+        ),
         "g3_board_month_spell_default": {
             "checkpoint": board_month.get("checkpoint"),
             "summary": {
@@ -151,6 +167,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "pack_yi": outbox / "pack-yi-latest.json",
                 "board_hash_seed0": outbox
                 / f"n0-board-sheet-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json",
+                "board_char_xp_seed0": outbox
+                / f"n0-board-sheet-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell.json",
                 "board_month": outbox / f"n0-board-month-collapse-{tag}.json",
             }.items()
             if v.is_file()
