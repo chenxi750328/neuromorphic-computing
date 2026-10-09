@@ -72,6 +72,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     board_exam_char = _load(
         outbox / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell.json"
     )
+    board_exam_cmp = _load(outbox / f"n0-board-exam-compare-{tag}.json")
+    l0_l1 = _load(outbox / "l0-l1-probe-latest.json")
 
     hash_seeds: list[dict] = []
     char_seeds: list[dict] = []
@@ -128,6 +130,15 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 if isinstance(v, dict)
             },
         } if pack_jia else None,
+        "g4_l0_l1_oldbed": (
+            {
+                "note": l0_l1.get("boundary"),
+                "L0_seed0": (l0_l1.get("arms") or {}).get("L0", [{}])[0],
+                "L1_seed0": (l0_l1.get("arms") or {}).get("L1", [{}])[0],
+            }
+            if l0_l1
+            else None
+        ),
         "g4_pack_yi": {
             "ann": (pack_yi or {}).get("ann"),
             "after_convert": (pack_yi or {}).get("after_convert"),
@@ -156,6 +167,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             if board_exam_hash
             else None
         ),
+        "g3_board_exam20_xp_compare": board_exam_cmp if board_exam_cmp else None,
         "g3_board_exam20_char_xp_seed0": (
             {
                 "exam_exact": board_exam_char.get("exam_exact"),
@@ -200,6 +212,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json",
                 "board_exam_char": outbox
                 / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell.json",
+                "board_exam_compare": outbox / f"n0-board-exam-compare-{tag}.json",
+                "l0_l1_probe": outbox / "l0-l1-probe-latest.json",
             }.items()
             if v.is_file()
         },

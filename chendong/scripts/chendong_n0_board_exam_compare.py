@@ -1,0 +1,57 @@
+"""只读：合并两份 board exam probe，标出考句整串不一致的 fact_id。"""
+from __future__ import annotations
+
+import json
+from datetime import date
+from pathlib import Path
+
+
+def build_compare(char_blob: dict, hash_blob: dict) -> dict:
+    char_by = {r["fact_id"]: r for r in char_blob.get("exam_rows") or []}
+    hash_by = {r["fact_id"]: r for r in hash_blob.get("exam_rows") or []}
+    fids = sorted(set(char_by) | set(hash_by))
+    char_only = []
+    hash_only = []
+    both_wrong = []
+    for fid in fids:
+        ce = char_by.get(fid, {}).get("exact")
+        he = hash_by.get(fid, {}).get("exact")
+        if ce and not he:
+            char_only.append(fid)
+        elif he and not ce:
+            hash_only.append(fid)
+        elif ce is False and he is False:
+            both_wrong.append(fid)
+    return {
+        "schema": "n0-board-exam-compare-v0",
+        "official_gate": False,
+        "char_exam_exact": char_blob.get("exam_exact"),
+        "hash_exam_exact": hash_blob.get("exam_exact"),
+        "char_only_hits": char_only,
+        "hash_only_hits": hash_only,
+        "both_miss_exam": both_wrong,
+        "n_char_only": len(char_only),
+        "n_hash_only": len(hash_only),
+    }
+
+
+def main() -> None:
+    root = Path(__file__).resolve().parents[2]
+    tag = date.today().strftime("%Y%m%d")
+    outbox = root / "chendong/data/outbox"
+    char_path = outbox / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell.json"
+    hash_path = outbox / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json"
+    if not char_path.is_file() or not hash_path.is_file():
+        print(json.dumps({"skip": True, "reason": "missing exam probe json"}, ensure_ascii=False))
+        return
+    payload = build_compare(
+        json.loads(char_path.read_text(encoding="utf-8")),
+        json.loads(hash_path.read_text(encoding="utf-8")),
+    )
+    dest = outbox / f"n0-board-exam-compare-{tag}.json"
+    dest.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps({"out": str(dest.relative_to(root)), "n_char_only": payload["n_char_only"]}, ensure_ascii=False))
+
+
+if __name__ == "__main__":
+    main()
