@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 哈希 seed0 文案断点：快检 + 可选全量 phase2 复验（~108s）。不训练。
+# G3 跨进程写字（哈希+字表 seed0–4）断点快检 + 可选哈希 seed0 phase2 全量复验（~108s）。不训练。
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PY="${ROOT}/.venv/bin/python"

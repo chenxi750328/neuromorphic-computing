@@ -38,6 +38,49 @@ def _extract_seeds(blob: dict) -> list[dict]:
     }]
 
 
+def _board_exam20_seed0_headline(
+    reconcile: dict | None,
+    compare: dict | None,
+) -> dict | None:
+    if not reconcile:
+        return None
+    h = reconcile.get("hash_seed0_train_vs_board") or {}
+    c = reconcile.get("char_seed0_train_vs_board") or {}
+    split = (compare or {}).get("exam_split_seed0") or {}
+    return {
+        "note": "训练 exam_second 为脉冲/类门三数之一；看板为整串相等 20 考句。不可混报过门。",
+        "train_path": {
+            "hash_exam_second": h.get("train_exam_second"),
+            "char_exam_second": c.get("train_exam_second"),
+        },
+        "board_bypass": {
+            "hash_exam_hits": h.get("board_exam_hits"),
+            "char_exam_hits": c.get("board_exam_hits"),
+            "hash_exam_split": h.get("board_exam_split"),
+            "char_exam_split": c.get("board_exam_split"),
+        },
+        "board_compare": {
+            "hash_exam_exact": (compare or {}).get("hash_exam_exact"),
+            "char_exam_exact": (compare or {}).get("char_exam_exact"),
+            "exam_split_seed0": split or None,
+        },
+    }
+
+
+def _xprocess_breakpoints_ok(
+    hash0: dict | None,
+    hash12: dict | None,
+    hash34: dict | None,
+    char0: dict | None,
+    char12: dict | None,
+    char34: dict | None,
+) -> bool | None:
+    blobs = (hash0, hash12, hash34, char0, char12, char34)
+    if not any(blobs):
+        return None
+    return all(b and b.get("confirmed") is True for b in blobs)
+
+
 def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     """只读合并当日 outbox；tag 形如 20261009。"""
     outbox = root / "chendong/data/outbox"
@@ -271,6 +314,17 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             else None
         ),
         "g3_board_exam20_xp_compare": board_exam_cmp if board_exam_cmp else None,
+        "g3_board_exam20_seed0_headline": _board_exam20_seed0_headline(
+            board_train_reconcile, board_exam_cmp
+        ),
+        "g3_xprocess_breakpoints_all_confirmed": _xprocess_breakpoints_ok(
+            hash_seed0_bp,
+            hash_seed12_bp,
+            hash_seed34_bp,
+            char_seed0_bp,
+            char_seed12_bp,
+            char_seed34_bp,
+        ),
         "g3_board_exam20_char_xp_seed0": (
             {
                 "exam_exact": board_exam_char.get("exam_exact"),
