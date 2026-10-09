@@ -4,8 +4,13 @@
 .neuro-brain-wake
 .neuro-cursor-hook.log
 .venv/
+.venv-e1-akida/
+.venv-e2-sinabs/
+.venv-e3-lava/
 __pycache__/
 data/
+chendong/data/body/
+chendong/data/learning-curve.jsonl
 fpga/openxc7_try/build/
 fpga/vivado/*.backup.jou
 fpga/vivado/*.backup.log
@@ -15,3 +20,9 @@ fpga/vivado/_vivado_*/
 reports/cron.log
 runs/
 third_party/
+
+# 科普渲染媒体（体积大、反复重渲）
+docs/科普/renders/**/*.mp4
+docs/科普/renders/**/*.mp3
+docs/科普/renders/**/*.gif
+docs/科普/renders/**/*_still.png
