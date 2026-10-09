@@ -1,5 +1,6 @@
 import json
 import subprocess
+from datetime import date
 from pathlib import Path
 
 
@@ -13,3 +14,8 @@ def test_embed_day_script_prints_acc_summary():
     payload = json.loads(line)
     assert payload["official_gate"] is False
     assert payload["g4_embed_acc_day"]["ewc"]["acc_only"] is True
+    tag = date.today().strftime("%Y%m%d")
+    on_disk = json.loads(
+        (root / f"chendong/data/outbox/n0-embed-acc-{tag}-ewc.json").read_text(encoding="utf-8")
+    )
+    assert payload["g4_embed_acc_day"]["ewc"]["exam_second"] == on_disk.get("exam_second")

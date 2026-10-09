@@ -6,7 +6,13 @@ from chendong_n0_g3_evidence_rollup import _embed_acc_triple, _extract_seeds, _l
 
 def test_embed_acc_triple_extracts_exam_fields():
     row = _embed_acc_triple({"exam_first": 0.7, "exam_second": 0.4, "retest_first": 0.7, "acc_only": True})
-    assert row == {"exam_first": 0.7, "exam_second": 0.4, "retest_first": 0.7, "acc_only": True}
+    assert row == {
+        "exam_first": 0.7,
+        "exam_second": 0.4,
+        "retest_first": 0.7,
+        "acc_only": True,
+        "weight_changed_this_process": None,
+    }
 
 
 def test_load_missing_returns_none(tmp_path: Path):
@@ -71,7 +77,10 @@ def test_live_rollup_20261009_when_present():
     assert len(data.get("sources") or {}) >= 6
     assert data["hash_cross_process"]["all_fast_live_false"] is True
     if data.get("g4_embed_acc", {}).get("ewc"):
-        assert data["g4_embed_acc"]["ewc"].get("exam_first") is not None
+        ewc = data["g4_embed_acc"]["ewc"]
+        assert ewc.get("exam_first") is not None
+        assert ewc.get("acc_only") is True
+        assert ewc.get("weight_changed_this_process") is False
     if data.get("g4_pack_jia"):
         assert data["g4_pack_jia"].get("b_beats_a_on_retest") is False
     if data.get("g3_board_sheet_hash_seed0"):

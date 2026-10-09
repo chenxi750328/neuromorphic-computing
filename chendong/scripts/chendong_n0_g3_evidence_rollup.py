@@ -20,6 +20,7 @@ def _embed_acc_triple(blob: dict | None) -> dict | None:
         "exam_second": blob.get("exam_second"),
         "retest_first": blob.get("retest_first"),
         "acc_only": blob.get("acc_only"),
+        "weight_changed_this_process": blob.get("weight_changed_this_process"),
     }
 
 
