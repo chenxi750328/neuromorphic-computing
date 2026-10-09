@@ -23,6 +23,7 @@ rollup = json.loads(
 g = rollup.get("g3_goal_hash_seed0_breakpoint") or {}
 matrix = rollup.get("g3_train_vs_board_all_seeds") or {}
 h5 = rollup.get("g3_board_exam20_hash_5seed") or {}
+c5 = rollup.get("g3_board_exam20_char_5seed") or {}
 
 
 def _seed0_hits(arm: str):
@@ -48,7 +49,13 @@ print(
                 "note": "推进面 20 考句 vs 训练三数分报，非 FAST-LIVE",
             },
             "g3_hash_5seed_mean_exam": h5.get("mean_exam_exact"),
+            "g3_char_5seed_mean_exam": c5.get("mean_exam_exact"),
             "g3_hash_5seed_from_probes": h5.get("aggregated_from_per_seed_probes"),
+            "g3_char_5seed_from_probes": c5.get("aggregated_from_per_seed_probes"),
+            "spell_train_all_fast_live_false": (
+                (rollup.get("hash_cross_process") or {}).get("all_fast_live_false") is True
+                and (rollup.get("char_cross_process") or {}).get("all_fast_live_false") is True
+            ),
             "g4_day_headline": rollup.get("g4_day_headline"),
             "g4_n0_gate_official": rollup.get("g4_n0_gate_headline"),
         },
