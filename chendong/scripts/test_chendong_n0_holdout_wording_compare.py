@@ -18,5 +18,10 @@ def test_build_compare_flags_hash_gap():
         "mean": {"third_sheet_hit": 1.0},
         "per_seed": [{"items": [{"kind": "third", "fact_id": "f04", "sheet_hit": 0}]}] * 2,
     }
-    out = build_compare({"spell1002": spell, "hash": weak})
+    cxp = {
+        "mean": {"third_sheet_hit": 8.0},
+        "per_seed": [{"items": [{"kind": "third", "fact_id": "f04", "sheet_hit": 1}]}] * 2,
+    }
+    out = build_compare({"spell1002": spell, "char_xprocess": cxp, "hash": weak})
     assert out["hash_weaker_than_spell1002"][0]["fact_id"] == "f04"
+    assert out["hash_weaker_than_char_xprocess"][0]["fact_id"] == "f04"

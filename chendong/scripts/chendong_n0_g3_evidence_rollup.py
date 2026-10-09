@@ -78,6 +78,9 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
         "holdout_third_fact_gaps_hash_vs_spell1002": (
             hold_compare.get("hash_weaker_than_spell1002") if hold_compare else None
         ),
+        "holdout_third_fact_gaps_hash_vs_char_xprocess": (
+            hold_compare.get("hash_weaker_than_char_xprocess") if hold_compare else None
+        ),
         "phase2_surprise": surprise5.get("summary") if surprise5 else None,
         "sources": {
             k: str(v.relative_to(root))
