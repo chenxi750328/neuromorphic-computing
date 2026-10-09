@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 18:32 **质量·full_arch_diag + checkpoint shell 单测**（推进面）。g3 day_regress 35 passed。
 - 18:28 **G3·rollup sources 27 + checkpoint 快检脚本**（推进面）。挂 phase2 verify 摘要；day_regress 全绿。
 - 18:22 **G3·哈希 seed0 phase2 只读复验 verified=true**（推进面）。108s 重算三数与 outbox 一致；证据 `n0-hash-seed0-phase2-verify-20261009.json`。
 - 18:12 **G3·跨进程写字 CLI**（推进面）。`chendong_n0_answer_persistent_spell.py` + 单测；day_regress 32 passed；未重跑 seed0 80 遍。
