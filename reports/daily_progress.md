@@ -2,6 +2,8 @@
 
 ## 2026-10-09
 
+- 17:26 **G4·包甲乙复读**（推进面）。B 回考 0.4，b_beats_a_on_retest=false；乙 ann 0.5/回考 0.0。
+- 17:25 **G3·卷外逐题同日前端差**（推进面）。hash_weaker_than_char_xprocess top f04/f05/f07。
 - 17:22 **G3·卷外三臂逐题合并**（推进面）。哈希 vs spell1002 落差 top：f04/f05/f07。证据 n0-holdout-wording-compare-20261009.json；rollup 11 sources。
 - 17:18 **G3·卷外字表跨进程五种子**（推进面）。配对 9.8/20、第三种 6.8/20、最近邻 17.2/20；同尺哈希 9.4/1.2/4.8。证据 n0-holdout-wording-20261009-5seed-char-xp.json；rollup 10 sources。
 - 17:12 **G3·卷外问法哈希臂五种子**（推进面）。配对 9.4/20、第三种 1.2/20、最近邻 4.8/20；弱于字表臂 13.6/10.4/18.6。证据 n0-holdout-wording-20261009-5seed-hash.json；rollup sources 9。
