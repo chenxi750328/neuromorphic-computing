@@ -79,6 +79,9 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     hash_seed0_bp = _load(outbox / f"n0-hash-seed0-breakpoint-confirm-{tag}.json")
     hash_seed12_bp = _load(outbox / f"n0-hash-seed12-breakpoint-confirm-{tag}.json")
     hash_seed34_bp = _load(outbox / f"n0-hash-seed34-breakpoint-confirm-{tag}.json")
+    char_seed0_bp = _load(outbox / f"n0-char-seed0-breakpoint-confirm-{tag}.json")
+    char_seed12_bp = _load(outbox / f"n0-char-seed12-breakpoint-confirm-{tag}.json")
+    char_seed34_bp = _load(outbox / f"n0-char-seed34-breakpoint-confirm-{tag}.json")
     hash_seed0_p2v = _load(outbox / f"n0-hash-seed0-phase2-verify-{tag}.json")
     l0_l1 = _load(outbox / "l0-l1-probe-latest.json")
 
@@ -217,6 +220,31 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             if hash_seed34_bp
             else None
         ),
+        "g3_char_seed0_breakpoint": (
+            {
+                "confirmed": char_seed0_bp.get("confirmed"),
+                "exam_second_train_path": char_seed0_bp.get("exam_second"),
+                "FAST-LIVE": char_seed0_bp.get("FAST-LIVE"),
+            }
+            if char_seed0_bp
+            else None
+        ),
+        "g3_char_seed12_breakpoint": (
+            {
+                "confirmed": char_seed12_bp.get("confirmed"),
+                "seeds": char_seed12_bp.get("seeds"),
+            }
+            if char_seed12_bp
+            else None
+        ),
+        "g3_char_seed34_breakpoint": (
+            {
+                "confirmed": char_seed34_bp.get("confirmed"),
+                "seeds": char_seed34_bp.get("seeds"),
+            }
+            if char_seed34_bp
+            else None
+        ),
         "g3_hash_seed0_phase2_verify": (
             {
                 "verified": hash_seed0_p2v.get("verified"),
@@ -289,6 +317,9 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "hash_seed0_breakpoint": outbox / f"n0-hash-seed0-breakpoint-confirm-{tag}.json",
                 "hash_seed12_breakpoint": outbox / f"n0-hash-seed12-breakpoint-confirm-{tag}.json",
                 "hash_seed34_breakpoint": outbox / f"n0-hash-seed34-breakpoint-confirm-{tag}.json",
+                "char_seed0_breakpoint": outbox / f"n0-char-seed0-breakpoint-confirm-{tag}.json",
+                "char_seed12_breakpoint": outbox / f"n0-char-seed12-breakpoint-confirm-{tag}.json",
+                "char_seed34_breakpoint": outbox / f"n0-char-seed34-breakpoint-confirm-{tag}.json",
                 "hash_seed0_phase2_verify": outbox / f"n0-hash-seed0-phase2-verify-{tag}.json",
                 "l0_l1_probe": outbox / "l0-l1-probe-latest.json",
             }.items()

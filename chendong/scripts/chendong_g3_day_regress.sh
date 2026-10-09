@@ -20,6 +20,8 @@ exec "${PY}" -m pytest \
   test_chendong_n0_hash_seed0_breakpoint_confirm.py \
   test_chendong_n0_hash_seed12_breakpoint_confirm.py \
   test_chendong_n0_hash_seed_group_breakpoint_confirm.py \
+  test_chendong_n0_char_seed0_breakpoint_confirm.py \
+  test_chendong_n0_char_seed_group_breakpoint_confirm.py \
   test_chendong_n0_answer_persistent_spell.py \
   test_chendong_n0_hash_seed0_phase2_verify.py \
   test_chendong_n0_full_arch_diag.py \
