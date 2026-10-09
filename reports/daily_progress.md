@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 21:35 **核盘 hold + checkpoint 增 char5seed/FAST-LIVE 旗**（hash/char mean 0.61/0.62；all FAST-LIVE false；day_regress 绿）。
 - 21:30 **守口·checkpoint 含 g4_n0_gate_official**（官方门摘要进快检 JSON）。
 - 21:26 **G4·rollup 官方 N0 门 headline 分报**（官方门 5/5 ok；≠ spell FAST-LIVE）。57 passed。
 - 21:22 **守口·checkpoint + g4_day 末行 JSON 摘要**（推进面）。hash 14/13 board；g4 ewc 0.7/0.4/0.7。
