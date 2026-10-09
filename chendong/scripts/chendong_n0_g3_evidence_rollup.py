@@ -66,6 +66,12 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
         outbox / f"n0-board-sheet-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell.json"
     )
     board_month = _load(outbox / f"n0-board-month-collapse-{tag}.json")
+    board_exam_hash = _load(
+        outbox / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json"
+    )
+    board_exam_char = _load(
+        outbox / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell.json"
+    )
 
     hash_seeds: list[dict] = []
     char_seeds: list[dict] = []
@@ -140,6 +146,26 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             if board_char_xp and board_hash
             else None
         ),
+        "g3_board_exam20_hash_seed0": (
+            {
+                "exam_exact": board_exam_hash.get("exam_exact"),
+                "teach_exact": board_exam_hash.get("teach_exact"),
+                "exam_hits": board_exam_hash.get("exam_hits"),
+                "teach_hits": board_exam_hash.get("teach_hits"),
+            }
+            if board_exam_hash
+            else None
+        ),
+        "g3_board_exam20_char_xp_seed0": (
+            {
+                "exam_exact": board_exam_char.get("exam_exact"),
+                "teach_exact": board_exam_char.get("teach_exact"),
+                "exam_hits": board_exam_char.get("exam_hits"),
+                "teach_hits": board_exam_char.get("teach_hits"),
+            }
+            if board_exam_char
+            else None
+        ),
         "g3_board_month_spell_default": {
             "checkpoint": board_month.get("checkpoint"),
             "summary": {
@@ -170,6 +196,10 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "board_char_xp_seed0": outbox
                 / f"n0-board-sheet-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell.json",
                 "board_month": outbox / f"n0-board-month-collapse-{tag}.json",
+                "board_exam_hash": outbox
+                / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json",
+                "board_exam_char": outbox
+                / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell.json",
             }.items()
             if v.is_file()
         },

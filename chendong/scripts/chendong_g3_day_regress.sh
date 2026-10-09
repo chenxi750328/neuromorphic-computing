@@ -11,4 +11,5 @@ exec "${PY}" -m pytest \
   test_chendong_n0_phase2_surprise_probe.py \
   test_chendong_n0_answer_train.py \
   test_chendong_n0_board_sheet_probe.py \
+  test_chendong_n0_board_exam_probe.py \
   -q "$@"

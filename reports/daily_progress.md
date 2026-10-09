@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 17:48 **G3·20 考句看板旁路**（推进面）。哈希 9/20 考句；字表 10/20 考句。rollup sources 20。
 - 17:44 **G3·看板旁路字表/哈希 seed0 并排**（推进面）。卷上均 2/2；卷外误写 12：字表 3 句、哈希 1 句。rollup sources 18。
 - 17:40 **G3·看板旁路哈希 seed0 盘**（推进面）。5 问 2/2 卷上命中；卷外仍坍缩写 12。证据 n0-board-sheet-probe-20261009-…-spell-hash.json；rollup sources 17。
 - 17:36 **守口·day_regress + rollup 15 sources**（推进面）。20+1 pytest；5c0e66b 挂包甲乙；FAST-LIVE 仍 false；板 ping 不通。
