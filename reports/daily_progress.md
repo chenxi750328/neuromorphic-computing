@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 18:03 **G3·哈希 seed0 断点 confirmed + reconcile 后10**（推进面）。e8cc82e；rollup sources 26。
 - 18:00 **G3·五种子旁路后10 汇总**（推进面）。char mean second10 0.0；hash 0.02；e0ee1ea。
 - 17:58 **G3·看板考句前10/后10 拆分**（推进面）。char 10+0/10；hash 9+0/10 旁路。
 - 17:57 **G3·字表五种子旁路 + train/board reconcile**（推进面）。char mean 0.49；rollup sources 25。
