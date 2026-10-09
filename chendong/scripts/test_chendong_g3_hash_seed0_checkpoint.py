@@ -34,6 +34,9 @@ def test_checkpoint_script_fast_path_exits_zero():
     assert meta.get("official_gate") is False
     assert (meta.get("sources_n") or 0) >= 30
     assert payload["goal_hash_seed0_breakpoint_ok"] is True
+    goal = payload.get("g3_goal_hash_seed0_breakpoint") or {}
+    ckpt = goal.get("phase1_ckpt") or ""
+    assert "seed0-e80-spell-hash.pt" in ckpt
     assert payload["xprocess_breakpoints_all_confirmed"] is True
     assert payload["spell_train_all_fast_live_false"] is True
     assert payload["g3_hash_5seed_mean_exam"] is not None

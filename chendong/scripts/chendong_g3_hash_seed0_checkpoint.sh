@@ -39,6 +39,7 @@ payload = {
     "schema": "n0-g3-checkpoint-latest",
     "official_gate": False,
     "goal_hash_seed0_breakpoint_ok": g.get("goal_breakpoint_ok"),
+    "g3_goal_hash_seed0_breakpoint": g,
     "xprocess_breakpoints_all_confirmed": rollup.get("g3_xprocess_breakpoints_all_confirmed"),
     "train_path": g.get("train_path"),
     "g3_board_exam_seed0": {
