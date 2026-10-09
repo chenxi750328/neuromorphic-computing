@@ -5,9 +5,9 @@ def test_build_compare_splits_hits():
     char = {
         "exam_exact": 0.5,
         "exam_rows": [
-            {"fact_id": "f00", "exact": True, "gold": "A", "spelled": "A"},
-            {"fact_id": "f01", "exact": False, "gold": "B", "spelled": "X"},
-            {"fact_id": "f02", "exact": False, "gold": "C", "spelled": "Y"},
+            {"fact_id": "f00", "label": 0, "exact": True, "gold": "A", "spelled": "A"},
+            {"fact_id": "f01", "label": 1, "exact": False, "gold": "B", "spelled": "X"},
+            {"fact_id": "f02", "label": 12, "exact": False, "gold": "C", "spelled": "Y"},
         ],
     }
     hx = {
@@ -23,3 +23,4 @@ def test_build_compare_splits_hits():
     assert out["hash_only_hits"] == ["f01"]
     assert len(out["both_miss_detail"]) == 1
     assert out["both_miss_detail"][0]["fact_id"] == "f02"
+    assert out["exam_split_seed0"]["char"]["first10_hits"] == 1

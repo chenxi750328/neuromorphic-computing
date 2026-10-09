@@ -6,6 +6,19 @@ from datetime import date
 from pathlib import Path
 
 
+def _exam_split(exam_rows: list[dict]) -> dict:
+    first = [r for r in exam_rows if int(r.get("label", -1)) < 10]
+    second = [r for r in exam_rows if int(r.get("label", -1)) >= 10]
+    fh = sum(1 for r in first if r.get("exact"))
+    sh = sum(1 for r in second if r.get("exact"))
+    return {
+        "first10_hits": fh,
+        "second10_hits": sh,
+        "first10_rate": round(fh / 10, 3) if len(first) == 10 else None,
+        "second10_rate": round(sh / 10, 3) if len(second) == 10 else None,
+    }
+
+
 def build_compare(char_blob: dict, hash_blob: dict) -> dict:
     char_by = {r["fact_id"]: r for r in char_blob.get("exam_rows") or []}
     hash_by = {r["fact_id"]: r for r in hash_blob.get("exam_rows") or []}
@@ -46,6 +59,10 @@ def build_compare(char_blob: dict, hash_blob: dict) -> dict:
         "n_char_only": len(char_only),
         "n_hash_only": len(hash_only),
         "both_miss_detail": both_miss_detail,
+        "exam_split_seed0": {
+            "char": _exam_split(char_blob.get("exam_rows") or []),
+            "hash": _exam_split(hash_blob.get("exam_rows") or []),
+        },
     }
 
 
