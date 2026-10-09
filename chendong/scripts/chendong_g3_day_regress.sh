@@ -18,6 +18,7 @@ exec "${PY}" -m pytest \
   test_chendong_n0_board_exam_compare.py \
   test_chendong_n0_board_exam_hash5seed.py \
   test_chendong_n0_board_exam_char5seed.py \
+  test_chendong_n0_board_exam_5seed_from_probes.py \
   test_chendong_n0_board_train_exam_reconcile.py \
   test_chendong_n0_hash_seed0_breakpoint_confirm.py \
   test_chendong_n0_hash_seed12_breakpoint_confirm.py \

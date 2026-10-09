@@ -5,8 +5,6 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PY="${ROOT}/.venv/bin/python"
 DIR="${ROOT}/chendong/scripts"
 TAG="$(date +%Y%m%d)"
-"${PY}" "${DIR}/chendong_n0_board_exam_hash5seed.py"
-"${PY}" "${DIR}/chendong_n0_board_exam_char5seed.py"
 "${PY}" "${DIR}/chendong_n0_board_exam_probe.py" \
   --ckpt "chendong/data/body/n0-answer-persistent-${TAG}-seed0-e80-spell-hash.pt" --seed 0 --tag "${TAG}"
 "${PY}" "${DIR}/chendong_n0_board_exam_probe.py" \
@@ -17,6 +15,7 @@ for s in 1 2 3 4; do
   "${PY}" "${DIR}/chendong_n0_board_exam_probe.py" \
     --ckpt "n0-answer-persistent-${TAG}-seed${s}-e80-spell.pt" --seed "${s}" --tag "${TAG}"
 done
+"${PY}" "${DIR}/chendong_n0_board_exam_5seed_from_probes.py" --tag "${TAG}"
 "${PY}" "${DIR}/chendong_n0_board_exam_compare.py"
 "${PY}" "${DIR}/chendong_n0_board_train_exam_reconcile.py"
 echo "Note: hash seed0 ckpt with phase_done=1 triggers ~2.5min phase2 hydration on first board ask in-process."

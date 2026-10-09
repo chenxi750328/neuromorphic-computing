@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 21:12 **G3·5seed 从单探针汇总**（推进面）。hash mean 0.61 seed0=14；55 passed。
 - 21:05 **G3·rollup 全种子 train vs board 矩阵 + G4 日链入分支**（推进面）。54 passed；day_regress 绿。
 - 20:52 **G3·seed3/4 看板考句 + reconcile seed34**（推进面）。hash 11+13/20 char 14+12/20；53 passed。
 - 20:12 **G3·seed1/2 看板考句 vs 训练并排**（推进面）。hash/char 11+12/20；reconcile seed12 字段；52 passed。

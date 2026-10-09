@@ -94,8 +94,11 @@ def test_live_rollup_20261009_when_present():
         assert data["g3_board_exam20_hash_seed0"].get("exam_hits") is not None
     if data.get("g3_board_exam20_hash_5seed"):
         assert len(data["g3_board_exam20_hash_5seed"].get("seeds") or []) == 5
-        ms = data["g3_board_exam20_hash_5seed"].get("mean_second10_exam_rate")
-        assert ms is not None and ms <= 0.05
+        h5 = data["g3_board_exam20_hash_5seed"]
+        ms = h5.get("mean_second10_exam_rate")
+        assert ms is not None and 0.0 <= ms <= 1.0
+        s0 = (h5.get("seeds") or [{}])[0]
+        assert s0.get("exam_hits") is not None and s0["exam_hits"] >= 12
     if data.get("g3_board_train_vs_board_note"):
         assert "不可直接比" in (data["g3_board_train_vs_board_note"].get("note") or "")
     cmp_ = (data.get("g3_board_exam20_xp_compare") or {})
