@@ -52,6 +52,65 @@ def test_hash_seed0_train_vs_board_side_by_side(tmp_path: Path):
     assert row["board_exam_split"]["second10_hits"] == 8
 
 
+def test_hash_seed12_train_vs_board_side_by_side(tmp_path: Path):
+    import json
+
+    root = tmp_path
+    ob = root / "chendong/data/outbox"
+    ob.mkdir(parents=True)
+    tag = "20261009"
+    (ob / f"n0-answer-persistent-{tag}-seed12-e80-spell-hash.json").write_text(
+        json.dumps(
+            {
+                "seeds": [
+                    {"seed": 1, "exam_second": 0.6, "retest_first": 0.5, "FAST-LIVE": False},
+                    {"seed": 2, "exam_second": 0.6, "retest_first": 0.6, "FAST-LIVE": False},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    for s, hits in ((1, 11), (2, 12)):
+        slug = f"n0-answer-persistent-{tag}-seed{s}-e80-spell-hash"
+        (ob / f"n0-board-exam-probe-{tag}-{slug}.json").write_text(
+            json.dumps({"exam_hits": hits, "exam_exact": hits / 20, "exam_split": {"second10_hits": 1}}),
+            encoding="utf-8",
+        )
+    rows = build_payload(tag, root)["hash_seed12_train_vs_board"]
+    assert len(rows) == 2
+    assert rows[0]["train_exam_second"] == 0.6
+    assert rows[0]["board_exam_hits"] == 11
+    assert rows[1]["board_exam_hits"] == 12
+
+
+def test_hash_seed34_train_vs_board_side_by_side(tmp_path: Path):
+    import json
+
+    root = tmp_path
+    ob = root / "chendong/data/outbox"
+    ob.mkdir(parents=True)
+    tag = "20261009"
+    (ob / f"n0-answer-persistent-{tag}-seed34-e80-spell-hash.json").write_text(
+        json.dumps(
+            {
+                "seeds": [
+                    {"seed": 3, "exam_second": 0.7, "retest_first": 0.4, "FAST-LIVE": False},
+                    {"seed": 4, "exam_second": 0.7, "retest_first": 0.6, "FAST-LIVE": False},
+                ]
+            }
+        ),
+        encoding="utf-8",
+    )
+    for s, hits in ((3, 9), (4, 10)):
+        slug = f"n0-answer-persistent-{tag}-seed{s}-e80-spell-hash"
+        (ob / f"n0-board-exam-probe-{tag}-{slug}.json").write_text(
+            json.dumps({"exam_hits": hits, "exam_exact": hits / 20}),
+            encoding="utf-8",
+        )
+    rows = build_payload(tag, root)["hash_seed34_train_vs_board"]
+    assert rows[1]["board_exam_hits"] == 10
+
+
 def test_char_seed0_train_vs_board_side_by_side(tmp_path: Path):
     import json
 

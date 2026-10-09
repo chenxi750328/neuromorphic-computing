@@ -68,6 +68,64 @@ def _board_exam20_seed0_headline(
     }
 
 
+def _g3_train_vs_board_all_seeds(reconcile: dict | None) -> dict | None:
+    if not reconcile:
+        return None
+
+    def _arm_rows(prefix: str) -> list[dict]:
+        rows: list[dict] = []
+        s0 = reconcile.get(f"{prefix}_seed0_train_vs_board") or {}
+        if s0:
+            rows.append(
+                {
+                    "seed": 0,
+                    "train_exam_second": s0.get("train_exam_second"),
+                    "board_exam_hits": s0.get("board_exam_hits"),
+                    "board_second10_hits": (s0.get("board_exam_split") or {}).get("second10_hits"),
+                }
+            )
+        for block in (f"{prefix}_seed12_train_vs_board", f"{prefix}_seed34_train_vs_board"):
+            for r in reconcile.get(block) or []:
+                rows.append(
+                    {
+                        "seed": r.get("seed"),
+                        "train_exam_second": r.get("train_exam_second"),
+                        "board_exam_hits": r.get("board_exam_hits"),
+                        "board_second10_hits": (r.get("board_exam_split") or {}).get("second10_hits"),
+                    }
+                )
+        return rows
+
+    return {
+        "note": "跨进程 seed0–4：训练 exam_second vs 看板 20 考句命中（分报，非 FAST-LIVE）。",
+        "hash": _arm_rows("hash"),
+        "char": _arm_rows("char"),
+    }
+
+
+def _g4_day_headline(
+    embed_naive: dict | None,
+    embed_ewc: dict | None,
+    l0_l1: dict | None,
+    pack_jia: dict | None,
+) -> dict | None:
+    if not embed_ewc and not l0_l1:
+        return None
+    l0 = (l0_l1 or {}).get("arms") or {}
+    return {
+        "note": "推进面 G4 日链摘要（embed 只读 + L0/L1 旧床）。不是整网 spell 官方门。",
+        "embed_acc": {
+            "naive": _embed_acc_triple(embed_naive),
+            "ewc": _embed_acc_triple(embed_ewc),
+        },
+        "l0_l1_seed0": {
+            "L0": (l0.get("L0") or [{}])[0] if l0.get("L0") else None,
+            "L1": (l0.get("L1") or [{}])[0] if l0.get("L1") else None,
+        },
+        "pack_jia_b_beats_a_on_retest": pack_jia.get("b_beats_a_on_retest") if pack_jia else None,
+    }
+
+
 def _goal_hash_seed0_breakpoint(
     train_hash0: dict | None,
     breakpoint: dict | None,
@@ -203,6 +261,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             "naive": _embed_acc_triple(embed_naive),
             "ewc": _embed_acc_triple(embed_ewc),
         },
+        "g4_day_headline": _g4_day_headline(embed_naive, embed_ewc, l0_l1, pack_jia),
         "g4_pack_jia": {
             "b_beats_a_on_retest": pack_jia.get("b_beats_a_on_retest") if pack_jia else None,
             "arms": {
@@ -272,6 +331,26 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
         ),
         "g3_char_seed0_train_vs_board": (
             board_train_reconcile.get("char_seed0_train_vs_board")
+            if board_train_reconcile
+            else None
+        ),
+        "g3_hash_seed12_train_vs_board": (
+            board_train_reconcile.get("hash_seed12_train_vs_board")
+            if board_train_reconcile
+            else None
+        ),
+        "g3_char_seed12_train_vs_board": (
+            board_train_reconcile.get("char_seed12_train_vs_board")
+            if board_train_reconcile
+            else None
+        ),
+        "g3_hash_seed34_train_vs_board": (
+            board_train_reconcile.get("hash_seed34_train_vs_board")
+            if board_train_reconcile
+            else None
+        ),
+        "g3_char_seed34_train_vs_board": (
+            board_train_reconcile.get("char_seed34_train_vs_board")
             if board_train_reconcile
             else None
         ),
@@ -354,6 +433,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
         "g3_board_exam20_seed0_headline": _board_exam20_seed0_headline(
             board_train_reconcile, board_exam_cmp
         ),
+        "g3_train_vs_board_all_seeds": _g3_train_vs_board_all_seeds(board_train_reconcile),
         "g3_xprocess_breakpoints_all_confirmed": _xprocess_breakpoints_ok(
             hash_seed0_bp,
             hash_seed12_bp,

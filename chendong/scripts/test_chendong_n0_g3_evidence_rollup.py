@@ -81,6 +81,9 @@ def test_live_rollup_20261009_when_present():
         assert ewc.get("exam_first") is not None
         assert ewc.get("acc_only") is True
         assert ewc.get("weight_changed_this_process") is False
+    g4h = data.get("g4_day_headline") or {}
+    if g4h.get("embed_acc", {}).get("ewc"):
+        assert g4h["embed_acc"]["ewc"].get("exam_second") is not None
     if data.get("g4_pack_jia"):
         assert data["g4_pack_jia"].get("b_beats_a_on_retest") is False
     if data.get("g3_board_sheet_hash_seed0"):

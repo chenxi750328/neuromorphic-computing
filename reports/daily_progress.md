@@ -2,7 +2,13 @@
 
 ## 2026-10-09
 
+- 20:52 **G3·seed3/4 看板考句 + reconcile seed34**（推进面）。hash 11+13/20 char 14+12/20；53 passed。
+- 20:12 **G3·seed1/2 看板考句 vs 训练并排**（推进面）。hash/char 11+12/20；reconcile seed12 字段；52 passed。
+- 19:54 **G4·日链 + rollup `g4_day_headline`**（推进面）。`chendong_g4_day.sh`；embed EWC 0.7/0.4/0.7 + L0 0.7；g3 束 51 passed；day_regress 全绿 sources 32。
+- 19:50 **G4·L0/L1 日脚本 stdout + rollup embed 只读字段**（推进面）。`weight_changed_this_process=false` 守卫。
 - 19:42 **守口·checkpoint  stdout goal 摘要 JSON**（推进面）。goal_ok + xprocess 六件 true；50 passed。
+- 19:46 **G4·embed 日脚本 stdout JSON**（推进面）。ewc 0.7/0.4/0.7 acc_only；test_chendong_g4_embed_day 进 day_regress。
+- 19:42 **守口·checkpoint goal 摘要 stdout**（推进面）。9f57700。
 - 19:38 **G3·goal 哈希 seed0 文案断点 rollup 摘要**（推进面）。`goal_breakpoint_ok=true`；0.9/0.8/0.6；50 passed。
 - 19:34 **G3·字表 seed0 断点 phase1_ckpt 语义**（推进面）。legacy outbox 仍 confirmed；phase2_verify 仍 true；49 passed。
 - 19:30 **守口·day_regress 全链 + xprocess_checkpoint 别名**（推进面）。g3 48；daily_progress 同步。

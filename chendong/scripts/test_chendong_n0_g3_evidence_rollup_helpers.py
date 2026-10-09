@@ -1,5 +1,7 @@
 from chendong_n0_g3_evidence_rollup import (
     _board_exam20_seed0_headline,
+    _g3_train_vs_board_all_seeds,
+    _g4_day_headline,
     _goal_hash_seed0_breakpoint,
     _xprocess_breakpoints_ok,
 )
@@ -22,6 +24,34 @@ def test_headline_merges_train_and_board():
     assert h["train_path"]["hash_exam_second"] == 0.8
     assert h["board_bypass"]["char_exam_hits"] == 13
     assert h["board_compare"]["hash_exam_exact"] == 0.7
+
+
+def test_g3_train_vs_board_all_seeds_flattens_reconcile():
+    m = _g3_train_vs_board_all_seeds(
+        {
+            "hash_seed0_train_vs_board": {"train_exam_second": 0.8, "board_exam_hits": 14, "board_exam_split": {"second10_hits": 8}},
+            "hash_seed12_train_vs_board": [{"seed": 1, "train_exam_second": 0.6, "board_exam_hits": 11, "board_exam_split": {"second10_hits": 6}}],
+            "hash_seed34_train_vs_board": [],
+            "char_seed0_train_vs_board": {"train_exam_second": 0.6, "board_exam_hits": 13},
+            "char_seed12_train_vs_board": [],
+            "char_seed34_train_vs_board": [],
+        }
+    )
+    assert len(m["hash"]) == 2
+    assert m["hash"][0]["board_exam_hits"] == 14
+    assert m["hash"][1]["seed"] == 1
+
+
+def test_g4_day_headline_merges_embed_and_l0():
+    h = _g4_day_headline(
+        {"exam_first": 0.2, "exam_second": 0.2, "retest_first": 0.2, "acc_only": True},
+        {"exam_first": 0.7, "exam_second": 0.4, "retest_first": 0.7, "acc_only": True, "weight_changed_this_process": False},
+        {"arms": {"L0": [{"exam_first": 0.7}], "L1": [{"exam_first": 0.1}]}},
+        {"b_beats_a_on_retest": False},
+    )
+    assert h["embed_acc"]["ewc"]["exam_second"] == 0.4
+    assert h["l0_l1_seed0"]["L0"]["exam_first"] == 0.7
+    assert h["pack_jia_b_beats_a_on_retest"] is False
 
 
 def test_goal_hash_seed0_breakpoint_ok():

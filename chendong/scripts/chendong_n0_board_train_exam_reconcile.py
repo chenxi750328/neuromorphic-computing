@@ -50,6 +50,45 @@ def _seed0_train_row(rows: list[dict]) -> dict | None:
     return rows[0] if len(rows) == 1 else None
 
 
+def _train_seed_row(rows: list[dict], seed: int) -> dict | None:
+    for r in rows:
+        if r.get("seed") == seed:
+            return r
+    return None
+
+
+def _board_probe_for_seed(outbox: Path, tag: str, seed: int, arm: str) -> dict | None:
+    tail = "-hash" if arm == "hash" else ""
+    slug = f"n0-answer-persistent-{tag}-seed{seed}-e80-spell{tail}"
+    return _load(outbox / f"n0-board-exam-probe-{tag}-{slug}.json")
+
+
+def _seeds_train_vs_board(
+    tag: str,
+    outbox: Path,
+    arm: str,
+    seeds: tuple[int, ...],
+) -> list[dict]:
+    train_rows = _train_seeds(tag, outbox, arm)
+    rows: list[dict] = []
+    for s in seeds:
+        tr = _train_seed_row(train_rows, s)
+        board = _board_probe_for_seed(outbox, tag, s, arm)
+        rows.append(
+            {
+                "seed": s,
+                "train_exam_second": None if not tr else tr.get("exam_second"),
+                "train_retest_first": None if not tr else tr.get("retest_first"),
+                "train_FAST-LIVE": None if not tr else tr.get("FAST-LIVE"),
+                "board_exam_hits": None if not board else board.get("exam_hits"),
+                "board_exam_exact": None if not board else board.get("exam_exact"),
+                "board_exam_split": None if not board else board.get("exam_split"),
+                "board_load_meta": None if not board else board.get("load_meta"),
+            }
+        )
+    return rows
+
+
 def build_payload(tag: str, root: Path) -> dict:
     outbox = root / "chendong/data/outbox"
     hash_board = _load(outbox / f"n0-board-exam-probe-{tag}-hash-5seed.json")
@@ -91,6 +130,10 @@ def build_payload(tag: str, root: Path) -> dict:
             "board_exam_split": None if not char_seed0_board else char_seed0_board.get("exam_split"),
             "board_load_meta": None if not char_seed0_board else char_seed0_board.get("load_meta"),
         },
+        "hash_seed12_train_vs_board": _seeds_train_vs_board(tag, outbox, "hash", (1, 2)),
+        "char_seed12_train_vs_board": _seeds_train_vs_board(tag, outbox, "char", (1, 2)),
+        "hash_seed34_train_vs_board": _seeds_train_vs_board(tag, outbox, "hash", (3, 4)),
+        "char_seed34_train_vs_board": _seeds_train_vs_board(tag, outbox, "char", (3, 4)),
     }
 
 
