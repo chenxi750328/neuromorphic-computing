@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# 刷新看板 20 考句五种子旁路（慢，不纳入默认 day_regress）。不训练。
+set -euo pipefail
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+PY="${ROOT}/.venv/bin/python"
+DIR="${ROOT}/chendong/scripts"
+"${PY}" "${DIR}/chendong_n0_board_exam_hash5seed.py"
+"${PY}" "${DIR}/chendong_n0_board_exam_char5seed.py"
+"${PY}" "${DIR}/chendong_n0_board_exam_compare.py"
+"${PY}" "${DIR}/chendong_n0_board_train_exam_reconcile.py"
+"${PY}" "${DIR}/chendong_n0_g3_evidence_rollup.py"
+echo "G3 board exam 5seed + compare + rollup refreshed"
