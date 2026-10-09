@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 22:22 **G4·EWC 5seed 旁证进 rollup/checkpoint/g4_day**（推进面；n0-embed-ewc-5seed.json）。
 - 22:18 **G3·阶段二惊讶 headline 进 rollup/checkpoint**（推进面诊断；d7bf21f 后）。
 - 22:14 **G3·rollup holdout headline + checkpoint 引真源**（推进面）。
 - 22:10 **G3·checkpoint 含 holdout third_wording 三臂**（推进面；卷外第三种说法分报）。

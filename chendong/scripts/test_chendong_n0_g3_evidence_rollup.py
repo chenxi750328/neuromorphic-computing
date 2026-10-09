@@ -95,6 +95,11 @@ def test_live_rollup_20261009_when_present():
     k1h = data.get("g4_k1_oldbed_headline") or {}
     if k1h.get("k1_pass") and g4h.get("k1_oldbed_pass"):
         assert g4h["k1_oldbed_pass"] == k1h["k1_pass"]
+    e5 = data.get("g4_embed_ewc_5seed_headline") or {}
+    if e5.get("exam_second_mean") is not None:
+        assert e5.get("official_gate") is False
+        if g4h.get("embed_ewc_5seed_exam_second_mean") is not None:
+            assert g4h["embed_ewc_5seed_exam_second_mean"] == e5["exam_second_mean"]
     if data.get("g4_pack_jia"):
         assert data["g4_pack_jia"].get("b_beats_a_on_retest") is False
     g4g = data.get("g4_n0_gate_headline") or {}

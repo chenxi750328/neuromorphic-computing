@@ -63,6 +63,18 @@ if yp.is_file():
         "ann_exam_second": ann.get("exam_second"),
         "note": "包乙 ANN 对照；旧床旁路",
     }
+embed_ewc_5seed = None
+ep = ob / "n0-embed-ewc-5seed.json"
+if ep.is_file():
+    e5 = json.loads(ep.read_text(encoding="utf-8"))
+    sm = e5.get("summary") or {}
+    embed_ewc_5seed = {
+        "exam_second_mean": sm.get("exam_second_mean"),
+        "retest_first_mean": sm.get("retest_first_mean"),
+        "frozen_all": sm.get("frozen_all"),
+        "official_gate": False,
+        "note": "EWC 5seed 旁证；单种子 official embed 见 embed_acc.ewc",
+    }
 k1_oldbed = None
 kp = ob / "g4-k1-seed-probe.json"
 if kp.is_file():
@@ -81,6 +93,7 @@ print(
                 "embed_acc": embed,
                 "l0_l1_oldbed": l0_l1,
                 "n0_gate": gate,
+                "embed_ewc_5seed": embed_ewc_5seed,
                 "k1_oldbed": k1_oldbed,
                 "pack_jia": pack_jia,
                 "pack_yi": pack_yi,

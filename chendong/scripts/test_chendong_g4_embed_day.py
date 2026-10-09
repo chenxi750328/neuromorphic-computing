@@ -40,3 +40,6 @@ def test_g4_day_script_prints_chain_summary():
     k1 = payload["g4_day_chain"].get("k1_oldbed") or {}
     if k1.get("k1_pass"):
         assert k1.get("official_gate") is False
+    e5 = payload["g4_day_chain"].get("embed_ewc_5seed") or {}
+    if e5.get("exam_second_mean") is not None:
+        assert e5.get("official_gate") is False

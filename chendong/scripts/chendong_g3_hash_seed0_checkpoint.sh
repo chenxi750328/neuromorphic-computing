@@ -59,6 +59,7 @@ print(
             "g4_day_headline": rollup.get("g4_day_headline"),
             "g4_n0_gate_official": rollup.get("g4_n0_gate_headline"),
             "g4_k1_oldbed": rollup.get("g4_k1_oldbed_headline"),
+            "g4_embed_ewc_5seed": rollup.get("g4_embed_ewc_5seed_headline"),
             "g3_holdout_third_wording": rollup.get("g3_holdout_third_wording_headline"),
             "g3_phase2_surprise": rollup.get("g3_phase2_surprise_headline"),
         },

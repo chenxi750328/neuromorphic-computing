@@ -103,6 +103,22 @@ def _g3_train_vs_board_all_seeds(reconcile: dict | None) -> dict | None:
     }
 
 
+def _g4_embed_ewc_5seed_headline(probe: dict | None) -> dict | None:
+    if not probe:
+        return None
+    summary = probe.get("summary") or {}
+    return {
+        "note": probe.get("boundary") or "EWC 两阶段 5 种子旁证。不改官方门判据。",
+        "official_gate": False,
+        "retest_first_mean": summary.get("retest_first_mean"),
+        "retest_first_min": summary.get("retest_first_min"),
+        "exam_second_mean": summary.get("exam_second_mean"),
+        "exam_second_min": summary.get("exam_second_min"),
+        "frozen_all": summary.get("frozen_all"),
+        "seed0_matches_official": summary.get("seed0_matches_official"),
+    }
+
+
 def _g4_day_headline(
     embed_naive: dict | None,
     embed_ewc: dict | None,
@@ -110,6 +126,7 @@ def _g4_day_headline(
     pack_jia: dict | None,
     pack_yi: dict | None,
     g4_k1_probe: dict | None = None,
+    embed_ewc_5seed: dict | None = None,
 ) -> dict | None:
     if not embed_ewc and not l0_l1:
         return None
@@ -128,6 +145,9 @@ def _g4_day_headline(
         "pack_jia_b_beats_a_on_retest": pack_jia.get("b_beats_a_on_retest") if pack_jia else None,
         "pack_yi_ann_exam_second": (pack_yi or {}).get("ann", {}).get("exam_second") if pack_yi else None,
         "k1_oldbed_pass": k1_h.get("k1_pass") if k1_h else None,
+        "embed_ewc_5seed_exam_second_mean": (
+            (embed_ewc_5seed or {}).get("summary") or {}
+        ).get("exam_second_mean"),
     }
 
 
@@ -279,6 +299,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     surprise5 = _load(outbox / f"n0-phase2-surprise-probe-{tag}-5seed.json")
     embed_naive = _load(outbox / f"n0-embed-acc-{tag}-naive.json")
     embed_ewc = _load(outbox / f"n0-embed-acc-{tag}-ewc.json")
+    embed_ewc_5seed = _load(outbox / "n0-embed-ewc-5seed.json")
     pack_jia = _load(outbox / "pack-jia-latest.json")
     pack_yi = _load(outbox / "pack-yi-latest.json")
     g4_gate = _load(outbox / "g4-n0-gate-latest.json")
@@ -357,8 +378,15 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             "naive": _embed_acc_triple(embed_naive),
             "ewc": _embed_acc_triple(embed_ewc),
         },
+        "g4_embed_ewc_5seed_headline": _g4_embed_ewc_5seed_headline(embed_ewc_5seed),
         "g4_day_headline": _g4_day_headline(
-            embed_naive, embed_ewc, l0_l1, pack_jia, pack_yi, g4_k1_probe
+            embed_naive,
+            embed_ewc,
+            l0_l1,
+            pack_jia,
+            pack_yi,
+            g4_k1_probe,
+            embed_ewc_5seed,
         ),
         "g4_n0_gate_headline": _g4_n0_gate_headline(g4_gate, g4_gate5),
         "g4_k1_oldbed_headline": _g4_k1_oldbed_headline(g4_k1_probe),
@@ -581,6 +609,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "surprise5": outbox / f"n0-phase2-surprise-probe-{tag}-5seed.json",
                 "embed_acc_naive": outbox / f"n0-embed-acc-{tag}-naive.json",
                 "embed_acc_ewc": outbox / f"n0-embed-acc-{tag}-ewc.json",
+                "embed_ewc_5seed": outbox / "n0-embed-ewc-5seed.json",
                 "pack_jia": outbox / "pack-jia-latest.json",
                 "pack_yi": outbox / "pack-yi-latest.json",
                 "g4_n0_gate_latest": outbox / "g4-n0-gate-latest.json",

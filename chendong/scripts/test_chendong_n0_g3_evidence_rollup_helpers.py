@@ -4,6 +4,7 @@ from chendong_n0_g3_evidence_rollup import (
     _g3_phase2_surprise_headline,
     _g3_train_vs_board_all_seeds,
     _g4_day_headline,
+    _g4_embed_ewc_5seed_headline,
     _g4_k1_oldbed_headline,
     _g4_n0_gate_headline,
     _goal_hash_seed0_breakpoint,
@@ -70,6 +71,15 @@ def test_g4_k1_oldbed_headline_not_official_gate():
     h = _g4_k1_oldbed_headline({"runs": [{"k1_pass": True}, {"k1_pass": True}]})
     assert h["official_gate"] is False
     assert h["k1_pass"] == "2/2"
+
+
+def test_g4_embed_ewc_5seed_headline_is_side_evidence():
+    h = _g4_embed_ewc_5seed_headline(
+        {"summary": {"exam_second_mean": 0.36, "frozen_all": True, "seed0_matches_official": True}}
+    )
+    assert h["official_gate"] is False
+    assert h["exam_second_mean"] == 0.36
+    assert h["frozen_all"] is True
 
 
 def test_g4_n0_gate_headline_marks_official():

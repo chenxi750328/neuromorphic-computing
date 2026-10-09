@@ -38,6 +38,10 @@ def test_checkpoint_script_fast_path_exits_zero():
     sur = payload.get("g3_phase2_surprise") or {}
     if sur.get("exam_second_no_ctr_mean") is not None:
         assert sur.get("official_gate") is False
+    e5 = payload.get("g4_embed_ewc_5seed") or {}
+    if e5.get("exam_second_mean") is not None:
+        assert e5.get("official_gate") is False
+        assert e5.get("frozen_all") is True
 
 
 def test_xprocess_checkpoint_alias_exits_zero():
