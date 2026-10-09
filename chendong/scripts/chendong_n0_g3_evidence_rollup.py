@@ -73,6 +73,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
         outbox / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell.json"
     )
     board_exam_cmp = _load(outbox / f"n0-board-exam-compare-{tag}.json")
+    board_exam_hash5 = _load(outbox / f"n0-board-exam-probe-{tag}-hash-5seed.json")
     l0_l1 = _load(outbox / "l0-l1-probe-latest.json")
 
     hash_seeds: list[dict] = []
@@ -167,6 +168,15 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             if board_exam_hash
             else None
         ),
+        "g3_board_exam20_hash_5seed": (
+            {
+                "mean_exam_exact": board_exam_hash5.get("mean_exam_exact"),
+                "mean_teach_exact": board_exam_hash5.get("mean_teach_exact"),
+                "seeds": board_exam_hash5.get("seeds"),
+            }
+            if board_exam_hash5
+            else None
+        ),
         "g3_board_exam20_xp_compare": board_exam_cmp if board_exam_cmp else None,
         "g3_board_exam20_char_xp_seed0": (
             {
@@ -213,6 +223,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "board_exam_char": outbox
                 / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell.json",
                 "board_exam_compare": outbox / f"n0-board-exam-compare-{tag}.json",
+                "board_exam_hash5": outbox / f"n0-board-exam-probe-{tag}-hash-5seed.json",
                 "l0_l1_probe": outbox / "l0-l1-probe-latest.json",
             }.items()
             if v.is_file()

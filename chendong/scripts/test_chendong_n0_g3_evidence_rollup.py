@@ -80,3 +80,5 @@ def test_live_rollup_20261009_when_present():
         assert data["g3_board_sheet_xp_seed0_compare"].get("hash_fewer_off_sheet_month_12") is True
     if data.get("g3_board_exam20_hash_seed0"):
         assert data["g3_board_exam20_hash_seed0"].get("exam_hits") is not None
+    if data.get("g3_board_exam20_hash_5seed"):
+        assert len(data["g3_board_exam20_hash_5seed"].get("seeds") or []) == 5
