@@ -42,6 +42,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     hold5 = _load(outbox / f"n0-holdout-wording-{tag}-5seed.json")
     hold5_hash = _load(outbox / f"n0-holdout-wording-{tag}-5seed-hash.json")
     hold5_char_xp = _load(outbox / f"n0-holdout-wording-{tag}-5seed-char-xp.json")
+    hold_compare = _load(outbox / f"n0-holdout-wording-compare-{tag}.json")
     surprise5 = _load(outbox / f"n0-phase2-surprise-probe-{tag}-5seed.json")
 
     hash_seeds: list[dict] = []
@@ -74,6 +75,9 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
         "holdout_third_wording_char_spell1002": hold5.get("mean") if hold5 else None,
         "holdout_third_wording_char_xprocess": hold5_char_xp.get("mean") if hold5_char_xp else None,
         "holdout_third_wording_hash": hold5_hash.get("mean") if hold5_hash else None,
+        "holdout_third_fact_gaps_hash_vs_spell1002": (
+            hold_compare.get("hash_weaker_than_spell1002") if hold_compare else None
+        ),
         "phase2_surprise": surprise5.get("summary") if surprise5 else None,
         "sources": {
             k: str(v.relative_to(root))
@@ -87,6 +91,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "holdout5": outbox / f"n0-holdout-wording-{tag}-5seed.json",
                 "holdout5_hash": outbox / f"n0-holdout-wording-{tag}-5seed-hash.json",
                 "holdout5_char_xp": outbox / f"n0-holdout-wording-{tag}-5seed-char-xp.json",
+                "holdout_compare": outbox / f"n0-holdout-wording-compare-{tag}.json",
                 "surprise5": outbox / f"n0-phase2-surprise-probe-{tag}-5seed.json",
             }.items()
             if v.is_file()
