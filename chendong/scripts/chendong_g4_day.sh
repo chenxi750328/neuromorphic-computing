@@ -45,10 +45,34 @@ if gp.is_file():
         "retest_no_train": g.get("retest_no_train"),
         "note": "官方 G4 N0 门摘要；与 embed 只读分报",
     }
+pack_jia = None
+jp = ob / "pack-jia-latest.json"
+if jp.is_file():
+    j = json.loads(jp.read_text(encoding="utf-8"))
+    pack_jia = {
+        "b_beats_a_on_retest": j.get("b_beats_a_on_retest"),
+        "note": "包甲推进面；不是 spell FAST-LIVE 门",
+    }
+pack_yi = None
+yp = ob / "pack-yi-latest.json"
+if yp.is_file():
+    y = json.loads(yp.read_text(encoding="utf-8"))
+    ann = y.get("ann") or {}
+    pack_yi = {
+        "ok": y.get("ok"),
+        "ann_exam_second": ann.get("exam_second"),
+        "note": "包乙 ANN 对照；旧床旁路",
+    }
 print(
     json.dumps(
         {
-            "g4_day_chain": {"embed_acc": embed, "l0_l1_oldbed": l0_l1, "n0_gate": gate},
+            "g4_day_chain": {
+                "embed_acc": embed,
+                "l0_l1_oldbed": l0_l1,
+                "n0_gate": gate,
+                "pack_jia": pack_jia,
+                "pack_yi": pack_yi,
+            },
             "official_gate": False,
         },
         ensure_ascii=False,

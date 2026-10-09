@@ -31,3 +31,9 @@ def test_g4_day_script_prints_chain_summary():
     assert payload["official_gate"] is False
     assert payload["g4_day_chain"]["embed_acc"]["ewc"]["acc_only"] is True
     assert payload["g4_day_chain"]["l0_l1_oldbed"]["L0_seed0"]["exam_first"] is not None
+    pj = payload["g4_day_chain"].get("pack_jia") or {}
+    if pj:
+        assert pj.get("b_beats_a_on_retest") is False
+    pyi = payload["g4_day_chain"].get("pack_yi") or {}
+    if pyi:
+        assert pyi.get("ann_exam_second") is not None
