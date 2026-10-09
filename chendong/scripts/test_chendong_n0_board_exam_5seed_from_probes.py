@@ -1,4 +1,6 @@
 import json
+import subprocess
+import sys
 from pathlib import Path
 
 from chendong_n0_board_exam_5seed_from_probes import build_fiveseed_from_probes
@@ -40,3 +42,15 @@ def test_build_fiveseed_from_probes(tmp_path: Path):
     assert payload["aggregated_from_per_seed_probes"] is True
     assert payload["seeds"][0]["exam_hits"] == 14
     assert payload["mean_exam_exact"] == round((14 / 20 + 11 / 20 + 0.5 * 3) / 5, 4)
+
+
+def test_cli_optional_skips_when_incomplete(tmp_path: Path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    script = Path(__file__).resolve().parent / "chendong_n0_board_exam_5seed_from_probes.py"
+    r = subprocess.run(
+        [sys.executable, str(script), "--tag", "20990101", "--optional"],
+        capture_output=True,
+        text=True,
+    )
+    assert r.returncode == 0
+    assert "skip" in r.stdout

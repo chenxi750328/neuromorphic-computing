@@ -83,6 +83,11 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--tag", default=None)
     p.add_argument("--arm", choices=("hash", "char", "both"), default="both")
+    p.add_argument(
+        "--optional",
+        action="store_true",
+        help="若 per-seed probe 不齐则 exit 0 并打印 skip（day_regress 用）",
+    )
     args = p.parse_args()
     tag = args.tag or date.today().strftime("%Y%m%d")
     root = Path(__file__).resolve().parents[2]
@@ -92,7 +97,10 @@ def main() -> int:
     for arm in arms:
         payload = build_fiveseed_from_probes(tag, arm, outbox)
         if payload is None:
-            print(json.dumps({"arm": arm, "error": "missing per-seed probe files"}, ensure_ascii=False))
+            msg = {"arm": arm, "skip": True, "reason": "missing per-seed probe files"}
+            print(json.dumps(msg, ensure_ascii=False))
+            if args.optional:
+                return 0
             return 1
         dest = outbox / f"n0-board-exam-probe-{tag}-{arm}-5seed.json"
         dest.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
