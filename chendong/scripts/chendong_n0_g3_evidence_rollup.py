@@ -77,6 +77,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     board_exam_char5 = _load(outbox / f"n0-board-exam-probe-{tag}-char-5seed.json")
     board_train_reconcile = _load(outbox / f"n0-board-train-exam-reconcile-{tag}.json")
     hash_seed0_bp = _load(outbox / f"n0-hash-seed0-breakpoint-confirm-{tag}.json")
+    hash_seed12_bp = _load(outbox / f"n0-hash-seed12-breakpoint-confirm-{tag}.json")
     hash_seed0_p2v = _load(outbox / f"n0-hash-seed0-phase2-verify-{tag}.json")
     l0_l1 = _load(outbox / "l0-l1-probe-latest.json")
 
@@ -197,6 +198,14 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "FAST-LIVE": hash_seed0_bp.get("FAST-LIVE"),
             }
             if hash_seed0_bp
+            else None
+        ),
+        "g3_hash_seed12_breakpoint": (
+            {
+                "confirmed": hash_seed12_bp.get("confirmed"),
+                "seeds": hash_seed12_bp.get("seeds"),
+            }
+            if hash_seed12_bp
             else None
         ),
         "g3_hash_seed0_phase2_verify": (
