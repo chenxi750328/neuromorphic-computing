@@ -618,7 +618,14 @@ def _run_protocol(
     return out
 
 
-def continue_answer_phase2(resume: dict, vocab, first: list[dict], second: list[dict]) -> dict:
+def continue_answer_phase2(
+    resume: dict,
+    vocab,
+    first: list[dict],
+    second: list[dict],
+    *,
+    return_inference_state: bool = False,
+) -> dict:
     """载入阶段一存盘，只教后 10。不沿用上一进程里的模块对象。"""
     seed = int(resume["seed"])
     front = str(resume["front"])
@@ -741,7 +748,7 @@ def continue_answer_phase2(resume: dict, vocab, first: list[dict], second: list[
         loop_c=arch_live["loop_live_c"],
         loop_d=arch_live["loop_live_d"],
     )
-    return {
+    out = {
         "exam_first": exam_first,
         "exam_second": exam_second,
         "retest_first": retest_first,
@@ -757,6 +764,22 @@ def continue_answer_phase2(resume: dict, vocab, first: list[dict], second: list[
         "replayed_first_ten": False,
         "phase2_consol_live_pass": consol2["consol_live_pass"],
     }
+    if return_inference_state:
+        out["inference_blob"] = {
+            "stage1": stage1.state_dict(),
+            "b6": b6.state_dict(),
+            "b10": b10.state_dict(),
+            "b14": b14.state_dict(),
+            "b15": b15.state_dict(),
+            "answer_head": answer_head.state_dict(),
+            "symbols": list(resume["symbols"]),
+            "extra_dim": int(resume.get("extra_dim", 0)),
+            "front": front,
+            "slot_extra": bool(resume.get("slot_extra")),
+            "slot_k": int(resume.get("slot_k", 1)),
+            "use_front": bool(resume.get("use_front")),
+        }
+    return out
 
 
 def _run_joint(seed: int, vocab, rows: list[dict], front: str, slot_extra: bool = False, use_front: bool = True, slot_k: int = 1) -> dict:
