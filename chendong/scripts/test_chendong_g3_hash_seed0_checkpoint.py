@@ -27,6 +27,10 @@ def test_checkpoint_script_fast_path_exits_zero():
     gate = payload.get("g4_n0_gate_official") or {}
     assert gate.get("latest_ok") is True
     assert gate.get("five_seed_n_ok") == 5
+    k1 = payload.get("g4_k1_oldbed") or {}
+    if k1.get("k1_pass"):
+        assert k1.get("official_gate") is False
+        assert k1["k1_pass"] == "5/5"
 
 
 def test_xprocess_checkpoint_alias_exits_zero():

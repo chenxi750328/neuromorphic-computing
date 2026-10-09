@@ -58,6 +58,7 @@ print(
             ),
             "g4_day_headline": rollup.get("g4_day_headline"),
             "g4_n0_gate_official": rollup.get("g4_n0_gate_headline"),
+            "g4_k1_oldbed": rollup.get("g4_k1_oldbed_headline"),
         },
         ensure_ascii=False,
     )
