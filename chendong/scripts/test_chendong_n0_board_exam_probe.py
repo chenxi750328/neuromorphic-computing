@@ -18,3 +18,5 @@ def test_build_payload_rates(monkeypatch):
     assert p["n_facts"] == 2
     assert p["exam_hits"] == 1
     assert p["exam_exact"] == 0.5
+    assert p["exam_split"]["first10_hits"] == 1
+    assert "load_meta" in p
