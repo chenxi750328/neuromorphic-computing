@@ -12,6 +12,21 @@ def _load(path: Path) -> dict | None:
     return json.loads(path.read_text(encoding="utf-8"))
 
 
+def _extract_seeds(blob: dict) -> list[dict]:
+    if blob.get("seeds"):
+        return list(blob["seeds"])
+    if "exam_first" not in blob:
+        return []
+    return [{
+        "seed": (blob.get("knobs") or {}).get("seed"),
+        "exam_first": blob["exam_first"],
+        "exam_second": blob["exam_second"],
+        "retest_first": blob["retest_first"],
+        "FAST-LIVE": blob.get("FAST-LIVE"),
+        "all_six": blob.get("all_six"),
+    }]
+
+
 def main() -> None:
     root = Path(__file__).resolve().parents[2]
     outbox = root / "chendong/data/outbox"
@@ -21,24 +36,18 @@ def main() -> None:
     hash0 = _load(outbox / f"n0-answer-persistent-{tag}-seed0-e80-spell-hash.json")
     hash12 = _load(outbox / f"n0-answer-persistent-{tag}-seed12-e80-spell-hash.json")
     hash34 = _load(outbox / f"n0-answer-persistent-{tag}-seed34-e80-spell-hash.json")
+    char0 = _load(outbox / f"n0-answer-persistent-{tag}-seed0-e80-spell.json")
+    char12 = _load(outbox / f"n0-answer-persistent-{tag}-seed12-e80-spell.json")
+    char34 = _load(outbox / f"n0-answer-persistent-{tag}-seed34-e80-spell.json")
     hold5 = _load(outbox / f"n0-holdout-wording-{tag}-5seed.json")
     surprise5 = _load(outbox / f"n0-phase2-surprise-probe-{tag}-5seed.json")
 
-    hash_seeds = []
+    hash_seeds: list[dict] = []
+    char_seeds: list[dict] = []
     for blob in (hash0, hash12, hash34):
-        if not blob:
-            continue
-        if blob.get("seeds"):
-            hash_seeds.extend(blob["seeds"])
-        elif "exam_first" in blob:
-            hash_seeds.append({
-                "seed": (blob.get("knobs") or {}).get("seed"),
-                "exam_first": blob["exam_first"],
-                "exam_second": blob["exam_second"],
-                "retest_first": blob["retest_first"],
-                "FAST-LIVE": blob.get("FAST-LIVE"),
-                "all_six": blob.get("all_six"),
-            })
+        hash_seeds.extend(_extract_seeds(blob) if blob else [])
+    for blob in (char0, char12, char34):
+        char_seeds.extend(_extract_seeds(blob) if blob else [])
 
     payload = {
         "schema": f"n0-g3-evidence-rollup-{tag}",
@@ -46,6 +55,13 @@ def main() -> None:
         "has_neural_substrate": False,
         "day": day,
         "note": "推进面证据汇总。不含官方三数发布。FAST-LIVE 未过则不当通过。",
+        "char_cross_process": {
+            "knobs": (char0 or char12 or char34 or {}).get("knobs"),
+            "seeds": char_seeds,
+            "all_fast_live_false": all(s.get("FAST-LIVE") is False for s in char_seeds)
+            if char_seeds
+            else None,
+        },
         "hash_cross_process": {
             "knobs": (hash0 or hash12 or hash34 or {}).get("knobs"),
             "seeds": hash_seeds,
@@ -58,6 +74,9 @@ def main() -> None:
         "sources": {
             k: str(v.relative_to(root))
             for k, v in {
+                "char0": outbox / f"n0-answer-persistent-{tag}-seed0-e80-spell.json",
+                "char12": outbox / f"n0-answer-persistent-{tag}-seed12-e80-spell.json",
+                "char34": outbox / f"n0-answer-persistent-{tag}-seed34-e80-spell.json",
                 "hash0": outbox / f"n0-answer-persistent-{tag}-seed0-e80-spell-hash.json",
                 "hash12": outbox / f"n0-answer-persistent-{tag}-seed12-e80-spell-hash.json",
                 "hash34": outbox / f"n0-answer-persistent-{tag}-seed34-e80-spell-hash.json",
