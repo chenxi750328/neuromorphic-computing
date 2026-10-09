@@ -40,6 +40,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     char12 = _load(outbox / f"n0-answer-persistent-{tag}-seed12-e80-spell.json")
     char34 = _load(outbox / f"n0-answer-persistent-{tag}-seed34-e80-spell.json")
     hold5 = _load(outbox / f"n0-holdout-wording-{tag}-5seed.json")
+    hold5_hash = _load(outbox / f"n0-holdout-wording-{tag}-5seed-hash.json")
     surprise5 = _load(outbox / f"n0-phase2-surprise-probe-{tag}-5seed.json")
 
     hash_seeds: list[dict] = []
@@ -69,7 +70,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             if hash_seeds
             else None,
         },
-        "holdout_third_wording": hold5.get("mean") if hold5 else None,
+        "holdout_third_wording_char": hold5.get("mean") if hold5 else None,
+        "holdout_third_wording_hash": hold5_hash.get("mean") if hold5_hash else None,
         "phase2_surprise": surprise5.get("summary") if surprise5 else None,
         "sources": {
             k: str(v.relative_to(root))
@@ -81,6 +83,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "hash12": outbox / f"n0-answer-persistent-{tag}-seed12-e80-spell-hash.json",
                 "hash34": outbox / f"n0-answer-persistent-{tag}-seed34-e80-spell-hash.json",
                 "holdout5": outbox / f"n0-holdout-wording-{tag}-5seed.json",
+                "holdout5_hash": outbox / f"n0-holdout-wording-{tag}-5seed-hash.json",
                 "surprise5": outbox / f"n0-phase2-surprise-probe-{tag}-5seed.json",
             }.items()
             if v.is_file()

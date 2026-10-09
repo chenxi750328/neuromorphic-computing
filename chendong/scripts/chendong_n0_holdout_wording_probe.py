@@ -69,6 +69,16 @@ def spell_ckpt(seed: int) -> str:
     return f"n0-answer-spell-20261002-seed{seed}-e80-prev-w-ctr0.5-ctrspk-ctr2.pt"
 
 
+def hash_ckpt(seed: int, tag: str = "20261009") -> str:
+    return f"n0-answer-persistent-{tag}-seed{seed}-e80-spell-hash.pt"
+
+
+def ckpt_for(seed: int, arm: str = "char", tag: str = "20261009") -> str:
+    if arm == "hash":
+        return hash_ckpt(seed, tag=tag)
+    return spell_ckpt(seed)
+
+
 def probe(seed: int, ckpt: str) -> dict:
     net = _net(seed, ckpt)
     if net["ckpt"] != ckpt:
@@ -180,15 +190,27 @@ def main() -> None:
         }
         out = root / "chendong/data/outbox/n0-holdout-wording-20261009.json"
     else:
+        arm = (os.environ.get("N0_ARM") or "char").strip().lower()
+        tag = (os.environ.get("N0_CKPT_TAG") or "20261009").strip()
         seeds = [int(s) for s in raw.split(",") if s.strip()]
-        results = [probe(seed, spell_ckpt(seed)) for seed in seeds]
+        results = [probe(seed, ckpt_for(seed, arm=arm, tag=tag)) for seed in seeds]
         n = len(results)
+        arm_note = {
+            "char": "只读已批写字旋钮字表盘",
+            "hash": f"只读已批写字旋钮哈希臂跨进程盘（tag={tag}）",
+        }.get(arm, f"arm={arm}")
+        suffix = "-hash" if arm == "hash" else ""
         payload = {
-            "schema": "n0-holdout-wording-20261009-5seed",
+            "schema": f"n0-holdout-wording-20261009-5seed{suffix}",
             "official_gate": False,
             "has_neural_substrate": False,
             "teach": False,
-            "note": "只读已批写字旋钮字表盘，按种子各问一遍。配对考句进过对比损失。第三种说法和算术句没进过。不改考卷、不存权重。推进面。",
+            "arm": arm,
+            "ckpt_tag": tag,
+            "note": (
+                f"{arm_note}，按种子各问一遍。配对考句进过对比损失。"
+                "第三种说法和算术句没进过。不改考卷、不存权重。推进面。"
+            ),
             "seeds": seeds,
             "mean": {
                 key: round(sum(r[key] for r in results) / n, 2)
@@ -199,7 +221,7 @@ def main() -> None:
             },
             "per_seed": results,
         }
-        out = root / "chendong/data/outbox/n0-holdout-wording-20261009-5seed.json"
+        out = root / f"chendong/data/outbox/n0-holdout-wording-20261009-5seed{suffix}.json"
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     summary = payload.get("mean") or {
         k: payload[k] for k in ("paired_exam_hit", "third_sheet_hit", "third_retrieved_own")

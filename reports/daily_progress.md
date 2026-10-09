@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 17:12 **G3·卷外问法哈希臂五种子**（推进面）。配对 9.4/20、第三种 1.2/20、最近邻 4.8/20；弱于字表臂 13.6/10.4/18.6。证据 n0-holdout-wording-20261009-5seed-hash.json；rollup sources 9。
 - 17:05 **质量·G3 一页 rollup 可测化**（推进面）。抽出 `build_payload`；合成 outbox 集成测 + 盘上 20261009 不变量测。pytest **5 passed**。证据仍 `n0-g3-evidence-rollup-20261009.json`（8 sources）。无新训练。基底 false。
 - 17:02 **G3·一页汇总补字表跨进程**（推进面）。rollup 并入 char0/12/34；字表与哈希五种子 FAST-LIVE 均 false。单测 3 passed。Atlas/FPGA ping 不通。
 - 16:59 **G3·推进面证据一页汇总**（推进面）。哈希五种子 + 卷外 + 惊讶摘要 → `n0-g3-evidence-rollup-20261009.json`。

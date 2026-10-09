@@ -61,5 +61,7 @@ def test_live_rollup_20261009_when_present():
         return
     data = json.loads(rollup.read_text(encoding="utf-8"))
     assert "char_cross_process" in data
+    if data.get("holdout_third_wording_hash"):
+        assert data["holdout_third_wording_hash"].get("third_sheet_hit") is not None
     assert len(data.get("sources") or {}) >= 6
     assert data["hash_cross_process"]["all_fast_live_false"] is True
