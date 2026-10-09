@@ -8,7 +8,8 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from chendong_exam_facts import _facts
-from chendong_n0_board_ask import ask
+from chendong_n0_board_ask import ask, board_ckpt_load_meta
+from chendong_n0_board_exam_compare import _exam_split
 from chendong_n0_board_sheet_probe import _slug
 
 
@@ -51,6 +52,8 @@ def build_payload(ckpt: str, seed: int = 0) -> dict:
         "teach_exact": _rate(teach_rows),
         "exam_hits": sum(1 for r in exam_rows if r["exact"]),
         "teach_hits": sum(1 for r in teach_rows if r["exact"]),
+        "exam_split": _exam_split(exam_rows),
+        "load_meta": board_ckpt_load_meta(),
         "exam_rows": exam_rows,
         "teach_rows": teach_rows,
         "logged_at": datetime.now(timezone.utc).astimezone().isoformat(),

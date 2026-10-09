@@ -168,6 +168,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "teach_exact": board_exam_hash.get("teach_exact"),
                 "exam_hits": board_exam_hash.get("exam_hits"),
                 "teach_hits": board_exam_hash.get("teach_hits"),
+                "exam_split": board_exam_hash.get("exam_split"),
+                "load_meta": board_exam_hash.get("load_meta"),
             }
             if board_exam_hash
             else None

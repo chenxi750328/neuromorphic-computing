@@ -100,6 +100,16 @@ def _net(seed: int = 0, ckpt: str = SPELL_CKPT) -> dict:
     return _CACHE
 
 
+def board_ckpt_load_meta() -> dict:
+    """`_net` 跑过以后才有；阶段一盘会先内存 phase2 hydration。"""
+    if _CACHE is None:
+        return {}
+    return {
+        "resolved_body_ckpt": _CACHE.get("ckpt"),
+        "phase2_hydrated_from_phase1_ckpt": _HYDRATE_CACHE is not None,
+    }
+
+
 def _answer_head(rows: list[dict], seed: int = 0, ckpt: str = SPELL_CKPT):
     """拿整网里那份字头。没有就只认字表、现起一个（写不出真字，调用方要照实标）。"""
     net = _net(seed, ckpt)
