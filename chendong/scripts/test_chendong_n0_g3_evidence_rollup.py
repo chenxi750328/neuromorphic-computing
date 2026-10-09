@@ -107,3 +107,6 @@ def test_live_rollup_20261009_when_present():
     if side.get("board_exam_split"):
         assert side.get("train_exam_second") is not None
         assert side["board_exam_split"].get("second10_hits") is not None
+    char_side = data.get("g3_char_seed0_train_vs_board") or {}
+    if char_side.get("board_exam_hits") is not None:
+        assert char_side.get("train_exam_second") is not None

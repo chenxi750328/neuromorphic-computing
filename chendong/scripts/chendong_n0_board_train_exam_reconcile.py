@@ -57,9 +57,13 @@ def build_payload(tag: str, root: Path) -> dict:
     hash_seed0_board = _load(
         outbox / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json"
     )
+    char_seed0_board = _load(
+        outbox / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell.json"
+    )
     train_hash = _train_seeds(tag, outbox, "hash")
     train_char = _train_seeds(tag, outbox, "char")
     h0_train = _seed0_train_row(train_hash)
+    c0_train = _seed0_train_row(train_char)
     return {
         "schema": "n0-board-train-exam-reconcile-v0",
         "official_gate": False,
@@ -80,6 +84,12 @@ def build_payload(tag: str, root: Path) -> dict:
             "board_exam_hits": None if not hash_seed0_board else hash_seed0_board.get("exam_hits"),
             "board_exam_split": None if not hash_seed0_board else hash_seed0_board.get("exam_split"),
             "board_load_meta": None if not hash_seed0_board else hash_seed0_board.get("load_meta"),
+        },
+        "char_seed0_train_vs_board": {
+            "train_exam_second": None if not c0_train else c0_train.get("exam_second"),
+            "board_exam_hits": None if not char_seed0_board else char_seed0_board.get("exam_hits"),
+            "board_exam_split": None if not char_seed0_board else char_seed0_board.get("exam_split"),
+            "board_load_meta": None if not char_seed0_board else char_seed0_board.get("load_meta"),
         },
     }
 
