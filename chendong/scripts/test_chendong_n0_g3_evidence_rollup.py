@@ -110,3 +110,8 @@ def test_live_rollup_20261009_when_present():
     char_side = data.get("g3_char_seed0_train_vs_board") or {}
     if char_side.get("board_exam_hits") is not None:
         assert char_side.get("train_exam_second") is not None
+    xp = data.get("g3_board_exam20_xp_compare") or {}
+    split = xp.get("exam_split_seed0") or {}
+    if split.get("char") and split.get("hash"):
+        assert split["char"].get("first10_hits") is not None
+        assert split["hash"].get("second10_hits") is not None
