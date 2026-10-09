@@ -35,6 +35,16 @@ def _seed0_hits(arm: str):
 
 hh, ht = _seed0_hits("hash")
 ch, ct = _seed0_hits("char")
+
+
+def _holdout_third_sheet_hit(blob):
+    if blob is None:
+        return None
+    if isinstance(blob, dict):
+        return blob.get("third_sheet_hit")
+    return blob
+
+
 print(
     json.dumps(
         {
@@ -59,6 +69,19 @@ print(
             "g4_day_headline": rollup.get("g4_day_headline"),
             "g4_n0_gate_official": rollup.get("g4_n0_gate_headline"),
             "g4_k1_oldbed": rollup.get("g4_k1_oldbed_headline"),
+            "g3_holdout_third_wording": {
+                "hash_third_sheet_hit": _holdout_third_sheet_hit(
+                    rollup.get("holdout_third_wording_hash")
+                ),
+                "char_xprocess_third_sheet_hit": _holdout_third_sheet_hit(
+                    rollup.get("holdout_third_wording_char_xprocess")
+                ),
+                "spell1002_third_sheet_hit": _holdout_third_sheet_hit(
+                    rollup.get("holdout_third_wording_char_spell1002")
+                ),
+                "official_gate": False,
+                "note": "卷外第三种说法 5seed 均值 third_sheet_hit；推进面，非 20 考句旁路",
+            },
         },
         ensure_ascii=False,
     )

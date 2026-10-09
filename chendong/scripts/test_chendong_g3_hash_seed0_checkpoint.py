@@ -31,6 +31,10 @@ def test_checkpoint_script_fast_path_exits_zero():
     if k1.get("k1_pass"):
         assert k1.get("official_gate") is False
         assert k1["k1_pass"] == "5/5"
+    hold = payload.get("g3_holdout_third_wording") or {}
+    if hold.get("hash_third_sheet_hit") is not None:
+        assert hold.get("official_gate") is False
+        assert hold["hash_third_sheet_hit"] >= 0
 
 
 def test_xprocess_checkpoint_alias_exits_zero():

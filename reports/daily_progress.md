@@ -2,6 +2,7 @@
 
 ## 2026-10-09
 
+- 22:10 **G3·checkpoint 含 holdout third_wording 三臂**（推进面；卷外第三种说法分报）。
 - 22:06 **G4·rollup g4_day_headline 含 k1_oldbed_pass**（推进面，与 k1 headline 5/5 对齐）。
 - 22:02 **守口·g4_day_chain k1_oldbed**（推进面；f936e5a）。
 - 21:58 **守口·checkpoint g4_k1_oldbed**（推进面；a899016）。
