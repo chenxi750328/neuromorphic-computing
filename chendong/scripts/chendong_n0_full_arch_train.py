@@ -329,8 +329,12 @@ def _run_protocol(
     idf_pow: float = 1.0,
     slot_extra: bool = False,
     slot_k: int = 1,
+    stop_after_phase1: bool = False,
 ) -> dict:
-    """同一套步骤：先教前 10、读出对照走 gate 轨、再冻旧行加 EWC 教后 10。front 只换 B2a。"""
+    """同一套步骤：先教前 10、读出对照走 gate 轨、再冻旧行加 EWC 教后 10。front 只换 B2a。
+
+    stop_after_phase1：阶段一存盘点。默认 False，调用方不传时仍是一个进程跑完两段。
+    """
     stage1, b6, b10, b14, b15, opt_wp, opt_wh, device = _fresh_same_arch(
         seed, vocab, front, idf_pow=idf_pow
     )
@@ -435,6 +439,65 @@ def _run_protocol(
 
     b10.freeze_fc_rows(OLD_ROWS)
     b10.zero_frozen_adam_moments(opt_wp)
+    if stop_after_phase1:
+        return {
+            "phase_done": 1,
+            "seed": seed,
+            "front": front,
+            "idf_pow": float(idf_pow),
+            "epochs": int(n_epoch),
+            "class_weighted": bool(class_weighted),
+            "extra_dim": int(extra_dim),
+            "aux_detach": bool(aux_detach),
+            "contrast_w": float(contrast_w),
+            "contrast_margin": float(contrast_margin),
+            "contrast_tau": float(contrast_tau),
+            "contrast_level": contrast_level,
+            "contrast_stage2": bool(contrast_stage2),
+            "slot_extra": bool(slot_extra),
+            "slot_k": int(slot_k),
+            "use_front": bool(use_front),
+            "stage1": stage1.state_dict(),
+            "b6": b6.state_dict(),
+            "b10": b10.state_dict(),
+            "b14": b14.state_dict(),
+            "b15": b15.state_dict(),
+            "answer_head": answer_head.state_dict(),
+            "symbols": list(answer_head.symbols),
+            "class_weight": None if answer_head.class_weight is None else answer_head.class_weight.detach().cpu(),
+            "opt_wp": opt_wp.state_dict(),
+            "fisher": {k: v.detach().cpu() for k, v in fisher.items()},
+            "theta_star": {k: v.detach().cpu() for k, v in theta_star.items()},
+            "wf0": wf0.cpu(),
+            "wp0": wp0.cpu(),
+            "wg0": wg0.cpu(),
+            "wh0": wh0.cpu(),
+            "m_epoch_means": list(live["m_epoch_means"]),
+            "surprise_epoch_means": list(live["surprise_epoch_means"]),
+            "live_counts": {
+                "k_stops": list(live["k_stops"]),
+                "stop_reasons": list(live["stop_reasons"]),
+                "blocked": int(live["blocked"]),
+                "candidates": int(live["candidates"]),
+                "samples": int(live["samples"]),
+                "samples_with_repl": int(live["samples_with_repl"]),
+                "max_active": int(live["max_active"]),
+                "slots_used": int(live["slots_used"]),
+                "pg1_block": int(live.get("pg1_block", 0)),
+                "pg2_block": int(live.get("pg2_block", 0)),
+                "n_propositions": int(live.get("n_propositions", 0)),
+                "n_outer_steps": int(live.get("n_outer_steps", 0)),
+            },
+            "halt": [float(h) for h in live["halt"]],
+            "write_log_entries": len(write_log),
+            "consol_differ": bool(consol_differ),
+            "exam_first": float(exam_first),
+            "exam_first_diag": float(exam_first_diag),
+            "consol_live_pass": bool(consol["consol_live_pass"]),
+            "n_entries_used": consol["consolidation"].get("n_entries", 0),
+            "total_kl": consol["consolidation"].get("total_kl"),
+            "rng": torch.get_rng_state(),
+        }
 
     write_log_stage2: list[dict] = []
     surprise_phase2: list[float] = []
@@ -553,6 +616,147 @@ def _run_protocol(
             "seed": seed,
         }
     return out
+
+
+def continue_answer_phase2(resume: dict, vocab, first: list[dict], second: list[dict]) -> dict:
+    """载入阶段一存盘，只教后 10。不沿用上一进程里的模块对象。"""
+    seed = int(resume["seed"])
+    front = str(resume["front"])
+    stage1, b6, b10, b14, b15, opt_wp, opt_wh, device = _fresh_same_arch(
+        seed, vocab, front, idf_pow=float(resume.get("idf_pow", 1.0))
+    )
+    stage1.load_state_dict(resume["stage1"])
+    b6.load_state_dict(resume["b6"])
+    b10.load_state_dict(resume["b10"])
+    b14.load_state_dict(resume["b14"])
+    b15.load_state_dict(resume["b15"])
+    head_extra = (64 if int(resume["extra_dim"]) > 0 else 0) + (64 if resume.get("slot_extra") else 0)
+    answer_head = AnswerReadout(list(resume["symbols"]), extra_dim=head_extra)
+    answer_head.load_state_dict(resume["answer_head"])
+    if resume.get("class_weight") is not None:
+        answer_head.class_weight = resume["class_weight"]
+    opt_wp.add_param_group({"params": list(answer_head.parameters()), "lr": 3e-3, "weight_decay": 0.0})
+    opt_wp.load_state_dict(resume["opt_wp"])
+    torch.set_rng_state(resume["rng"])
+    slot_extra = bool(resume.get("slot_extra"))
+    use_front = bool(resume.get("use_front"))
+    slot_k = int(resume.get("slot_k", 1))
+    aux_detach = bool(resume.get("aux_detach"))
+    n_epoch = int(resume["epochs"])
+    contrast_w = float(resume.get("contrast_w", 0.0))
+    contrast_margin = float(resume.get("contrast_margin", 0.0))
+    contrast_tau = float(resume.get("contrast_tau", 0.07))
+    contrast_level = resume.get("contrast_level", "current")
+    contrast_stage2 = bool(resume.get("contrast_stage2"))
+    named_ewc = ewc_named_params(stage1, b10, b14, b15, front)
+    named_ewc["answer.fc.weight"] = answer_head.fc.weight
+    named_ewc["answer.fc.bias"] = answer_head.fc.bias
+    fisher = {n: resume["fisher"][n].detach().to(p.device) for n, p in named_ewc.items()}
+    theta_star = {n: resume["theta_star"][n].detach().to(p.device) for n, p in named_ewc.items()}
+    b10.freeze_fc_rows(OLD_ROWS)
+    b10.zero_frozen_adam_moments(opt_wp)
+    counts = resume["live_counts"]
+    live = _empty_live()
+    live.update(counts)
+    live["halt"] = list(resume.get("halt") or [])
+    live["m_epoch_means"] = list(resume["m_epoch_means"])
+    live["surprise_epoch_means"] = list(resume["surprise_epoch_means"])
+    wf0 = resume["wf0"]
+    wp0 = resume["wp0"]
+    wg0 = resume["wg0"]
+    wh0 = resume["wh0"]
+    consol_differ = bool(resume["consol_differ"])
+    exam_first = float(resume["exam_first"])
+    exam_first_diag = float(resume["exam_first_diag"])
+
+    write_log_stage2: list[dict] = []
+    surprise_phase2: list[float] = []
+    for _epoch in range(n_epoch):
+        epoch_surp = 0.0
+        epoch_sent = 0
+        for rec in second:
+            bb = Blackboard()
+            v = stage1._b1a_b2a_b3(rec["teach"], device)
+            n_log = len(write_log_stage2)
+            out = run_outer_loop(
+                v, b6, b10, b14, b15, lambda: make_b5_lif(beta=0.9), bb,
+                y=None, teach=True, k_loop=6,
+                train_wp_opt=opt_wp, train_wh_opt=opt_wh, update_wg=True,
+                write_log=write_log_stage2, wh_cap_supervise=True,
+                ewc={"fisher": fisher, "theta_star": theta_star, "lambda": LAMBDA_EWC, "named_params": named_ewc},
+                answer_head=answer_head, answer_text=rec["answer"],
+                answer_extra_detach=aux_detach,
+                answer_slot_extra=slot_extra,
+                answer_use_front=use_front,
+                answer_slot_k=slot_k,
+            )
+            consolidate_sentence(b6, b10, bb, write_log_stage2[n_log:])
+            _absorb(live, out)
+            epoch_surp += 1.0 - float(out["answer_target_p"])
+            epoch_sent += 1
+        surprise_phase2.append(epoch_surp / epoch_sent if epoch_sent else 0.0)
+        if contrast_stage2 and contrast_w > 0:
+            opt_wp.zero_grad(set_to_none=True)
+            (
+                _front_contrast_loss(
+                    stage1, second, device, tau=contrast_tau,
+                    margin=contrast_margin, level=contrast_level,
+                ) * contrast_w
+            ).backward()
+            opt_wp.step()
+
+    exam_second_pre = _acc_full_arch(stage1, b6, b10, b14, b15, second, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
+    retest_pre = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
+    consol2 = run_dual_track_consolidation(b10, write_log_stage2)
+    b10.load_state_dict(consol2["gate_state"])
+    exam_second = _acc_full_arch(stage1, b6, b10, b14, b15, second, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
+    retest_first = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
+    b10.load_state_dict(consol2["diag_state"])
+    exam_second_diag = _acc_full_arch(stage1, b6, b10, b14, b15, second, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
+    retest_first_diag = _acc_full_arch(stage1, b6, b10, b14, b15, first, "exam", answer_head, slot_extra=slot_extra, use_front=use_front, slot_k=slot_k)
+    b10.load_state_dict(consol2["gate_state"])
+    consol_differ = both_stage_consol_live(consol_differ, consol2["consol_live_pass"])
+    arch_live = _summarize_live(
+        live,
+        float((b14.Wp.weight.detach() - wp0).norm()),
+        float((b15.Wg.weight.detach() - wg0).norm()),
+        float((b15.Wh.weight.detach() - wh0).norm()),
+    )
+    t_info = _t_info_score_changes(stage1, b6, b10, first[0]["teach"], device) if first else False
+    six = _six_checks(
+        t_info=t_info,
+        delta_wf=float((b6.Wf.detach() - wf0).norm()),
+        m_means=list(live["m_epoch_means"]),
+        surprise_means=list(live["surprise_epoch_means"]),
+        surprise_means_phase2=surprise_phase2,
+        blocked=int(live["blocked"]),
+        candidates=int(live["candidates"]),
+        samples=int(live["samples"]),
+        samples_with_repl=int(live["samples_with_repl"]),
+        max_active=int(live["max_active"]),
+        slots_used=int(live["slots_used"]),
+        consol_differ=consol_differ,
+        loop_a=arch_live["loop_live_a"],
+        loop_b=arch_live["loop_live_b"],
+        loop_c=arch_live["loop_live_c"],
+        loop_d=arch_live["loop_live_d"],
+    )
+    return {
+        "exam_first": exam_first,
+        "exam_second": exam_second,
+        "retest_first": retest_first,
+        "exam_second_pre": exam_second_pre,
+        "retest_pre": retest_pre,
+        "diag_exam_second": exam_second_diag,
+        "diag_retest_first": retest_first_diag,
+        "diag_exam_first": exam_first_diag,
+        "all_six": six.get("all_six"),
+        "FAST-LIVE": six.get("FAST-LIVE"),
+        "six_checks": {k: six.get(k) for k in ("T-INFO", "FAST-LIVE", "NG-LIVE", "WS-LIVE", "CONSOL-LIVE", "LOOP-LIVE", "all_six")},
+        "surprise_phase2": [round(float(x), 4) for x in surprise_phase2],
+        "replayed_first_ten": False,
+        "phase2_consol_live_pass": consol2["consol_live_pass"],
+    }
 
 
 def _run_joint(seed: int, vocab, rows: list[dict], front: str, slot_extra: bool = False, use_front: bool = True, slot_k: int = 1) -> dict:
