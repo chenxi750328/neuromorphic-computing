@@ -271,6 +271,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
         "g3_char_seed0_breakpoint": (
             {
                 "confirmed": char_seed0_bp.get("confirmed"),
+                "phase1_only_load": char_seed0_bp.get("phase1_only_load"),
+                "legacy_outbox_no_phase1_ckpt": char_seed0_bp.get("legacy_outbox_no_phase1_ckpt"),
                 "exam_second_train_path": char_seed0_bp.get("exam_second"),
                 "FAST-LIVE": char_seed0_bp.get("FAST-LIVE"),
             }

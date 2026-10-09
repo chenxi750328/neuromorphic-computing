@@ -11,14 +11,25 @@ def build_payload(root: Path, tag: str) -> dict:
     body = root / "chendong/data/body" / f"n0-answer-persistent-{tag}-seed0-e80-spell.pt"
     outbox = root / "chendong/data/outbox" / f"n0-answer-persistent-{tag}-seed0-e80-spell.json"
     blob = json.loads(outbox.read_text(encoding="utf-8")) if outbox.is_file() else {}
+    knobs = blob.get("knobs") or {}
     pt_ok = body.is_file()
+    rel = str(body.relative_to(root)) if pt_ok else None
+    declared = knobs.get("phase1_ckpt")
+    if declared is not None:
+        phase1_only_load = declared == rel
+        legacy_outbox = False
+    else:
+        phase1_only_load = pt_ok
+        legacy_outbox = True
     return {
         "schema": "n0-char-seed0-breakpoint-confirm-v0",
         "official_gate": False,
         "note": "推进面断点确认（字表 seed0）。不是 FAST-LIVE 过门声明。",
-        "checkpoint_body": str(body.relative_to(root)) if pt_ok else None,
+        "checkpoint_body": rel,
         "checkpoint_mtime": datetime.fromtimestamp(body.stat().st_mtime).isoformat() if pt_ok else None,
         "outbox": str(outbox.relative_to(root)) if outbox.is_file() else None,
+        "phase1_only_load": phase1_only_load,
+        "legacy_outbox_no_phase1_ckpt": legacy_outbox,
         "exam_first": blob.get("exam_first"),
         "exam_second": blob.get("exam_second"),
         "retest_first": blob.get("retest_first"),
@@ -26,6 +37,7 @@ def build_payload(root: Path, tag: str) -> dict:
         "confirmed": bool(
             pt_ok
             and outbox.is_file()
+            and phase1_only_load
             and blob.get("exam_first") is not None
             and blob.get("exam_second") is not None
             and blob.get("retest_first") is not None
