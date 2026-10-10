@@ -40,3 +40,4 @@ def test_g3_board_refresh_shell_uses_evidence_tag():
     text = sh.read_text(encoding="utf-8")
     assert "chendong_g3_evidence_tag.py" in text
     assert "date +%Y%m%d" not in text
+    assert "chendong_g3_hash_seed0_checkpoint.sh" in text

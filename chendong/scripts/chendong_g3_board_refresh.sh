@@ -19,5 +19,5 @@ done
 "${PY}" "${DIR}/chendong_n0_board_exam_compare.py"
 "${PY}" "${DIR}/chendong_n0_board_train_exam_reconcile.py"
 echo "Note: hash seed0 ckpt with phase_done=1 triggers ~2.5min phase2 hydration on first board ask in-process."
-"${PY}" "${DIR}/chendong_n0_g3_evidence_rollup.py"
-echo "G3 board exam 5seed + compare + rollup refreshed"
+bash "${DIR}/chendong_g3_hash_seed0_checkpoint.sh" > /dev/null
+echo "G3 board exam 5seed + compare + rollup + n0-g3-checkpoint-latest refreshed"
