@@ -2,6 +2,7 @@
 
 ## 2026-10-10
 
+- 11:15 **board_refresh/exam_probe 证据日 tag**（76 passed；G5 hold）。
 - 11:10 **checkpoint compare headline + 5seed from_probes 契约**（75 passed；G5 hold）。
 - 11:05 **board exam compare/5seed 证据日 tag**（day_regress 无 skip；§3 ok；G5 hold）。
 - 11:00 **holdout/reconcile 证据日 tag 守口**（day_regress 全链绿；§3 ok；FAST-LIVE false；G5 hold）。
