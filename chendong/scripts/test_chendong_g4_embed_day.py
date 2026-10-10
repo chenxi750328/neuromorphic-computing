@@ -1,7 +1,10 @@
 import json
 import subprocess
-from datetime import date
+import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 
 
 def test_embed_day_script_prints_acc_summary():
@@ -14,7 +17,7 @@ def test_embed_day_script_prints_acc_summary():
     payload = json.loads(line)
     assert payload["official_gate"] is False
     assert payload["g4_embed_acc_day"]["ewc"]["acc_only"] is True
-    tag = date.today().strftime("%Y%m%d")
+    tag = resolve_g3_evidence_tag(root)
     on_disk = json.loads(
         (root / f"chendong/data/outbox/n0-embed-acc-{tag}-ewc.json").read_text(encoding="utf-8")
     )

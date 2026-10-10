@@ -6,7 +6,7 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PY="${ROOT}/.venv/bin/python"
 bash "${DIR}/chendong_g4_embed_day.sh"
 bash "${DIR}/chendong_g4_l0_l1_day.sh"
-TAG="$(date +%Y%m%d)"
+TAG="$("${PY}" "${DIR}/chendong_g3_evidence_tag.py")"
 "${PY}" - <<PY
 import json
 from pathlib import Path

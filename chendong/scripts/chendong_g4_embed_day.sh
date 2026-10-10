@@ -3,14 +3,15 @@
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PY="${ROOT}/.venv/bin/python"
+DIR="${ROOT}/chendong/scripts"
 BODY="${ROOT}/chendong/data/body"
-cd "${ROOT}/chendong/scripts"
+cd "${DIR}"
 "${PY}" -m pytest test_chendong_n0_embed_persistent_teach.py::test_acc_only_does_not_change_digest -q
 "${PY}" chendong_n0_embed_persistent_teach.py --acc-only --acc-label naive \
   --ckpt "${BODY}/n0-embed-persistent.pt" >/dev/null
 "${PY}" chendong_n0_embed_persistent_teach.py --acc-only --acc-label ewc \
   --ckpt "${BODY}/n0-embed-ewc-persistent.pt" >/dev/null
-TAG="$(date +%Y%m%d)"
+TAG="$("${PY}" "${DIR}/chendong_g3_evidence_tag.py")"
 "${PY}" - <<PY
 import json
 from pathlib import Path
