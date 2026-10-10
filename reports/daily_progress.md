@@ -2,6 +2,8 @@
 
 ## 2026-10-10
 
+- 11:45 **G4 embed/day shell 证据日 tag 单测**（3 passed；G5 hold）。
+- 11:08 **loop hold**（7492128；快检绿；G5 loss）。
 - 11:40 **G4 embed/day 证据日 tag 与 rollup 对齐**（day_regress 绿；G5 hold）。
 - 11:35 **board_refresh 末步 checkpoint-latest**（79 passed；G5 hold）。
 - 11:30 **G3 链 no calendar tag 单测 + day_regress 绿**（78 passed；G5 hold）。
