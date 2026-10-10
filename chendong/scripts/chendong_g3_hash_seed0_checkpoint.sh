@@ -29,6 +29,7 @@ gc = rollup.get("g3_goal_char_seed0_breakpoint") or {}
 matrix = rollup.get("g3_train_vs_board_all_seeds") or {}
 h5 = rollup.get("g3_board_exam20_hash_5seed") or {}
 c5 = rollup.get("g3_board_exam20_char_5seed") or {}
+cmp_xp = rollup.get("g3_board_exam20_xp_compare") or {}
 
 
 def _seed0_hits(arm: str):
@@ -62,6 +63,18 @@ payload = {
     "g3_char_5seed_mean_exam": c5.get("mean_exam_exact"),
     "g3_hash_5seed_from_probes": h5.get("aggregated_from_per_seed_probes"),
     "g3_char_5seed_from_probes": c5.get("aggregated_from_per_seed_probes"),
+    "g3_board_exam20_xp_compare_headline": (
+        {
+            "official_gate": False,
+            "note": "seed0 双臂 20 考句逐题对照；≠ 训练三数/FAST-LIVE。",
+            "n_char_only": cmp_xp.get("n_char_only"),
+            "n_hash_only": cmp_xp.get("n_hash_only"),
+            "char_exam_exact": cmp_xp.get("char_exam_exact"),
+            "hash_exam_exact": cmp_xp.get("hash_exam_exact"),
+        }
+        if cmp_xp
+        else None
+    ),
     "spell_train_all_fast_live_false": (
         (rollup.get("hash_cross_process") or {}).get("all_fast_live_false") is True
         and (rollup.get("char_cross_process") or {}).get("all_fast_live_false") is True

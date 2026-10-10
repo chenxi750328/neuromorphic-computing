@@ -10,6 +10,7 @@ CHECKPOINT_REQUIRED_KEYS = (
     "spell_train_all_fast_live_false",
     "g3_growth_metrics_headline",
     "g3_section3_goal_gate_official",
+    "g3_exam_facts_20_headline",
     "g4_n0_gate_official",
     "rollup_meta",
 )
@@ -48,6 +49,12 @@ def test_checkpoint_script_fast_path_exits_zero():
     assert payload["spell_train_all_fast_live_false"] is True
     assert payload["g3_hash_5seed_mean_exam"] is not None
     assert payload["g3_char_5seed_mean_exam"] is not None
+    assert payload.get("g3_hash_5seed_from_probes") is True
+    assert payload.get("g3_char_5seed_from_probes") is True
+    xp_h = payload.get("g3_board_exam20_xp_compare_headline") or {}
+    if xp_h.get("n_char_only") is not None:
+        assert xp_h.get("official_gate") is False
+        assert xp_h.get("hash_exam_exact") is not None
     gate = payload.get("g4_n0_gate_official") or {}
     assert gate.get("latest_ok") is True
     assert gate.get("five_seed_n_ok") == 5
