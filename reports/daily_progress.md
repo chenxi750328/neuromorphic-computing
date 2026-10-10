@@ -2,6 +2,7 @@
 
 ## 2026-10-10
 
+- 11:40 **G4 embed/day 证据日 tag 与 rollup 对齐**（day_regress 绿；G5 hold）。
 - 11:35 **board_refresh 末步 checkpoint-latest**（79 passed；G5 hold）。
 - 11:30 **G3 链 no calendar tag 单测 + day_regress 绿**（78 passed；G5 hold）。
 - 11:25 **phase2 verify + spell CLI 默认 G3 证据日 tag**（76 passed；G5 hold）。
