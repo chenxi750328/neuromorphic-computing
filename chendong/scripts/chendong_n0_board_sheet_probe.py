@@ -5,10 +5,11 @@ from __future__ import annotations
 import argparse
 import json
 import re
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 from chendong_exam_facts import _facts
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 from chendong_n0_board_ask import ask
 
 DEFAULT_ASKS = [
@@ -60,11 +61,11 @@ def main() -> int:
     p = argparse.ArgumentParser()
     p.add_argument("--ckpt", required=True, help="body 下 .pt 文件名")
     p.add_argument("--seed", type=int, default=0)
-    p.add_argument("--tag", default=None, help="YYYYMMDD，默认今天")
+    p.add_argument("--tag", default=None, help="YYYYMMDD，默认 G3 证据日")
     p.add_argument("--out", default=None)
     args = p.parse_args()
-    tag = args.tag or date.today().strftime("%Y%m%d")
     root = Path(__file__).resolve().parents[2]
+    tag = args.tag or resolve_g3_evidence_tag(root)
     payload = build_payload(args.ckpt, DEFAULT_ASKS, seed=args.seed)
     slug = _slug(args.ckpt)
     dest = (

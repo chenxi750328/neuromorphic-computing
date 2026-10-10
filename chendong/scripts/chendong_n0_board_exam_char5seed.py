@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import json
 import statistics
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 import chendong_n0_board_ask as board_ask
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 from chendong_n0_board_exam_compare import _exam_split
 from chendong_n0_board_exam_probe import build_payload
 
@@ -52,8 +53,8 @@ def build_fiveseed(tag: str, seeds: tuple[int, ...] = (0, 1, 2, 3, 4)) -> dict:
 
 
 def main() -> int:
-    tag = date.today().strftime("%Y%m%d")
     root = Path(__file__).resolve().parents[2]
+    tag = resolve_g3_evidence_tag(root)
     payload = build_fiveseed(tag)
     dest = root / "chendong/data/outbox" / f"n0-board-exam-probe-{tag}-char-5seed.json"
     dest.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

@@ -11,6 +11,7 @@ CHECKPOINT_REQUIRED_KEYS = (
     "g3_growth_metrics_headline",
     "g3_section3_goal_gate_official",
     "g3_exam_facts_20_headline",
+    "g3_board_exam20_xp_compare_headline",
     "g4_n0_gate_official",
     "rollup_meta",
 )
