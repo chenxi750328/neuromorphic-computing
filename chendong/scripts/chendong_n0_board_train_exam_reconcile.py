@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import json
-from datetime import date
 from pathlib import Path
+
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 
 
 def _load(path: Path) -> dict | None:
@@ -146,7 +147,7 @@ def _mean_field(rows: list[dict], key: str) -> float | None:
 
 def main() -> None:
     root = Path(__file__).resolve().parents[2]
-    tag = date.today().strftime("%Y%m%d")
+    tag = resolve_g3_evidence_tag(root)
     payload = build_payload(tag, root)
     dest = root / "chendong/data/outbox" / f"n0-board-train-exam-reconcile-{tag}.json"
     dest.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

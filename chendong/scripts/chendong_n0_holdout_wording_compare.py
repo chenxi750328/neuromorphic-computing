@@ -3,8 +3,9 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
-from datetime import date
 from pathlib import Path
+
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 
 
 def _third_hits_by_fact(per_seed: list[dict]) -> dict[str, list[int]]:
@@ -79,7 +80,7 @@ def build_compare(payloads: dict[str, dict]) -> dict:
 def main() -> None:
     root = Path(__file__).resolve().parents[2]
     outbox = root / "chendong/data/outbox"
-    tag = date.today().isoformat().replace("-", "")
+    tag = resolve_g3_evidence_tag(root)
     paths = {
         "spell1002": outbox / f"n0-holdout-wording-{tag}-5seed.json",
         "char_xprocess": outbox / f"n0-holdout-wording-{tag}-5seed-char-xp.json",
