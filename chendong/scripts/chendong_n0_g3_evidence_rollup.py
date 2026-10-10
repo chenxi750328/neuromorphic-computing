@@ -296,6 +296,23 @@ def _g3_section3_goal_gate_headline(latest: dict | None, gm: dict | None) -> dic
     }
 
 
+def _g3_exam_facts_20_headline(blob: dict | None) -> dict | None:
+    if not blob:
+        return None
+    uw = (blob.get("arms") or {}).get("update_weights") or {}
+    return {
+        "note": "20 事实考卷共享库旁证（facts-body.pt）。≠ N0 spell 官方门。",
+        "official_gate": False,
+        "n_facts": blob.get("n_facts"),
+        "update_weights_triple": {
+            "exam_first": uw.get("exam_first"),
+            "exam_second": uw.get("exam_second"),
+            "retest_first": uw.get("retest_first"),
+        },
+        "has_neural_substrate": blob.get("has_neural_substrate"),
+    }
+
+
 def _g3_growth_metrics_headline(gm: dict | None) -> dict | None:
     if not gm:
         return None
@@ -420,6 +437,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
     embed_naive = _load(outbox / f"n0-embed-acc-{tag}-naive.json")
     embed_ewc = _load(outbox / f"n0-embed-acc-{tag}-ewc.json")
     embed_ewc_5seed = _load(outbox / "n0-embed-ewc-5seed.json")
+    exam_facts_latest = _load(outbox / "exam-facts-latest.json")
     pack_jia = _load(outbox / "pack-jia-latest.json")
     pack_yi = _load(outbox / "pack-yi-latest.json")
     g4_gate = _load(outbox / "g4-n0-gate-latest.json")
@@ -700,6 +718,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
         "g3_section3_goal_gate_headline": _g3_section3_goal_gate_headline(
             section3_gate, growth_metrics
         ),
+        "g3_exam_facts_20_headline": _g3_exam_facts_20_headline(exam_facts_latest),
         "g3_board_exam20_hash_5seed": (
             {
                 "mean_exam_exact": board_exam_hash5.get("mean_exam_exact"),
@@ -760,6 +779,7 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
                 "embed_acc_naive": outbox / f"n0-embed-acc-{tag}-naive.json",
                 "embed_acc_ewc": outbox / f"n0-embed-acc-{tag}-ewc.json",
                 "embed_ewc_5seed": outbox / "n0-embed-ewc-5seed.json",
+                "exam_facts_latest": outbox / "exam-facts-latest.json",
                 "pack_jia": outbox / "pack-jia-latest.json",
                 "pack_yi": outbox / "pack-yi-latest.json",
                 "g4_n0_gate_latest": outbox / "g4-n0-gate-latest.json",

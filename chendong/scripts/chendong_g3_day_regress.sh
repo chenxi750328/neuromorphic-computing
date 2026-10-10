@@ -7,6 +7,7 @@ PY="${ROOT}/.venv/bin/python"
 cd "${ROOT}/chendong/scripts"
 exec "${PY}" -m pytest \
   test_chendong_n0_g3_evidence_rollup.py \
+  test_chendong_g3_evidence_tag.py \
   test_chendong_n0_g3_evidence_rollup_helpers.py \
   test_chendong_n0_holdout_wording_probe.py \
   test_chendong_n0_holdout_wording_compare.py \

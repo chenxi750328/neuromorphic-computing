@@ -79,6 +79,7 @@ payload = {
     "g3_char_spell_phase2_verify_5seed": rollup.get("g3_char_spell_phase2_verify_5seed"),
     "g3_growth_metrics_headline": rollup.get("g3_growth_metrics_headline"),
     "g3_section3_goal_gate_official": rollup.get("g3_section3_goal_gate_headline"),
+    "g3_exam_facts_20_headline": rollup.get("g3_exam_facts_20_headline"),
     "rollup_meta": {
         "day": rollup.get("day"),
         "sources_n": len(rollup.get("sources") or {}),

@@ -4,6 +4,7 @@ from pathlib import Path
 from chendong_n0_g3_evidence_rollup import (
     _embed_acc_triple,
     _extract_seeds,
+    _g3_exam_facts_20_headline,
     _g3_growth_metrics_headline,
     _load,
     _spell_arm_per_seed_outbox_ok,
@@ -36,6 +37,17 @@ def test_extract_seeds_from_single_blob():
         "knobs": {"seed": 0},
     })
     assert len(rows) == 1 and rows[0]["seed"] == 0
+
+
+def test_g3_exam_facts_20_headline_official_gate_false():
+    row = _g3_exam_facts_20_headline({
+        "n_facts": 20,
+        "has_neural_substrate": False,
+        "arms": {"update_weights": {"exam_first": 0.7, "exam_second": 0.0, "retest_first": 0.4}},
+    })
+    assert row["official_gate"] is False
+    assert row["n_facts"] == 20
+    assert row["update_weights_triple"]["exam_first"] == 0.7
 
 
 def test_g3_growth_metrics_headline_official_gate_false():
@@ -242,3 +254,7 @@ def test_live_rollup_20261009_when_present():
         assert len(hv5.get("seeds") or []) == 5
         cv5 = data.get("g3_char_spell_phase2_verify_5seed") or {}
         assert cv5.get("ok") is True
+    ex = data.get("g3_exam_facts_20_headline") or {}
+    if ex.get("n_facts") == 20:
+        assert ex.get("official_gate") is False
+        assert (data.get("sources") or {}).get("exam_facts_latest")
