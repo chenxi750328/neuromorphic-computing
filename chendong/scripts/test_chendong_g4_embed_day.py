@@ -24,6 +24,14 @@ def test_embed_day_script_prints_acc_summary():
     assert payload["g4_embed_acc_day"]["ewc"]["exam_second"] == on_disk.get("exam_second")
 
 
+def test_g4_embed_and_day_shells_use_g3_evidence_tag():
+    root = Path(__file__).resolve().parents[2]
+    for name in ("chendong_g4_embed_day.sh", "chendong_g4_day.sh"):
+        text = (root / "chendong/scripts" / name).read_text(encoding="utf-8")
+        assert "chendong_g3_evidence_tag.py" in text
+        assert "date +%Y%m%d" not in text
+
+
 def test_g4_day_script_prints_chain_summary():
     root = Path(__file__).resolve().parents[2]
     sh = root / "chendong/scripts/chendong_g4_day.sh"
