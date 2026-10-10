@@ -148,7 +148,10 @@ def test_live_rollup_20261009_when_present():
         assert hold_h.get("official_gate") is False
         raw = data.get("holdout_third_wording_hash") or {}
         assert hold_h["hash_third_sheet_hit"] == raw.get("third_sheet_hit")
-    assert len(data.get("sources") or {}) >= 6
+    n_src = len(data.get("sources") or {})
+    assert n_src >= 6
+    if n_src >= 35:
+        assert n_src >= 40
     assert data["hash_cross_process"]["all_fast_live_false"] is True
     if data.get("g4_embed_acc", {}).get("ewc"):
         ewc = data["g4_embed_acc"]["ewc"]
