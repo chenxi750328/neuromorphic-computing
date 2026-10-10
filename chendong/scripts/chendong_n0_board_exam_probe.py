@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 from chendong_exam_facts import _facts
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 from chendong_n0_board_ask import ask, board_ckpt_load_meta
 from chendong_n0_board_exam_compare import _exam_split
 from chendong_n0_board_sheet_probe import _slug
@@ -67,8 +68,8 @@ def main() -> int:
     p.add_argument("--tag", default=None)
     p.add_argument("--out", default=None)
     args = p.parse_args()
-    tag = args.tag or date.today().strftime("%Y%m%d")
     root = Path(__file__).resolve().parents[2]
+    tag = args.tag or resolve_g3_evidence_tag(root)
     payload = build_payload(args.ckpt, seed=args.seed)
     slug = _slug(args.ckpt)
     dest = (

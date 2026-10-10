@@ -17,3 +17,11 @@ def test_day_regress_writes_section3_gate_before_rollup():
 def test_g3_hash_checkpoint_script_exists():
     root = Path(__file__).resolve().parents[2]
     assert (root / "chendong/scripts/chendong_g3_hash_seed0_checkpoint.sh").is_file()
+
+
+def test_g3_board_refresh_uses_evidence_tag_not_calendar():
+    root = Path(__file__).resolve().parents[2]
+    sh = root / "chendong/scripts/chendong_g3_board_refresh.sh"
+    text = sh.read_text(encoding="utf-8")
+    assert "chendong_g3_evidence_tag.py" in text
+    assert "date +%Y%m%d" not in text

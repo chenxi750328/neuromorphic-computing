@@ -4,7 +4,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PY="${ROOT}/.venv/bin/python"
 DIR="${ROOT}/chendong/scripts"
-TAG="$(date +%Y%m%d)"
+TAG="$("${PY}" "${DIR}/chendong_g3_evidence_tag.py")"
 "${PY}" "${DIR}/chendong_n0_board_exam_probe.py" \
   --ckpt "chendong/data/body/n0-answer-persistent-${TAG}-seed0-e80-spell-hash.pt" --seed 0 --tag "${TAG}"
 "${PY}" "${DIR}/chendong_n0_board_exam_probe.py" \
