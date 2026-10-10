@@ -2,6 +2,7 @@
 
 ## 2026-10-10
 
+- 10:50 **g3 束 + exam_facts 单测 75 passed**（checkpoint 契约；G5 hold）。
 - 10:45 **G3 exam-facts-20 进 rollup/checkpoint**（推进面；69 passed；G5 hold）。
 - 10:40 **rollup 单测 spell5/phase2 verify5**（g3 束绿；G5 hold）。
 - 10:35 **G3 hash spell phase2 verify 5seed ok**（推进面；rollup/checkpoint；G5 hold）。
