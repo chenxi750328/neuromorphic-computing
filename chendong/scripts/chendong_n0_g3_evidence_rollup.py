@@ -65,6 +65,33 @@ def _spell_arm_per_seed_outbox_ok(outbox: Path, tag: str, spell_tail: str) -> di
     }
 
 
+def _spell_phase2_verify_5seed(outbox: Path, tag: str, arm: str) -> dict:
+    prefix = "n0-hash-seed" if arm == "hash" else "n0-char-seed"
+    missing: list[int] = []
+    seeds: list[dict] = []
+    for s in range(5):
+        p = outbox / f"{prefix}{s}-phase2-verify-{tag}.json"
+        blob = _load(p)
+        if not blob:
+            missing.append(s)
+            continue
+        seeds.append({
+            "seed": s,
+            "verified": blob.get("verified"),
+            "scores_match": blob.get("scores_match"),
+            "recomputed": blob.get("recomputed"),
+            "phase1_mtime_unchanged": blob.get("phase1_mtime_unchanged"),
+        })
+    verified_all = len(seeds) == 5 and all(x.get("verified") for x in seeds)
+    return {
+        "note": "推进面 continue_answer_phase2 只读复验，不覆盖阶段一盘。≠ FAST-LIVE。",
+        "official_gate": False,
+        "ok": len(missing) == 0 and verified_all,
+        "missing_seeds": missing or None,
+        "seeds": seeds or None,
+    }
+
+
 def _board_exam20_seed0_headline(
     reconcile: dict | None,
     compare: dict | None,
@@ -661,6 +688,8 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             if char_seed0_p2v
             else None
         ),
+        "g3_hash_spell_phase2_verify_5seed": _spell_phase2_verify_5seed(outbox, tag, "hash"),
+        "g3_char_spell_phase2_verify_5seed": _spell_phase2_verify_5seed(outbox, tag, "char"),
         "g3_goal_hash_seed0_breakpoint": _goal_hash_seed0_breakpoint(
             hash0, hash_seed0_bp, hash_seed0_p2v
         ),

@@ -104,6 +104,11 @@ def test_checkpoint_script_fast_path_exits_zero():
     if spell5.get("hash", {}).get("ok") is True:
         assert spell5.get("char", {}).get("ok") is True
         assert len(spell5["hash"].get("scores") or []) == 5
+    hv5 = payload.get("g3_hash_spell_phase2_verify_5seed") or {}
+    if hv5.get("ok") is True:
+        assert len(hv5.get("seeds") or []) == 5
+        cv5 = payload.get("g3_char_spell_phase2_verify_5seed") or {}
+        assert cv5.get("ok") is True
 
 
 def test_xprocess_checkpoint_alias_exits_zero():

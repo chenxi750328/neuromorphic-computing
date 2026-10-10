@@ -9,8 +9,11 @@ DIR="${ROOT}/chendong/scripts"
 "${PY}" "${DIR}/chendong_n0_char_seed0_breakpoint_confirm.py"
 "${PY}" "${DIR}/chendong_n0_char_seed_group_breakpoint_confirm.py"
 if [[ "${1:-}" == "--full-phase2-verify" ]]; then
-  "${PY}" "${DIR}/chendong_n0_hash_seed0_phase2_verify.py"
-  "${PY}" "${DIR}/chendong_n0_char_seed0_phase2_verify.py"
+  EVID_TAG="$("${PY}" "${DIR}/chendong_g3_evidence_tag.py")"
+  for s in 0 1 2 3 4; do
+    "${PY}" "${DIR}/chendong_n0_hash_seed0_phase2_verify.py" --seed "$s" --tag "$EVID_TAG"
+    "${PY}" "${DIR}/chendong_n0_char_seed0_phase2_verify.py" --seed "$s" --tag "$EVID_TAG"
+  done
 fi
 "${PY}" "${DIR}/chendong_n0_g3_evidence_rollup.py"
 TAG="$("${PY}" "${DIR}/chendong_g3_evidence_tag.py")"
@@ -72,6 +75,8 @@ payload = {
     "g3_hash_seed0_phase2_verify": rollup.get("g3_hash_seed0_phase2_verify"),
     "g3_char_seed0_phase2_verify": rollup.get("g3_char_seed0_phase2_verify"),
     "g3_spell_per_seed_outbox": rollup.get("g3_spell_per_seed_outbox"),
+    "g3_hash_spell_phase2_verify_5seed": rollup.get("g3_hash_spell_phase2_verify_5seed"),
+    "g3_char_spell_phase2_verify_5seed": rollup.get("g3_char_spell_phase2_verify_5seed"),
     "g3_growth_metrics_headline": rollup.get("g3_growth_metrics_headline"),
     "g3_section3_goal_gate_official": rollup.get("g3_section3_goal_gate_headline"),
     "rollup_meta": {

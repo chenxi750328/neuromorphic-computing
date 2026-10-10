@@ -2,6 +2,7 @@
 
 ## 2026-10-10
 
+- 10:35 **G3 hash spell phase2 verify 5seed ok**（推进面；rollup/checkpoint；G5 hold）。
 - 10:25 **自驱唤醒收工**（P0 守：甲B未优A、乙0.5/0.0；G4/G5守；总门 ok；里程碑 last_hold；wake consumed）。
 - 10:20 **G3 spell 五种子 outbox 齐 + g3_spell_per_seed_outbox**（推进面；char verify 0–4；证据 tag 20261009）。
 - 10:20 **守口 chendong_g3_evidence_tag 跨日修复**（g3 束 65+ passed；G5 ping loss hold）。
