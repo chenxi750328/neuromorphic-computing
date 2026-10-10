@@ -6,8 +6,10 @@
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
+
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 
 import torch
 
@@ -63,10 +65,10 @@ def main() -> int:
 
     ap = argparse.ArgumentParser()
     ap.add_argument("--seed", type=int, default=0)
-    ap.add_argument("--tag", default=date.today().strftime("%Y%m%d"))
+    ap.add_argument("--tag", default=None)
     args = ap.parse_args()
     root = Path(__file__).resolve().parents[2]
-    tag = args.tag
+    tag = args.tag or resolve_g3_evidence_tag(root)
     seed = args.seed
     payload = build_payload(root, tag, seed)
     dest = root / "chendong/data/outbox" / f"n0-char-seed{seed}-phase2-verify-{tag}.json"

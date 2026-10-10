@@ -11,12 +11,13 @@ from __future__ import annotations
 
 import argparse
 import json
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
 import torch
 
 from chendong_exam_facts import _facts
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 from chendong_n0_answer_train import parse_spell_suffix
 from chendong_n0_full_arch_train import _run_protocol, continue_answer_phase2
 from s5_vocab import build_vocab
@@ -165,19 +166,20 @@ def main(argv: list[str] | None = None) -> int:
                     help="1=只写阶段一盘；2=只跑阶段二（默认，文案断点）；both=两进程串行")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--front", choices=("char", "hash"), default="hash")
-    ap.add_argument("--tag", default=date.today().strftime("%Y%m%d"))
+    ap.add_argument("--tag", default=None, help="YYYYMMDD；默认 G3 证据日（跟 spell-hash 断点盘）")
     ap.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS)
     ap.add_argument("--suffix", default=APPROVED_SPELL_SUFFIX)
     ap.add_argument("--force", action="store_true", help="允许覆盖已有 ckpt/outbox")
     args = ap.parse_args(argv)
 
     root = Path(__file__).resolve().parents[2]
+    tag = args.tag or resolve_g3_evidence_tag(root)
     if args.phase in ("1", "both"):
-        p1 = run_phase1(root, args.tag, args.seed, args.epochs, args.front, args.suffix, force=args.force)
+        p1 = run_phase1(root, tag, args.seed, args.epochs, args.front, args.suffix, force=args.force)
         print(json.dumps({"phase1_ckpt": str(p1.relative_to(root))}, ensure_ascii=False))
     if args.phase in ("2", "both"):
         summary = run_phase2(
-            root, args.tag, args.seed, args.epochs, args.front, args.suffix, force=args.force
+            root, tag, args.seed, args.epochs, args.front, args.suffix, force=args.force
         )
         print(json.dumps(
             {
