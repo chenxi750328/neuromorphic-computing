@@ -16,9 +16,9 @@ from chendong_n0_full_arch_train import continue_answer_phase2
 from s5_vocab import build_vocab
 
 
-def build_payload(root: Path, tag: str) -> dict:
-    ckpt = root / "chendong/data/body" / f"n0-answer-persistent-{tag}-seed0-e80-spell-hash.pt"
-    outbox = root / "chendong/data/outbox" / f"n0-answer-persistent-{tag}-seed0-e80-spell-hash.json"
+def build_payload(root: Path, tag: str, seed: int = 0) -> dict:
+    ckpt = root / "chendong/data/body" / f"n0-answer-persistent-{tag}-seed{seed}-e80-spell-hash.pt"
+    outbox = root / "chendong/data/outbox" / f"n0-answer-persistent-{tag}-seed{seed}-e80-spell-hash.json"
     disk = json.loads(outbox.read_text(encoding="utf-8")) if outbox.is_file() else {}
     if not ckpt.is_file():
         return {"verified": False, "error": "missing_ckpt"}
@@ -41,6 +41,7 @@ def build_payload(root: Path, tag: str) -> dict:
     )
     return {
         "schema": "n0-hash-seed0-phase2-verify-v0",
+        "seed": seed,
         "official_gate": False,
         "note": "推进面：continue_answer_phase2 可复现，不覆盖阶段一盘。不是过门声明。",
         "checkpoint_body": str(ckpt.relative_to(root)),
@@ -58,10 +59,17 @@ def build_payload(root: Path, tag: str) -> dict:
 
 
 def main() -> int:
+    import argparse
+
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--tag", default=date.today().strftime("%Y%m%d"))
+    args = ap.parse_args()
     root = Path(__file__).resolve().parents[2]
-    tag = date.today().strftime("%Y%m%d")
-    payload = build_payload(root, tag)
-    dest = root / "chendong/data/outbox" / f"n0-hash-seed0-phase2-verify-{tag}.json"
+    tag = args.tag
+    seed = args.seed
+    payload = build_payload(root, tag, seed)
+    dest = root / "chendong/data/outbox" / f"n0-hash-seed{seed}-phase2-verify-{tag}.json"
     dest.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps({"out": str(dest.relative_to(root)), "verified": payload.get("verified")}, ensure_ascii=False))
     return 0 if payload.get("verified") else 1

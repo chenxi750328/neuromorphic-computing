@@ -82,7 +82,13 @@ def test_checkpoint_script_fast_path_exits_zero():
     gm = payload.get("g3_growth_metrics_headline") or {}
     assert gm.get("official_gate") is False
     assert (gm.get("active_day_count") or 0) >= 29
-    assert gm.get("active_last") == "2026-10-09"
+    growth_path = root / "chendong/data/growth-metrics.json"
+    if growth_path.is_file():
+        growth = json.loads(growth_path.read_text(encoding="utf-8"))
+        days = growth.get("active_days") or []
+        expected_last = days[-1] if days else growth.get("active_last")
+        if expected_last:
+            assert gm.get("active_last") == expected_last
     p2v = payload.get("g3_hash_seed0_phase2_verify") or {}
     assert p2v.get("verified") is True
     assert p2v.get("scores_match") is True
@@ -94,6 +100,10 @@ def test_checkpoint_script_fast_path_exits_zero():
     if s3.get("official_gate"):
         assert s3.get("ok") is True
         assert s3.get("active_day_counts_match") is True
+    spell5 = payload.get("g3_spell_per_seed_outbox") or {}
+    if spell5.get("hash", {}).get("ok") is True:
+        assert spell5.get("char", {}).get("ok") is True
+        assert len(spell5["hash"].get("scores") or []) == 5
 
 
 def test_xprocess_checkpoint_alias_exits_zero():

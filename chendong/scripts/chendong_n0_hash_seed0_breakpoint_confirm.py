@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
+
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 
 
 def build_payload(root: Path, tag: str) -> dict:
@@ -33,7 +35,7 @@ def build_payload(root: Path, tag: str) -> dict:
 
 def main() -> int:
     root = Path(__file__).resolve().parents[2]
-    tag = date.today().strftime("%Y%m%d")
+    tag = resolve_g3_evidence_tag(root)
     payload = build_payload(root, tag)
     dest = root / "chendong/data/outbox" / f"n0-hash-seed0-breakpoint-confirm-{tag}.json"
     dest.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

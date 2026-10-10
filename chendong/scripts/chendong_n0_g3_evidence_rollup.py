@@ -39,6 +39,32 @@ def _extract_seeds(blob: dict) -> list[dict]:
     }]
 
 
+def _spell_arm_per_seed_outbox_ok(outbox: Path, tag: str, spell_tail: str) -> dict:
+    missing: list[int] = []
+    scores: list[dict] = []
+    for s in range(5):
+        p = outbox / f"n0-answer-persistent-{tag}-seed{s}-e80-{spell_tail}.json"
+        if not p.is_file():
+            missing.append(s)
+            continue
+        blob = _load(p)
+        if not blob or blob.get("exam_second") is None:
+            missing.append(s)
+            continue
+        scores.append({
+            "seed": s,
+            "exam_first": blob.get("exam_first"),
+            "exam_second": blob.get("exam_second"),
+            "retest_first": blob.get("retest_first"),
+            "FAST-LIVE": blob.get("FAST-LIVE"),
+        })
+    return {
+        "ok": len(missing) == 0 and len(scores) == 5,
+        "missing_seeds": missing or None,
+        "scores": scores or None,
+    }
+
+
 def _board_exam20_seed0_headline(
     reconcile: dict | None,
     compare: dict | None,
@@ -430,6 +456,12 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
             if hash_seeds
             else None,
         },
+        "g3_spell_per_seed_outbox": {
+            "note": "推进面：每种子独立 outbox（continue_answer_phase2，不覆盖阶段一盘）。≠ FAST-LIVE。",
+            "official_gate": False,
+            "hash": _spell_arm_per_seed_outbox_ok(outbox, tag, "spell-hash"),
+            "char": _spell_arm_per_seed_outbox_ok(outbox, tag, "spell"),
+        },
         "holdout_third_wording_char_spell1002": hold5.get("mean") if hold5 else None,
         "holdout_third_wording_char_xprocess": hold5_char_xp.get("mean") if hold5_char_xp else None,
         "holdout_third_wording_hash": hold5_hash.get("mean") if hold5_hash else None,
@@ -735,9 +767,11 @@ def build_payload(root: Path, tag: str, day: str | None = None) -> dict:
 
 
 def main() -> None:
+    from chendong_g3_evidence_tag import resolve_g3_evidence_tag
+
     root = Path(__file__).resolve().parents[2]
-    day = date.today().isoformat()
-    tag = day.replace("-", "")
+    tag = resolve_g3_evidence_tag(root)
+    day = f"{tag[:4]}-{tag[4:6]}-{tag[6:8]}"
     payload = build_payload(root, tag, day=day)
     dest = root / "chendong/data/outbox" / f"n0-g3-evidence-rollup-{tag}.json"
     dest.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

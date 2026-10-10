@@ -1,5 +1,10 @@
 # 类脑 · 日进展（陈正共）
 
+## 2026-10-10
+
+- 10:20 **G3 spell 五种子 outbox 齐 + g3_spell_per_seed_outbox**（推进面；char verify 0–4；证据 tag 20261009）。
+- 10:20 **守口 chendong_g3_evidence_tag 跨日修复**（g3 束 65+ passed；G5 ping loss hold）。
+
 ## 2026-10-09
 
 - 00:18 **G3 hash spell phase2 outbox seed3/4**（0.9/0.7/0.4 & 0.9/0.7/0.6；推进面；G5 hold）。

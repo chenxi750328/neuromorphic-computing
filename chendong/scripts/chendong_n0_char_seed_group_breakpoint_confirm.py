@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import json
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
+
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 
 GROUPS: dict[str, tuple[int, ...]] = {
     "12": (1, 2),
@@ -68,7 +70,7 @@ def write_group(root: Path, tag: str, group: str) -> tuple[Path, bool]:
 
 def main() -> int:
     root = Path(__file__).resolve().parents[2]
-    tag = date.today().strftime("%Y%m%d")
+    tag = resolve_g3_evidence_tag(root)
     ok = True
     for group in GROUPS:
         dest, confirmed = write_group(root, tag, group)
