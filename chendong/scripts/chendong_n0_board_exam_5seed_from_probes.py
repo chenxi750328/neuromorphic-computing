@@ -5,9 +5,10 @@ from __future__ import annotations
 import argparse
 import json
 import statistics
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from pathlib import Path
 
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 from chendong_n0_board_exam_compare import _exam_split
 
 
@@ -89,8 +90,8 @@ def main() -> int:
         help="若 per-seed probe 不齐则 exit 0 并打印 skip（day_regress 用）",
     )
     args = p.parse_args()
-    tag = args.tag or date.today().strftime("%Y%m%d")
     root = Path(__file__).resolve().parents[2]
+    tag = args.tag or resolve_g3_evidence_tag(root)
     outbox = root / "chendong/data/outbox"
     arms = ("hash", "char") if args.arm == "both" else (args.arm,)
     outs: list[str] = []

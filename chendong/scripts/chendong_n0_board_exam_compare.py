@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 import json
-from datetime import date
 from pathlib import Path
+
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 
 
 def _exam_split(exam_rows: list[dict]) -> dict:
@@ -68,7 +69,7 @@ def build_compare(char_blob: dict, hash_blob: dict) -> dict:
 
 def main() -> None:
     root = Path(__file__).resolve().parents[2]
-    tag = date.today().strftime("%Y%m%d")
+    tag = resolve_g3_evidence_tag(root)
     outbox = root / "chendong/data/outbox"
     char_path = outbox / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell.json"
     hash_path = outbox / f"n0-board-exam-probe-{tag}-n0-answer-persistent-{tag}-seed0-e80-spell-hash.json"
