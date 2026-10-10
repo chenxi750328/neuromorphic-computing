@@ -2,6 +2,7 @@
 
 ## 2026-10-10
 
+- 11:05 **board exam compare/5seed 证据日 tag**（day_regress 无 skip；§3 ok；G5 hold）。
 - 11:00 **holdout/reconcile 证据日 tag 守口**（day_regress 全链绿；§3 ok；FAST-LIVE false；G5 hold）。
 - 10:50 **g3 束 + exam_facts 单测 75 passed**（checkpoint 契约；G5 hold）。
 - 10:45 **G3 exam-facts-20 进 rollup/checkpoint**（推进面；69 passed；G5 hold）。
