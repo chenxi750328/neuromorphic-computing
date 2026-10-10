@@ -6,6 +6,8 @@ from chendong_n0_g3_evidence_rollup import (
     _extract_seeds,
     _g3_growth_metrics_headline,
     _load,
+    _spell_arm_per_seed_outbox_ok,
+    _spell_phase2_verify_5seed,
     build_payload,
 )
 
@@ -43,6 +45,35 @@ def test_g3_growth_metrics_headline_official_gate_false():
     assert row["official_gate"] is False
     assert row["active_last"] == "2026-10-09"
     assert row["active_day_count"] == 29
+
+
+def test_spell_phase2_verify_5seed_ok(tmp_path: Path):
+    outbox = tmp_path / "outbox"
+    outbox.mkdir()
+    tag = "20261009"
+    for s in range(5):
+        (outbox / f"n0-hash-seed{s}-phase2-verify-{tag}.json").write_text(
+            json.dumps({"verified": True, "scores_match": True, "recomputed": {"exam_second": 0.5}}),
+            encoding="utf-8",
+        )
+    row = _spell_phase2_verify_5seed(outbox, tag, "hash")
+    assert row["ok"] is True
+    assert row["official_gate"] is False
+    assert len(row["seeds"]) == 5
+
+
+def test_spell_per_seed_outbox_ok(tmp_path: Path):
+    outbox = tmp_path / "outbox"
+    outbox.mkdir()
+    tag = "20261009"
+    for s in range(5):
+        (outbox / f"n0-answer-persistent-{tag}-seed{s}-e80-spell-hash.json").write_text(
+            json.dumps({"exam_first": 0.9, "exam_second": 0.6, "retest_first": 0.5, "FAST-LIVE": False}),
+            encoding="utf-8",
+        )
+    row = _spell_arm_per_seed_outbox_ok(outbox, tag, "spell-hash")
+    assert row["ok"] is True
+    assert len(row["scores"]) == 5
 
 
 def test_load_roundtrip(tmp_path: Path):
@@ -201,3 +232,13 @@ def test_live_rollup_20261009_when_present():
     if head.get("train_path"):
         assert head["train_path"].get("hash_exam_second") is not None
         assert head["board_bypass"].get("hash_exam_hits") is not None
+    sp = data.get("g3_spell_per_seed_outbox") or {}
+    if sp.get("hash", {}).get("ok"):
+        assert sp["char"].get("ok") is True
+        assert len(sp["hash"].get("scores") or []) == 5
+    hv5 = data.get("g3_hash_spell_phase2_verify_5seed") or {}
+    if hv5.get("ok"):
+        assert hv5.get("official_gate") is False
+        assert len(hv5.get("seeds") or []) == 5
+        cv5 = data.get("g3_char_spell_phase2_verify_5seed") or {}
+        assert cv5.get("ok") is True
