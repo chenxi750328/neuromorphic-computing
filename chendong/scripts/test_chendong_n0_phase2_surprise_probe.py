@@ -1,3 +1,4 @@
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 from chendong_n0_phase2_surprise_probe import _first_rise, phase1_ckpt_path
 
 
@@ -15,5 +16,6 @@ def test_first_rise_single_value():
 
 def test_phase1_ckpt_path_matches_hash_persistent_naming():
     p = phase1_ckpt_path(2)
-    assert p.name == "n0-answer-persistent-20261009-seed2-e80-spell-hash.pt"
+    tag = resolve_g3_evidence_tag()
+    assert p.name == f"n0-answer-persistent-{tag}-seed2-e80-spell-hash.pt"
     assert "chendong/data/body" in str(p)

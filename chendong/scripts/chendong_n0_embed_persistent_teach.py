@@ -22,6 +22,7 @@ import torch
 
 from _paths import DATA, OUTBOX
 from chendong_exam_facts import _facts
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 from chendong_n0_train import (
     LAMBDA_EWC,
     OLD_ROWS,
@@ -38,6 +39,14 @@ DEFAULT_CKPT = DATA / "body/n0-embed-persistent.pt"
 DEFAULT_EWC_CKPT = DATA / "body/n0-embed-ewc-persistent.pt"
 CURVE = DATA / "n0-embed-persistent-curve.jsonl"
 EWC_CURVE = DATA / "n0-embed-ewc-curve.jsonl"
+
+
+def embed_acc_dest(outbox: Path, tag: str, acc_label: str = "") -> Path:
+    """acc-only 落点跟 G3 证据日 tag，禁止用日历日另起一份。"""
+    suffix = f"-{acc_label}" if acc_label else ""
+    return outbox / f"n0-embed-acc-{tag}{suffix}.json"
+
+
 N_CLS = 20
 EPOCHS_PER_CALL = 1
 LR = 3e-3
@@ -345,11 +354,13 @@ def main() -> int:
         help="只读考试准确率，不训练、不写检查点、不追加 curve",
     )
     ap.add_argument("--acc-label", default="", help="--acc-only 时 outbox 文件名后缀")
+    ap.add_argument("--tag", default=None, help="acc-only 证据日 tag；默认跟 resolve_g3_evidence_tag")
     args = ap.parse_args()
     ckpt_path = Path(args.ckpt or (DEFAULT_EWC_CKPT if args.protocol == "ewc" else DEFAULT_CKPT))
     side = _ewc_sidecar(ckpt_path)
     if args.acc_only:
-        tag = datetime.now(timezone.utc).astimezone().strftime("%Y%m%d")
+        root = Path(__file__).resolve().parents[2]
+        tag = args.tag or resolve_g3_evidence_tag(root)
         result = run_acc_only(ckpt_path)
         payload = {
             "schema": f"chendong-n0-embed-acc-{tag}",
@@ -361,8 +372,7 @@ def main() -> int:
             "logged_at": datetime.now(timezone.utc).astimezone().isoformat(),
         }
         OUTBOX.mkdir(parents=True, exist_ok=True)
-        suffix = f"-{args.acc_label}" if args.acc_label else ""
-        dest = OUTBOX / f"n0-embed-acc-{tag}{suffix}.json"
+        dest = embed_acc_dest(OUTBOX, tag, args.acc_label)
         dest.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(json.dumps(payload, ensure_ascii=False, indent=2))
         return 0

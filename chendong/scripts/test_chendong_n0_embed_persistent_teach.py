@@ -3,9 +3,31 @@ from __future__ import annotations
 
 import sys
 import tempfile
+from datetime import date
 from pathlib import Path
 
-from chendong_n0_embed_persistent_teach import run_acc_only, run_ewc_phase, run_one_process
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
+from chendong_n0_embed_persistent_teach import (
+    embed_acc_dest,
+    run_acc_only,
+    run_ewc_phase,
+    run_one_process,
+)
+
+
+def test_embed_acc_dest_follows_evidence_tag_not_calendar() -> None:
+    root = Path(__file__).resolve().parents[2]
+    tag = resolve_g3_evidence_tag(root)
+    dest = embed_acc_dest(root / "chendong/data/outbox", tag, "ewc")
+    assert dest.name == f"n0-embed-acc-{tag}-ewc.json"
+    calendar = date.today().strftime("%Y%m%d")
+    if calendar != tag:
+        assert calendar not in dest.name
+    src = (Path(__file__).resolve().parent / "chendong_n0_embed_persistent_teach.py").read_text(
+        encoding="utf-8"
+    )
+    assert "resolve_g3_evidence_tag" in src
+    assert 'strftime("%Y%m%d")' not in src
 
 
 def test_acc_only_does_not_change_digest() -> None:

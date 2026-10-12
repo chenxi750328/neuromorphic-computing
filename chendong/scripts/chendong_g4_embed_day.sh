@@ -6,7 +6,10 @@ PY="${ROOT}/.venv/bin/python"
 DIR="${ROOT}/chendong/scripts"
 BODY="${ROOT}/chendong/data/body"
 cd "${DIR}"
-"${PY}" -m pytest test_chendong_n0_embed_persistent_teach.py::test_acc_only_does_not_change_digest -q
+"${PY}" -m pytest \
+  test_chendong_n0_embed_persistent_teach.py::test_acc_only_does_not_change_digest \
+  test_chendong_n0_embed_persistent_teach.py::test_embed_acc_dest_follows_evidence_tag_not_calendar \
+  -q
 "${PY}" chendong_n0_embed_persistent_teach.py --acc-only --acc-label naive \
   --ckpt "${BODY}/n0-embed-persistent.pt" >/dev/null
 "${PY}" chendong_n0_embed_persistent_teach.py --acc-only --acc-label ewc \

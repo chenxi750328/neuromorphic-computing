@@ -2,8 +2,12 @@
 
 ## 2026-10-12
 
+- 10:02 **G4 embed acc-only 写入改跟证据日 20261009**（修日历写/rollup 读脱节；G5 loss）。
+- ~10:02 **loop tick：char seed0 phase2 verify verified**（20261009；G5 loss）。
 - 09:55 **hash seed0 phase2 只读复验 verified**（20261009；无新训；G5 loss）。
+- 09:51 **G4 g4_day 全链 + §3 goal-gate 重刷**（n0_gate ok；checkpoint 40；G5 loss）。
 - 09:50 **loop armed + hold 核盘**（79 passed；G5 loss）。
+- 09:48 **loop 核盘：checkpoint rollup 40 + G4 embed day acc-only**（FAST-LIVE false；§3 ok；G5 loss；e282a49）。
 - 09:45 **自驱唤醒收工**（P0 甲B/乙/G4/G5 守；总门 ok；milestones last_hold；wake consumed）。
 - 09:40 **复工 day_regress 全链绿**（证据日 20261009；§3 ok active 32；FAST-LIVE false；G5 ping loss hold）。
 

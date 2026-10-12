@@ -30,6 +30,11 @@ def test_g4_embed_and_day_shells_use_g3_evidence_tag():
         text = (root / "chendong/scripts" / name).read_text(encoding="utf-8")
         assert "chendong_g3_evidence_tag.py" in text
         assert "date +%Y%m%d" not in text
+    teach = (root / "chendong/scripts/chendong_n0_embed_persistent_teach.py").read_text(
+        encoding="utf-8"
+    )
+    assert "resolve_g3_evidence_tag" in teach
+    assert 'strftime("%Y%m%d")' not in teach
 
 
 def test_g4_day_script_prints_chain_summary():

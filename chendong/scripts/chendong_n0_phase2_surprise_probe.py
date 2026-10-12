@@ -14,13 +14,15 @@ from pathlib import Path
 import torch
 
 from chendong_exam_facts import _facts
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 from chendong_n0_full_arch_train import continue_answer_phase2
 from s5_vocab import build_vocab
 
 
-def phase1_ckpt_path(seed: int, root: Path | None = None) -> Path:
+def phase1_ckpt_path(seed: int, root: Path | None = None, tag: str | None = None) -> Path:
     root = root or Path(__file__).resolve().parents[2]
-    return root / f"chendong/data/body/n0-answer-persistent-20261009-seed{seed}-e80-spell-hash.pt"
+    tag = tag or resolve_g3_evidence_tag(root)
+    return root / f"chendong/data/body/n0-answer-persistent-{tag}-seed{seed}-e80-spell-hash.pt"
 
 
 def _first_rise(vals: list[float]) -> int | None:
