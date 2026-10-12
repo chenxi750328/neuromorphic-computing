@@ -1,5 +1,9 @@
 # 类脑 · 日进展（陈正共）
 
+## 2026-10-12
+
+- 09:40 **复工 day_regress 全链绿**（证据日 20261009；§3 ok active 32；FAST-LIVE false；G5 ping loss hold）。
+
 ## 2026-10-10
 
 - 11:45 **G4 embed/day shell 证据日 tag 单测**（3 passed；G5 hold）。
