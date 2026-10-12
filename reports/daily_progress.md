@@ -2,6 +2,7 @@
 
 ## 2026-10-12
 
+- 10:05 **loop tick：holdout/surprise dest 跟证据日 tag**（15 passed；G5 loss）。
 - 10:02 **G4 embed acc-only 写入改跟证据日 20261009**（修日历写/rollup 读脱节；G5 loss）。
 - ~10:02 **loop tick：char seed0 phase2 verify verified**（20261009；G5 loss）。
 - 09:55 **hash seed0 phase2 只读复验 verified**（20261009；无新训；G5 loss）。
