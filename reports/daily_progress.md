@@ -2,6 +2,7 @@
 
 ## 2026-10-12
 
+- 09:50 **loop armed + hold 核盘**（79 passed；G5 loss）。
 - 09:45 **自驱唤醒收工**（P0 甲B/乙/G4/G5 守；总门 ok；milestones last_hold；wake consumed）。
 - 09:40 **复工 day_regress 全链绿**（证据日 20261009；§3 ok active 32；FAST-LIVE false；G5 ping loss hold）。
 
