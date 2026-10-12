@@ -25,6 +25,10 @@ def phase1_ckpt_path(seed: int, root: Path | None = None, tag: str | None = None
     return root / f"chendong/data/body/n0-answer-persistent-{tag}-seed{seed}-e80-spell-hash.pt"
 
 
+def surprise_outbox_path(root: Path, tag: str, seed: int) -> Path:
+    return root / f"chendong/data/outbox/n0-phase2-surprise-probe-{tag}-seed{seed}.json"
+
+
 def _first_rise(vals: list[float]) -> int | None:
     for i in range(len(vals) - 1):
         if vals[i + 1] >= vals[i]:
@@ -69,8 +73,9 @@ def main() -> None:
         arms.append(_arm(resume, vocab, first, second, flag))
         print("ARM_DONE", flag, json.dumps({k: v for k, v in arms[-1].items() if k != "surprise_phase2"}), flush=True)
     assert ckpt.stat().st_mtime == mtime
+    tag = resolve_g3_evidence_tag(root)
     payload = {
-        "schema": "n0-phase2-surprise-probe-20261009",
+        "schema": f"n0-phase2-surprise-probe-{tag}",
         "official_gate": False,
         "has_neural_substrate": False,
         "note": "只读阶段一盘，两臂阶段二都不存盘。关阶段二对比只是诊断臂，不是新旋钮。不改 τ/λ/FAST-LIVE。",
@@ -78,7 +83,7 @@ def main() -> None:
         "phase1_ckpt": str(ckpt.relative_to(root)),
         "arms": arms,
     }
-    out = root / f"chendong/data/outbox/n0-phase2-surprise-probe-20261009-seed{seed}.json"
+    out = surprise_outbox_path(root, tag, seed)
     if out.exists():
         raise SystemExit(f"refuse overwrite {out}")
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

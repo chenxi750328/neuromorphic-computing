@@ -19,6 +19,8 @@ G3_CHAIN_SCRIPTS = (
     "chendong_n0_hash_seed_group_breakpoint_confirm.py",
     "chendong_n0_char_seed0_breakpoint_confirm.py",
     "chendong_n0_char_seed_group_breakpoint_confirm.py",
+    "chendong_n0_holdout_wording_probe.py",
+    "chendong_n0_phase2_surprise_probe.py",
 )
 
 FORBIDDEN = "date.today().strftime"

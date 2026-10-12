@@ -12,6 +12,7 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 
+from chendong_g3_evidence_tag import resolve_g3_evidence_tag
 from chendong_n0_board_ask import SPELL_CKPT, _net, ask
 
 # 同一事实、没进过教句/考句的第三种说法。标准答案仍是卷上那条。
@@ -69,20 +70,29 @@ def spell_ckpt(seed: int) -> str:
     return f"n0-answer-spell-20261002-seed{seed}-e80-prev-w-ctr0.5-ctrspk-ctr2.pt"
 
 
-def hash_ckpt(seed: int, tag: str = "20261009") -> str:
+def hash_ckpt(seed: int, tag: str | None = None) -> str:
+    tag = tag or resolve_g3_evidence_tag()
     return f"n0-answer-persistent-{tag}-seed{seed}-e80-spell-hash.pt"
 
 
-def char_xprocess_ckpt(seed: int, tag: str = "20261009") -> str:
+def char_xprocess_ckpt(seed: int, tag: str | None = None) -> str:
+    tag = tag or resolve_g3_evidence_tag()
     return f"n0-answer-persistent-{tag}-seed{seed}-e80-spell.pt"
 
 
-def ckpt_for(seed: int, arm: str = "char", tag: str = "20261009") -> str:
+def ckpt_for(seed: int, arm: str = "char", tag: str | None = None) -> str:
+    tag = tag or resolve_g3_evidence_tag()
     if arm == "hash":
         return hash_ckpt(seed, tag=tag)
     if arm in ("char_xp", "char_xprocess"):
         return char_xprocess_ckpt(seed, tag=tag)
     return spell_ckpt(seed)
+
+
+def holdout_outbox(root: Path, tag: str, *, five_seed: bool = False, suffix: str = "") -> Path:
+    """落点跟证据日 tag；与 rollup / holdout_compare 读的文件名对齐。"""
+    name = f"n0-holdout-wording-{tag}-5seed{suffix}.json" if five_seed else f"n0-holdout-wording-{tag}.json"
+    return root / "chendong/data/outbox" / name
 
 
 def probe(seed: int, ckpt: str) -> dict:
@@ -179,11 +189,12 @@ def probe(seed: int, ckpt: str) -> dict:
 
 def main() -> None:
     root = Path(__file__).resolve().parents[2]
+    tag = (os.environ.get("N0_CKPT_TAG") or resolve_g3_evidence_tag(root)).strip()
     raw = os.environ.get("N0_SEEDS")
     if not raw:
         result = probe(2, SPELL_CKPT)
         payload = {
-            "schema": "n0-holdout-wording-20261009",
+            "schema": f"n0-holdout-wording-{tag}",
             "official_gate": False,
             "has_neural_substrate": False,
             "teach": False,
@@ -194,10 +205,9 @@ def main() -> None:
             "third_retrieved_own": f"{result['third_retrieved_own']}/20",
             "items": result["items"],
         }
-        out = root / "chendong/data/outbox/n0-holdout-wording-20261009.json"
+        out = holdout_outbox(root, tag)
     else:
         arm = (os.environ.get("N0_ARM") or "char").strip().lower()
-        tag = (os.environ.get("N0_CKPT_TAG") or "20261009").strip()
         seeds = [int(s) for s in raw.split(",") if s.strip()]
         results = [probe(seed, ckpt_for(seed, arm=arm, tag=tag)) for seed in seeds]
         n = len(results)
@@ -209,7 +219,7 @@ def main() -> None:
         }.get(arm, f"arm={arm}")
         suffix = {"hash": "-hash", "char_xp": "-char-xp", "char_xprocess": "-char-xp"}.get(arm, "")
         payload = {
-            "schema": f"n0-holdout-wording-20261009-5seed{suffix}",
+            "schema": f"n0-holdout-wording-{tag}-5seed{suffix}",
             "official_gate": False,
             "has_neural_substrate": False,
             "teach": False,
@@ -229,7 +239,7 @@ def main() -> None:
             },
             "per_seed": results,
         }
-        out = root / f"chendong/data/outbox/n0-holdout-wording-20261009-5seed{suffix}.json"
+        out = holdout_outbox(root, tag, five_seed=True, suffix=suffix)
     out.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     summary = payload.get("mean") or {
         k: payload[k] for k in ("paired_exam_hit", "third_sheet_hit", "third_retrieved_own")
