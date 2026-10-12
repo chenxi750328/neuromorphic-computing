@@ -2,6 +2,7 @@
 
 ## 2026-10-12
 
+- 10:09 **day_regress 全链绿**（81 passed；embed 写读 20261009；§3/G4 官方门 ok；G5 loss）。
 - 10:07 **g3 day_regress 81 passed**（证据日契约计入；G5 loss）。
 - 10:05 **loop tick：holdout/surprise dest 跟证据日 tag**（15 passed；G5 loss）。
 - 10:02 **G4 embed acc-only 写入改跟证据日 20261009**（修日历写/rollup 读脱节；G5 loss）。
