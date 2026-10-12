@@ -2,6 +2,7 @@
 
 ## 2026-10-12
 
+- 10:11 **G5 Lava 0.10.0 CPU 烟复跑 run_ok**（≠片上；e3_lava_smoke.json；板上仍 loss）。
 - 10:09 **day_regress 全链绿**（81 passed；embed 写读 20261009；§3/G4 官方门 ok；G5 loss）。
 - 10:07 **g3 day_regress 81 passed**（证据日契约计入；G5 loss）。
 - 10:05 **loop tick：holdout/surprise dest 跟证据日 tag**（15 passed；G5 loss）。
