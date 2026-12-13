@@ -7,7 +7,8 @@
 PROJECT_NAME="类脑"
 PROJECT_ROOT="/home/cx/neuromorphic-computing"
 ZONES_CHECK_CMD="python3 /tmp/wt-0969-0974/tools/zones-check.py --policy /tmp/wt-0969-0974/data/git-policy.json --project neuromorphic-computing"
-CI_TEST_CMD=""
+# tests/test_smoke.py 缺 torch。门禁用例 tests/test_g3g4g5_goal_gate_promote.py 不依赖它，2026-12-13 实测 10 passed。
+CI_TEST_CMD="python3 -m pytest tests/test_g3g4g5_goal_gate_promote.py -q --tb=line"
 # ══════════ 变量区完 ══════════
 
 set -uo pipefail
