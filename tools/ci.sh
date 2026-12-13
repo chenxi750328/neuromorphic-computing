@@ -11,7 +11,7 @@ ZONES_CHECK_CMD=""
 PROD_VERSION_CMD=""
 # tests/test_smoke.py 缺 torch。门禁用例里 4 条读 gitignore 的 data/ 或 /home/cx/vcompany，不在本提交里。
 # 这里只跑不读这两处的 6 条（tmp_path / 纯函数）。
-CI_TEST_CMD="python3 -m pytest tests/test_g3g4g5_goal_gate_promote.py -q --tb=line -k 'not g4_ok and not live_disk and not live_gate and not g4_k1'"
+CI_TEST_CMD="python3 -m pytest tests/test_g3g4g5_goal_gate_promote.py -q --tb=line -k 'not g4_ok and not live_disk and not live_gate and not g4_k1' && bash tools/_test-ci.sh"
 # ══════════ 变量区完 ══════════
 
 
