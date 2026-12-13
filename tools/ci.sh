@@ -6,12 +6,36 @@
 # ══════════ 变量区（项目只填这里） ══════════
 PROJECT_NAME="类脑"
 PROJECT_ROOT="/home/cx/neuromorphic-computing"
-ZONES_CHECK_CMD="python3 /home/cx/dptest/.worktrees/tsk-0969/tools/zones-check.py --policy /home/cx/dptest/.worktrees/tsk-0969/data/git-policy.json --project neuromorphic-computing"
-PROD_VERSION_CMD="python3 /home/cx/dptest/.worktrees/tsk-0969/tools/prod-version-check.py --policy /home/cx/dptest/.worktrees/tsk-0969/data/git-policy.json --project neuromorphic-computing"
+ZONES_PROJECT="neuromorphic-computing"
+ZONES_CHECK_CMD=""
+PROD_VERSION_CMD=""
 # tests/test_smoke.py 缺 torch。门禁用例里 4 条读 gitignore 的 data/ 或 /home/cx/vcompany，不在本提交里。
 # 这里只跑不读这两处的 6 条（tmp_path / 纯函数）。
 CI_TEST_CMD="python3 -m pytest tests/test_g3g4g5_goal_gate_promote.py -q --tb=line -k 'not g4_ok and not live_disk and not live_gate and not g4_k1'"
 # ══════════ 变量区完 ══════════
+
+
+# 机检脚本在 dptest。未合入主检出时只在集成分支 worktree 里。
+# 候选按顺序用第一个三个文件都在的检出；都没有就红，不许跳过。
+dp_root_from() {
+  local c
+  for c in "$@"; do
+    if [ -f "$c/tools/zones-check.py" ] && [ -f "$c/tools/prod-version-check.py" ] && [ -f "$c/data/git-policy.json" ]; then
+      printf '%s\n' "$c"
+      return 0
+    fi
+  done
+  return 1
+}
+if [ -n "${ZONES_PROJECT:-}" ] && [ -z "${ZONES_CHECK_CMD:-}" ]; then
+  DP_ROOT="$(dp_root_from ${DP_ROOT_CANDIDATES:-/home/cx/dptest/.worktrees/tsk-0969 /home/cx/dptest})" || {
+    echo "zones-check 不在 dptest 主检出，也不在集成分支 worktree" >&2
+    exit 1
+  }
+  ZONES_CHECK_CMD="python3 $DP_ROOT/tools/zones-check.py --policy $DP_ROOT/data/git-policy.json --project $ZONES_PROJECT"
+  PROD_VERSION_CMD="python3 $DP_ROOT/tools/prod-version-check.py --policy $DP_ROOT/data/git-policy.json --project $ZONES_PROJECT"
+fi
+
 
 set -uo pipefail
 # 测本提交，不测 PROJECT_ROOT 上另一份检出。
