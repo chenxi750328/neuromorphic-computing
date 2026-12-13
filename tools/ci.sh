@@ -7,6 +7,7 @@
 PROJECT_NAME="类脑"
 PROJECT_ROOT="/home/cx/neuromorphic-computing"
 ZONES_CHECK_CMD="python3 /home/cx/dptest/.worktrees/tsk-0969/tools/zones-check.py --policy /home/cx/dptest/.worktrees/tsk-0969/data/git-policy.json --project neuromorphic-computing"
+PROD_VERSION_CMD="python3 /home/cx/dptest/.worktrees/tsk-0969/tools/prod-version-check.py --policy /home/cx/dptest/.worktrees/tsk-0969/data/git-policy.json --project neuromorphic-computing"
 # tests/test_smoke.py 缺 torch。门禁用例里 4 条读 gitignore 的 data/ 或 /home/cx/vcompany，不在本提交里。
 # 这里只跑不读这两处的 6 条（tmp_path / 纯函数）。
 CI_TEST_CMD="python3 -m pytest tests/test_g3g4g5_goal_gate_promote.py -q --tb=line -k 'not g4_ok and not live_disk and not live_gate and not g4_k1'"
@@ -31,6 +32,7 @@ run "Shell 语法（tools/*.sh scripts/*.sh）" bash -c 'n=0; for f in tools/*.s
 
 echo "[2] 四区声明机检（zones-check）"
 if [ -n "$ZONES_CHECK_CMD" ]; then run "zones-check（$PROJECT_NAME）" bash -c "$ZONES_CHECK_CMD"; else skip "zones-check 未配置（变量区 ZONES_CHECK_CMD）"; fi
+if [ -n "$PROD_VERSION_CMD" ]; then run "prod-version-check（$PROJECT_NAME）" bash -c "$PROD_VERSION_CMD"; else skip "prod-version-check 未配置（变量区 PROD_VERSION_CMD）"; fi
 
 echo "[3] 项目测试（单元/固定冒烟）"
 if [ -n "$CI_TEST_CMD" ]; then run "$PROJECT_NAME 测试集" bash -c "$CI_TEST_CMD"; else skip "项目测试未配置（变量区 CI_TEST_CMD）"; fi
