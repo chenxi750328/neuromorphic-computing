@@ -1,0 +1,1970 @@
+{
+  "schema": "neuro-kepu-topics-v1",
+  "title": "类脑网络 · 科普专题馆",
+  "owner": "陈正共",
+  "updated": "2026-12-18T03:05:00+08:00",
+  "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
+  "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
+  "cast": {
+    "doc": "/docs/neuromorphic-computing/科普/类脑网络科普_人物与叙事设定_V0.md",
+    "names": [
+      "小脉",
+      "前铃",
+      "后铃",
+      "突触绳",
+      "膜池"
+    ]
+  },
+  "history_spine": [
+    {
+      "era": "1949",
+      "label": "赫布",
+      "topic_id": "hebb",
+      "note": ""
+    },
+    {
+      "era": "概览",
+      "label": "人脑组织",
+      "topic_id": "brain_system",
+      "note": "教材层级"
+    },
+    {
+      "era": "1952",
+      "label": "膜脉冲",
+      "topic_id": "brain_basics",
+      "note": ""
+    },
+    {
+      "era": "1971/2008",
+      "label": "忆阻CIM",
+      "topic_id": "cim_memristor",
+      "note": ""
+    },
+    {
+      "era": "1980s",
+      "label": "命名",
+      "topic_id": "origin",
+      "note": ""
+    },
+    {
+      "era": "1988+",
+      "label": "GWT",
+      "topic_id": "gwt",
+      "note": ""
+    },
+    {
+      "era": "1990s+",
+      "label": "事件/AER",
+      "topic_id": "aer",
+      "note": ""
+    },
+    {
+      "era": "1990s–",
+      "label": "SNN",
+      "topic_id": "snn",
+      "note": ""
+    },
+    {
+      "era": "1998",
+      "label": "STDP",
+      "topic_id": "stdp",
+      "note": ""
+    },
+    {
+      "era": "2014+",
+      "label": "平台",
+      "topic_id": "platforms",
+      "note": ""
+    },
+    {
+      "era": "2018+",
+      "label": "Loihi",
+      "topic_id": "loihi",
+      "note": ""
+    },
+    {
+      "era": "2014–2026",
+      "label": "芯片现状",
+      "topic_id": "chip_status",
+      "note": "研发与应用"
+    },
+    {
+      "era": "架构",
+      "label": "硬件三层",
+      "topic_id": "hw_stack",
+      "note": ""
+    },
+    {
+      "era": "本仓",
+      "label": "本项目进展",
+      "topic_id": "project",
+      "note": "收束闭环"
+    }
+  ],
+  "background_timeline": {
+    "label": "背景年表（可选，非原理）",
+    "src": "/docs/neuromorphic-computing/科普/renders/neuro50y_timeline.mp4",
+    "note": "仅作历史背景；赫布/GWT/STDP 等机制请点对应专题原理动画"
+  },
+  "topics": [
+    {
+      "id": "brain_system",
+      "title": "人脑 · 结构与系统",
+      "lead": "先看中枢怎么分区，再看规模、连接、工作机制和能耗。全局工作区不是又一块脑叶，而是描述「各分区如何协作」的一种系统假说。",
+      "xiaomai": "导读：结构是隔间；机制是隔间里和隔间之间怎么干活；全局工作区讲的是协作方式。",
+      "principle": {
+        "caption": "中枢分部 → 规模 → 连接 → 从细胞到协作（含全局工作区）→ 能耗",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/brain_system.mp4",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_brain_system.mp4"
+      },
+      "article": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E7%A7%91%E6%99%AE%2F%E4%BA%BA%E8%84%91%E4%B8%8E%E7%B1%BB%E8%84%91%E8%AE%BE%E8%AE%A1%E5%AF%B9%E7%85%A7_V0.md&from=neuro",
+      "sections": [
+        {
+          "title": "结构：中枢分部与皮层分区",
+          "bullets": [
+            "中枢神经系统包括脑和脊髓。脑由下向上常见分部：延髓、脑桥、中脑（合称脑干）、小脑、间脑（含丘脑）、大脑半球。",
+            "大脑半球表面习惯分成额、顶、颞、枕四叶，用来描述位置，不是「一叶只管一件事」。",
+            "各区功能不同，又必须协作。全局工作区假说认为：许多专用模块并行工作，少数内容被选中后向各模块广播——这是协作方式，不是解剖上多出来的一块。"
+          ]
+        },
+        {
+          "title": "规模",
+          "bullets": [
+            "人脑神经元大约 860 亿量级；突触大约十万亿到百万亿量级，估计区间较大。",
+            "工程演示网通常只有几百到几千个单元，差很多个数量级，比的是机制而不是把细胞数对齐。"
+          ]
+        },
+        {
+          "title": "连接",
+          "bullets": [
+            "以局域回路为主，再加少量长距离通路，整体稀疏。",
+            "多数细胞多数时刻不放电；不放电就不占用这条通信。"
+          ]
+        },
+        {
+          "title": "机制：和结构怎么对上",
+          "bullets": [
+            "细胞层：膜上的离子门开合，产生能往下传的脉冲。",
+            "连接层：脉冲经突触传到下一个细胞；突触强弱相当于「这次脉冲有多能推动对方」。",
+            "回路层：一群细胞形成局部计算。",
+            "系统层：不同脑区如何协作。全局工作区假说就是这一层的一种说法：竞争写入、小容量广播。"
+          ]
+        },
+        {
+          "title": "能耗",
+          "bullets": [
+            "全脑代谢功率常被说成大约 20 瓦，这是生物体耗能，不能直接写成芯片标称功率。",
+            "工程上应比较同一任务花了多少能量、用了多长时间。"
+          ]
+        }
+      ],
+      "vs_brain": {
+        "title": "这几层怎么连起来",
+        "rows": [
+          {
+            "level": "结构",
+            "what": "脑和脊髓怎么分区、各区大致干什么"
+          },
+          {
+            "level": "连接",
+            "what": "区与区、细胞与细胞怎么连，多数时候很稀疏"
+          },
+          {
+            "level": "机制",
+            "what": "细胞放电 → 突触增减 → 局部回路 → 分区协作（全局工作区是协作假说）"
+          },
+          {
+            "level": "规模与能耗",
+            "what": "有多少细胞、大约耗多少能量，用来建立数量级直觉"
+          }
+        ]
+      },
+      "papers": [
+        {
+          "cite": "神经系统的组织（开放教材章节）",
+          "zh_title": "脑与脊髓的分部、细胞与回路",
+          "url": "https://www.ncbi.nlm.nih.gov/books/NBK10915/",
+          "pdf": "https://www.ncbi.nlm.nih.gov/books/NBK10915/",
+          "plain": "用解剖分部和皮层分区把「结构」说清楚，再进入细胞与回路。",
+          "zh_abstract": "中枢包括脑和脊髓；脑内再分脑干、小脑、间脑和大脑半球。",
+          "takeaway": "结构先讲清分部，再讲功能。"
+        },
+        {
+          "cite": "人脑神经元数量的计量工作",
+          "zh_title": "大约 860 亿神经元这一量级从哪里来",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2776484/",
+          "pdf": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2776484/",
+          "plain": "规模数字是估计，方法不同会有差异。",
+          "zh_abstract": "用来建立数量级直觉，不是工程必须对齐的指标。",
+          "takeaway": "规模是量级，不是验收线。"
+        },
+        {
+          "cite": "灰质信号过程的能量账",
+          "zh_title": "放电和突触传递要消耗哪些能量",
+          "url": "https://pubmed.ncbi.nlm.nih.gov/11709494/",
+          "plain": "离子泵把膜电位拉回去，是能耗的重要部分。",
+          "zh_abstract": "约 20 瓦是代谢口径。",
+          "takeaway": "代谢数字不能直接写成芯片规格。",
+          "pmc": ""
+        },
+        {
+          "cite": "全局工作区的神经元模型（1998）",
+          "zh_title": "专用模块竞争，少数内容被广播",
+          "url": "https://www.pnas.org/doi/full/10.1073/pnas.95.24.14529",
+          "pdf": "https://www.pnas.org/doi/full/10.1073/pnas.95.24.14529",
+          "plain": "系统层：各区如何协作的一种可计算假说。",
+          "zh_abstract": "不是解剖图谱上多出来的一个核团。",
+          "takeaway": "全局工作区讲协作，不讲又多了一叶。"
+        }
+      ],
+      "bridge": {
+        "prev": null,
+        "next": "brain_basics",
+        "text": "细胞与电生理层面的动作电位与突触机制，见「人脑 · 神经元与动作电位」。"
+      },
+      "narration": "人脑 ， 结构与系统。先看中枢怎么分区，再看规模、连接、工作机制和能耗。全局工作区不是又一块脑叶，而是描述「各分区如何协作」的一种系统假说。结构：中枢分部与皮层分区。中枢神经系统包括脑和脊髓。脑由下向上常见分部：延髓、脑桥、中脑（合称脑干）、小脑、间脑（含丘脑）、大脑半球。规模。人脑神经元大约 860 亿量级；突触大约十万亿到百万亿量级，估计区间较大。连接。以局域回路为主，再加少量长距离通路，整体稀疏。机制：和结构怎么对上。细胞层：膜上的离子门开合，产生能往下传的脉冲。能耗。全脑代谢功率常被说成大约 20 瓦，这是生物体耗能，不能直接写成芯片标称功率。"
+    },
+    {
+      "id": "brain_basics",
+      "title": "人脑 · 神经元与动作电位",
+      "lead": "神经元靠膜两侧电压变化发出脉冲，再经突触传给下一个细胞。工程上常用更简单的「积分—漏电—到阈值就放电」模型，省掉绝大多数真实通道细节。",
+      "xiaomai": "导读：离子门开合 → 电压跳变 → 脉冲往下传；突触强弱决定推动力有多大。",
+      "principle": {
+        "caption": "原理动画：膜与离子通道 → 动作电位 → 突触传递；并对照生物模型与工程简化",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/brain_basics.mp4",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_brain_basics.mp4"
+      },
+      "vs_brain": {
+        "title": "模型抽象层级（业界常见）",
+        "rows": [
+          {
+            "level": "生物神经元",
+            "what": "复杂树突几何、多种离子通道、化学递质与胶质微环境等"
+          },
+          {
+            "level": "1952 膜电流方程",
+            "what": "用通道电流方程定量描述动作电位（1952）"
+          },
+          {
+            "level": "神经形态电路",
+            "what": "用硅器件物理近似通道 I–V 关系（Mead 脉络）"
+          },
+          {
+            "level": "点神经元 / LIF 等",
+            "what": "保留积分、泄漏与阈值发放，省略多数通道与形态细节，便于大规模仿真"
+          }
+        ]
+      },
+      "network_roles": [
+        {
+          "name": "离子通道",
+          "role": "膜上的选择性离子门控；开合改变膜电流与膜电压",
+          "link": null
+        },
+        {
+          "name": "起源与命名",
+          "role": "神经形态一词强调硅电路对通道动力学的物理类比",
+          "link": "origin"
+        },
+        {
+          "name": "SNN / LIF",
+          "role": "把详细膜模型压成可规模化训练的脉冲节点",
+          "link": "snn"
+        },
+        {
+          "name": "赫布 / STDP",
+          "role": "描述突触效能如何随活动与时序改变",
+          "link": "hebb"
+        },
+        {
+          "name": "单细胞复杂度",
+          "role": "真实皮层神经元输入–输出映射可极复杂，提醒勿神话点神经元",
+          "link": "neuron_fci"
+        }
+      ],
+      "papers": [
+        {
+          "cite": "膜电流与神经脉冲的定量描述（1952）",
+          "zh_title": "离子门如何产生可传播的脉冲",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1392413/",
+          "pdf": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1392413/pdf/jphysiol01442-0106.pdf",
+          "plain": "用钠、钾等离子电流解释脉冲怎样产生和传导。",
+          "zh_abstract": "这是细胞层机制的实验与方程基础。",
+          "takeaway": "脉冲来自膜上的离子门，不是口号。"
+        },
+        {
+          "cite": "神经元动力学教材（在线）",
+          "zh_title": "从详细膜模型简化到工程用的放电单元",
+          "url": "https://neuronaldynamics.epfl.ch/online/Ch1.html",
+          "pdf": "https://neuronaldynamics.epfl.ch/online/Ch1.html",
+          "plain": "工程网络为什么要简化，简化掉了什么。",
+          "zh_abstract": "简化后仍保留「何时放电」这一信息。",
+          "takeaway": "简化模型能干活，但不等于真实细胞。"
+        }
+      ],
+      "bridge": {
+        "prev": "brain_system",
+        "next": "origin",
+        "text": "神经形态工程对膜通道动力学的电路类比与命名，见「起源与命名」。"
+      }
+    },
+    {
+      "id": "origin",
+      "title": "起源与命名",
+      "lead": "「神经形态」最初指：用硅晶体管的电流—电压关系，去近似神经元膜上离子门的电流—电压关系。横轴是电压，纵轴是电流；两边曲线形状相近，所以可以用电路去「像」那扇门。不是随便给 AI 芯片贴的标签。",
+      "xiaomai": "导读：看的是电流随电压怎么变，不是一条线在「生长」。",
+      "principle": {
+        "caption": "电压升高时，晶体管电流与离子门电流走相似的形状",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/origin.mp4",
+        "gif": "/docs/neuromorphic-computing/科普/renders/principle_origin.gif",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_origin.mp4"
+      },
+      "papers": [
+        {
+          "cite": "Mead, C. Analog VLSI and Neural Systems, Addison-Wesley, 1989",
+          "zh_title": "《模拟 VLSI 与神经系统》（神经形态原典）",
+          "url": "https://search.worldcat.org/title/17954003",
+          "url_alt": "https://archive.org/details/analogvlsineural00mead",
+          "pdf": "https://authors.library.caltech.edu/records/p1s80-k1j31",
+          "plain": "系统讲述用模拟 VLSI 实现类神经计算：亚阈值晶体管物理与离子通道类比，硅神经元/硅视网膜等。",
+          "zh_abstract": "核心不是「用数字仿真脑」，而是让硅的物理动力学本身像生物膜与突触。书中曲线对比，就是起源动画在画的东西。",
+          "takeaway": "专名 neuromorphic 锚定在这条「物理类比」路上。"
+        },
+        {
+          "cite": "Mead, C. Neuromorphic electronic systems. Proc. IEEE, 1990",
+          "zh_title": "神经形态电子系统（专名入主流综述）",
+          "url": "https://authors.library.caltech.edu/records/p1s80-k1j31",
+          "plain": "把 neuromorphic 电子系统写成可引用的工程纲领：事件驱动、低功耗、与生物感官前端类比。",
+          "zh_abstract": "若 1989 书是教材体，这篇是短综述入口；适合当「命名」的期刊锚点。",
+          "takeaway": "引用命名时，书 + 本篇可并列。",
+          "pdf": "https://authors.library.caltech.edu/records/p1s80-k1j31"
+        },
+        {
+          "cite": "膜电流与神经脉冲的定量描述（1952）",
+          "zh_title": "膜通道的原始定量论文",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1392413/",
+          "pdf": "https://pmc.ncbi.nlm.nih.gov/articles/PMC1392413/pdf/jphysiol01442-0106.pdf",
+          "plain": "神经形态工程要近似的对象：膜上离子门如何产生可传播的脉冲。",
+          "zh_abstract": "看不懂「离子门」时，先打开这篇开放全文，再回看起源动画里的电流—电压曲线。",
+          "takeaway": "起源专题的生物学上游。"
+        }
+      ],
+      "vs_brain": {
+        "title": "概念位置（业界）",
+        "rows": [
+          {
+            "level": "生物侧",
+            "what": "膜上离子通道与膜电流决定动作电位"
+          },
+          {
+            "level": "Mead 类比",
+            "what": "硅电路物理区去近似通道的电流–电压行为"
+          },
+          {
+            "level": "数字脉冲网",
+            "what": "后续大量工作转向可编程脉冲网络与平台，与模拟类比并行发展"
+          }
+        ]
+      },
+      "bridge": {
+        "prev": "brain_basics",
+        "next": "hebb",
+        "text": "下一专题：赫布学习与突触效能变化的经典叙述。"
+      },
+      "narration": "起源与命名。「神经形态」最初指：用硅晶体管的电流-电压关系，去近似神经元膜上离子门的电流-电压关系。横轴是电压，纵轴是电流；两边曲线形状相近，所以可以用电路去「像」那扇门。不是随便给 AI 芯片贴的标签。"
+    },
+    {
+      "id": "hebb",
+      "title": "赫布学习",
+      "lead": "一起反复放电的两个细胞，它们之间的连接往往变强。突触强度就是前一个细胞的脉冲能在多大程度上推动后一个细胞，相当于这条连接的权重。这条原则本身主要说「变强」；「变弱」要靠后来的实验规则（例如谁先谁后）来补。",
+      "xiaomai": "导读：一起响 → 权重变大。不同时响，赫布原则并不自动规定怎么变细。",
+      "principle": {
+        "caption": "一起放电则连接变粗（权重变大）；单方面放电则不一定变粗",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/hebb.mp4",
+        "gif": "/docs/neuromorphic-computing/科普/renders/principle_hebb.gif",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_hebb.mp4"
+      },
+      "papers": [
+        {
+          "cite": "Hebb, D. O. The Organization of Behavior. Wiley, 1949",
+          "zh_title": "《行为的组织》",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7056479/",
+          "url_alt": "https://link.springer.com/article/10.1186/s13041-020-00567-8",
+          "plain": "赫布原书多已绝版；这篇开放综述说明「一起放电则连接变强」如何传到今天的实验与模型。",
+          "zh_abstract": "Hebb 把行为组织与突触可塑性连起来：反复共同活动的神经元群体形成组装，其间连接增强。书本身是神经心理学框架，不是芯片手册——但对后来一切「权重随共现更新」的工程规则（含 STDP）提供了直觉地基。",
+          "takeaway": "先懂赫布，再懂 STDP：时序只是赫布规则的毫秒级细化。",
+          "pdf": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7056479/"
+        }
+      ],
+      "bridge": {
+        "prev": "origin",
+        "next": "snn",
+        "text": "脉冲发放需要网络模型承载；下一专题给出 SNN 整网范例。"
+      },
+      "narration": "赫布学习。一起反复放电的两个细胞，它们之间的连接往往变强。突触强度就是前一个细胞的脉冲能在多大程度上推动后一个细胞，相当于这条连接的权重。这条原则本身主要说「变强」；「变弱」要靠后来的实验规则（例如谁先谁后）来补。"
+    },
+    {
+      "id": "snn",
+      "title": "SNN 网络范例 · 认数字",
+      "lead": "脉冲网用一串「嘀、嘀」代替连续数值。认数字时：像素变成脉冲，一层层往下传，输出层数谁嘀得勤来投票。连接线上的粗细就是权重；学习就是改这些粗细，让正确答案那路更容易被推过阈值。",
+      "xiaomai": "导读：看得见的连线=权重；学习=改连线粗细，不只是脉冲在跑。",
+      "principle": {
+        "caption": "脉冲沿带权重的连线传播；对了加粗、错了改细",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/snn.mp4",
+        "gif": "/docs/neuromorphic-computing/科普/renders/principle_snn_mnist_net.gif",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_snn_mnist_net.mp4"
+      },
+      "papers": [
+        {
+          "cite": "Gerstner et al. Neuronal Dynamics（教材，LIF 章节）",
+          "zh_title": "《神经元动力学》（LIF 等模型）",
+          "url": "https://neuronaldynamics.epfl.ch/",
+          "pdf": "https://neuronaldynamics.epfl.ch/online/index.html",
+          "plain": "Leaky Integrate-and-Fire：膜电位积分输入、泄漏、达阈放电并复位。软件 SNN 与板上定点/FPGA 实现都围绕这一核心。",
+          "zh_abstract": "LIF 把神经元简化为：输入电流对膜电位积分，同时有泄漏；达到阈值则发放脉冲并复位。它是连接生物直觉与工程实现（ SNN / 板上定点）的最小可用模型。",
+          "takeaway": "单细胞 LIF 是节点；认数字 SNN 才是网络故事。 是监督脉冲计数训练。"
+        }
+      ],
+      "bridge": {
+        "prev": "hebb",
+        "next": "ann_snn",
+        "text": "也可先训练常规人工神经网络再转换为脉冲网；见下一专题。"
+      },
+      "principle_node": {
+        "caption": "节点细节（可选）：单个 LIF 积分→达阈放电——网上每个圆点都在做这件事",
+        "video": "/docs/neuromorphic-computing/科普/renders/snn_lif_run.mp4",
+        "gif": "/docs/neuromorphic-computing/科普/renders/snn_lif_run.gif"
+      },
+      "network_roles": [
+        {
+          "name": "LIF 节点",
+          "role": "积分输入、泄漏、达阈发放并重置",
+          "link": null
+        },
+        {
+          "name": "赫布 / STDP",
+          "role": "可选的突触学习规则，改连接效能",
+          "link": "hebb"
+        },
+        {
+          "name": "ANN 转换",
+          "role": "也可由训练好的 ANN 转换得到脉冲网",
+          "link": "ann_snn"
+        },
+        {
+          "name": "事件前端",
+          "role": "事件相机等可为脉冲网提供稀疏输入",
+          "link": "event"
+        }
+      ],
+      "vs_brain": {
+        "title": "相对生物脑的常见取舍",
+        "rows": [
+          {
+            "level": "生物网络",
+            "what": "大规模、稀疏、多时间尺度、多样神经元与突触类型"
+          },
+          {
+            "level": "工程 SNN",
+            "what": "规模可控、节点与突触规则简化，强调可训练性与可部署性"
+          },
+          {
+            "level": "评价口径",
+            "what": "通常报告任务精度、事件数/时延/能耗等，而非「是否像人脑」"
+          }
+        ]
+      },
+      "narration": "SNN 网络范例 ， 认数字。脉冲网用一串「嘀、嘀」代替连续数值。认数字时：像素变成脉冲，一层层往下传，输出层数谁嘀得勤来投票。连接线上的粗细就是权重；学习就是改这些粗细，让正确答案那路更容易被推过阈值。"
+    },
+    {
+      "id": "ann_snn",
+      "title": "ANN↔SNN 转换",
+      "lead": "普通神经网络输出的是连续大小（比如 0.8）；脉冲网输出的是疏密不等的嘀嗒。一种常见做法：把连续大小映射成放电快慢，再按这个快慢去放电。也可以两边各训一张网，比精度和代价，而不是只画三个方框。",
+      "xiaomai": "导读：左边一条高柱子，右边一串密脉冲——这就是「转换」在做什么。",
+      "principle": {
+        "caption": "连续激活大小 → 放电快慢（不是流程图）",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/ann_snn.mp4",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_ann_snn.mp4"
+      },
+      "papers": [
+        {
+          "cite": "把普通网的连续输出，换成脉冲网的放电快慢（2017，开放）",
+          "zh_title": "转换在做什么：激活大小对应放电频率",
+          "url": "https://www.frontiersin.org/articles/10.3389/fnins.2017.00682/full",
+          "plain": "50年梳理指出 2020s 软件侧爆发含 ANN↔SNN；转换可借 ANN 训练生态，但时序/能效需任务级重测。",
+          "zh_abstract": "把 ReLU 激活映射为脉冲率或阈值编码，是工程捷径；原生 SNN+STDP 是另一条。两路都有对照价值。",
+          "takeaway": "转换≠自动省电；要同任务同口径测。",
+          "pdf": "https://www.frontiersin.org/articles/10.3389/fnins.2017.00682/pdf"
+        }
+      ],
+      "bridge": {
+        "prev": "snn",
+        "next": "stdp",
+        "text": "下一专题讨论依赖脉冲时序的突触可塑性规则 STDP。"
+      },
+      "narration": "ANN与SNN 转换。普通神经网络输出的是连续大小（比如 0.8）；脉冲网输出的是疏密不等的嘀嗒。一种常见做法：把连续大小映射成放电快慢，再按这个快慢去放电。也可以两边各训一张网，比精度和代价，而不是只画三个方框。"
+    },
+    {
+      "id": "stdp",
+      "title": "STDP · 时序决定连接",
+      "lead": "赫布只说「常一起放电的连接变强」，但「一起」有多一起，没有给出毫秒级对表。培养神经元的实验发现：若前面的细胞先放电、后面的紧接着放电，连接常变强；次序反过来，连接常变弱。这是实验归纳，不是从赫布公式里纯推出来的，也不是瞎猜。",
+      "xiaomai": "导读：赫布给方向；谁先谁后由实验补上，于是有增强和减弱两支。",
+      "principle": {
+        "caption": "赫布：相关则增强 → 实验加上时序：先到增强、后到减弱",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/stdp.mp4",
+        "gif": "/docs/neuromorphic-computing/科普/renders/stdp_形象.gif",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/stdp_形象.mp4"
+      },
+      "article": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E7%A7%91%E6%99%AE%2F%E5%B0%8F%E8%84%89%E8%AF%B4_STDP%E9%97%A8%E9%93%83_V0.md&from=neuro",
+      "papers": [
+        {
+          "cite": "Bi & Poo. Synaptic Modifications in Cultured Hippocampal Neurons… J Neurosci, 1998",
+          "zh_title": "培养海马神经元中的突触修饰：依赖脉冲时序、突触强度与突触后细胞类型",
+          "url": "https://www.jneurosci.org/content/18/24/10464",
+          "pdf": "https://www.jneurosci.org/content/18/24/10464",
+          "plain": "突触前与突触后脉冲的相对时序（毫秒级）决定长时程增强或抑制；是无监督时序学习的生物学原型。",
+          "zh_abstract": "经典实验表明：若突触前脉冲略早于突触后，倾向于 LTP（增强）；反之倾向于 LTD（抑制）。时序窗口在毫秒量级，并受突触强度与细胞类型调制——这就是「门铃戏」的生物学出处。",
+          "takeaway": "STDP ⊂ 赫布家族；前提是神经元已用脉冲（SNN）通信。"
+        }
+      ],
+      "bridge": {
+        "prev": "ann_snn",
+        "next": "online_vs_bp",
+        "text": "下一专题对比监督反传训练与在线局部学习两条路线。"
+      },
+      "narration": "STDP ， 时序决定连接。赫布只说「常一起放电的连接变强」，但「一起」有多一起，没有给出毫秒级对表。培养神经元的实验发现：若前面的细胞先放电、后面的紧接着放电，连接常变强；次序反过来，连接常变弱。这是实验归纳，不是从赫布公式里纯推出来的，也不是瞎猜。"
+    },
+    {
+      "id": "online_vs_bp",
+      "title": "监督反传 vs 在线学习",
+      "lead": "现在能稳定复现的深度脉冲网，多数仍是：先用带标准答案的数据整段训练（常用反向传播或其变体），训完权重基本冻结，再拿去识别。另一条研究线是：每来一个脉冲，附近的连接就按局部规则改一点。两条线目标不同，不能混成同一种「类脑学习」。",
+      "xiaomai": "导读：先训后用，对上边改全体权重；边跑边改，只动附近的连接。",
+      "principle": {
+        "caption": "左：成批训练再冻结；右：脉冲到来就地改连接",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/online_vs_bp.mp4",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_online_vs_bp.mp4"
+      },
+      "papers": [
+        {
+          "cite": "脉冲网训练的两条常见路",
+          "zh_title": "离线监督与在线局部规则",
+          "url": "https://neuronaldynamics.epfl.ch/",
+          "pdf": "https://neuronaldynamics.epfl.ch/",
+          "plain": "教材把简化放电模型和可塑性分开讲，对应两条工程习惯。",
+          "zh_abstract": "监督训练改的是整网误差；局部规则改的是这一对细胞的时序关系。",
+          "takeaway": "路线不同，验收口径也不同。"
+        }
+      ],
+      "bridge": {
+        "prev": "stdp",
+        "next": "nn_logic",
+        "text": "下一专题讨论一个更根本的问题：这些训练方式学到的是统计分布，还是推理逻辑。"
+      },
+      "example": {
+        "title": "本项目中的例子（不是本专题的原理本身）",
+        "bullets": [
+          "现网认数字用监督训练的脉冲网，便于复现精度。",
+          "按脉冲时序就地改连接的工程，单独作为候选，与现网训练不是同一条交付线。"
+        ]
+      },
+      "narration": "监督反传 vs 在线学习。现在能稳定复现的深度脉冲网，多数仍是：先用带标准答案的数据整段训练（常用反向传播或其变体），训完权重基本冻结，再拿去识别。另一条研究线是：每来一个脉冲，附近的连接就按局部规则改一点。两条线目标不同，不能混成同一种「类脑学习」。"
+    },
+    {
+      "id": "nn_logic",
+      "title": "神经网络 · 分布拟合与推理逻辑",
+      "lead": "无论反传还是局部规则，网络学到的都是「什么和什么经常一起出现」的统计规律，不是「给定规则和前提就机械执行」的逻辑。原因有三层：训练目标本身就是把概率对上；梯度下降只能走平滑的坡，而逻辑是非此即彼的悬崖；一次前向传播步数焊死，装不下步数随题目增长的推理链。此外网络没有「变量槽」，规则不能换个对象自由复用。这不等于永远学不到规则——grokking 实验解剖出网络内部真的长出过精确算法电路，但仅限常数步的封闭运算。",
+      "xiaomai": "导读：拟合分布=聪明的模糊匹配，插值不等于外推；推理=不定步数的算法。两种性质不同的东西。",
+      "article": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E7%A7%91%E6%99%AE%2F%E7%A5%9E%E7%BB%8F%E7%BD%91%E7%BB%9C_%E5%88%86%E5%B8%83%E4%B8%8E%E6%8E%A8%E7%90%86%E9%80%BB%E8%BE%91_V0.md&from=neuro",
+      "sections": [
+        {
+          "title": "为什么学到的是分布：四个原因",
+          "bullets": [
+            "目标函数：交叉熵训练等价于最大似然估计，网络的全部任务就是让输出概率贴近数据的统计规律。「学分布」是定义，不是缺陷。",
+            "优化方式：梯度下降要求误差随参数连续变化；命题真假、规则采纳与否是离散的，没有梯度。网络只能学到规则的平滑近似——不是「若 A 则 B」，而是「A 出现时 B 概率 0.98」，换个场景概率就漂移。",
+            "计算结构：层数焊死了一次前向传播的串行步数，而推理是步数随输入增长的算法（几位数加法就要几步进位）。理论已证明固定深度 Transformer 表达能力大致限于 TC⁰ 电路类；实验上训 5 位内加法很好、考 20 位崩到接近零。",
+            "表示方式：逻辑的力量来自变量（空槽），规则与对象分离；分布式表示里角色和对象纠缠在向量里，没有原生的绑定/解绑操作，学会「A 爱 B」不自动会「B 爱 A」。"
+          ]
+        },
+        {
+          "title": "常见追问",
+          "bullets": [
+            "MoE 的 gate 是分支？——分支是横向选路（选用哪批参数），串行深度一步没变；且 softmax top-k 仍是连续软选择。循环才增加深度：带数据相关循环的网络表达能力上突破了固定深度，但「表达得了」不等于「学得出」——不定长梯度链、离散停止条件、捷径偏好都是新难题。",
+            "网络会写代码，代码就是算法？——对，这是当前最实用的推理架构之一：网络生成程序（统计直觉），解释器执行程序（真变量、真循环、精确算术）。短板退回到「生成的代码对不对」，所以还要配测试验证。",
+            "验证器+强化学习能训出推理，矛盾吗？——不矛盾：o1 类模型靠生成长思考过程外挂了循环，训练信号从似然换成了对错。但权重里装的依然是概率分布（被塑形成「大概率通向正确答案的下一步」）；仍会推错、多次采样不一致——这是概率系统的指纹，所以 AlphaProof 每步仍交给 Lean 核查。"
+          ]
+        },
+        {
+          "title": "grokking：内部真的长出过算法电路",
+          "bullets": [
+            "现象：小 Transformer 训模加法，训练精度早已 100% 而测试接近 0（背题）；继续训远超所需的步数后测试精度突然跳到 100%（会算）。",
+            "解剖（Nanda et al. 2023）：嵌入层把数字编码成圆周角度（若干频率的正余弦）；注意力与 MLP 用三角恒等式做角度相加；输出层对候选答案做跨频率干涉，只有正确答案相长干涉。这是可验证的傅里叶算法：消融对应频率分量能力立刻消失。",
+            "边界：模加法是常数步运算，固定深度装得下，与 TC⁰ 限制不冲突。grokking 证明封闭小域的常数步运算可以被内化成精确电路；没有证明不定步推理链能塞进固定深度。"
+          ]
+        },
+        {
+          "title": "若以推理为学习对象：四条设计药方",
+          "bullets": [
+            "治步数焊死：循环/自适应深度（Universal Transformer、ACT），或外挂循环——思维链每多生成一步就是多一步串行计算，这是 o1 类「测试时计算」的原理。",
+            "治没有变量：可微外存（NTM/DNC）造出可寻址的槽；张量积表示/VSA 用向量代数做绑定；SNN 侧的对应物是脉冲同步绑定与 Assembly Calculus——脉冲网原生有精确时间维度。",
+            "治内部难长严密逻辑：网络出直觉、符号引擎把关（AlphaGeometry：网络猜辅助线，符号推理器保证每步严密；写代码交解释器执行同理）。符号引擎=按明文规则机械操作符号的程序：Prolog、Z3、Lean/Coq。",
+            "治目标函数是似然：把评分标准从「像不像」换成机械可验证的「对不对」（证明验证器、单元测试当判官），用强化学习塑形推理策略。近两年大模型推理能力跃升的核心。"
+          ]
+        }
+      ],
+      "vs_brain": {
+        "title": "两种计算的对照",
+        "rows": [
+          {
+            "level": "分布拟合",
+            "what": "「什么和什么经常一起出现」；大概率成立；只对与训练数据相似的对象有效；串联误差累积"
+          },
+          {
+            "level": "逻辑推理",
+            "what": "「给定规则和前提，机械执行不定步数的组合操作」；绝对成立；对任意新对象成立；可无限串联"
+          },
+          {
+            "level": "结合点",
+            "what": "网络出直觉（分布擅长），循环给步数，外存给变量，验证器给真值信号——推理是系统整体的行为，不在单次前向传播里"
+          }
+        ]
+      },
+      "papers": [
+        {
+          "cite": "Power et al. Grokking: Generalization Beyond Overfitting on Small Algorithmic Datasets. arXiv, 2022",
+          "zh_title": "grokking 现象：从背题到会算的突变",
+          "url": "https://arxiv.org/abs/2201.02177",
+          "pdf": "https://arxiv.org/pdf/2201.02177",
+          "plain": "小 Transformer 训模运算：先长期只会背题，训练远超所需步数后测试精度突然跳到 100%。",
+          "zh_abstract": "在小的算法数据集上观察到「过拟合之后再泛化」的相变，是网络能内化精确规则的第一手证据。",
+          "takeaway": "网络不是原理上永远学不到规则；条件是封闭小域加超量训练。"
+        },
+        {
+          "cite": "Nanda et al. Progress Measures for Grokking via Mechanistic Interpretability. ICLR, 2023",
+          "zh_title": "解剖 grokking：模加法的傅里叶电路",
+          "url": "https://arxiv.org/abs/2301.05217",
+          "pdf": "https://arxiv.org/pdf/2301.05217",
+          "plain": "逆向工程权重：数字被编码成圆周角度，注意力与 MLP 做角度相加，输出层用干涉读出答案。",
+          "zh_abstract": "「电路」指网络内部一小撮特定权重方向/注意力头构成的、实现可命名计算的子图；消融对应分量能力即消失。电路在测试精度跳变之前已渐进形成。",
+          "takeaway": "机械可解释性能把「学到的规则」解剖到算法级。"
+        },
+        {
+          "cite": "Fodor & Pylyshyn. Connectionism and Cognitive Architecture. Cognition, 1988",
+          "zh_title": "联结主义缺什么：系统性与变量绑定",
+          "url": "https://www.sciencedirect.com/science/article/abs/pii/0010027788900315",
+          "plain": "经典批评：逻辑的力量来自谓词与变量分离；分布式表示没有原生的绑定机制。",
+          "zh_abstract": "学会 loves(John, Mary) 应自动会 loves(Mary, John)——网络若无绑定机制则做不到，除非数据里对调情形也大量出现。",
+          "takeaway": "变量绑定是推理结构设计绕不开的一关。",
+          "pdf": ""
+        },
+        {
+          "cite": "Merrill & Sabharwal. The Expressive Power of Transformers with Chain of Thought. arXiv, 2023",
+          "zh_title": "固定深度的上限与思维链为何有效",
+          "url": "https://arxiv.org/abs/2310.07923",
+          "pdf": "https://arxiv.org/pdf/2310.07923",
+          "plain": "固定深度 Transformer 表达能力大致限于 TC⁰；允许生成中间步骤（思维链）则严格扩大可解问题类。",
+          "zh_abstract": "每多生成一个 token 就多一次前向传播——思维链等效地把循环外挂在生成序列里，突破固定深度限制。",
+          "takeaway": "「让模型写草稿」不是玄学，是计算复杂度上的硬提升。"
+        },
+        {
+          "cite": "Graves et al. Hybrid computing using a neural network with dynamic external memory. Nature, 2016",
+          "zh_title": "可微神经计算机 DNC：给网络挂上可寻址内存",
+          "url": "https://www.nature.com/articles/nature20101",
+          "plain": "网络配外部读写内存，中间结论可寻址存取，对象与关系分开存放。",
+          "zh_abstract": "变量绑定药方的神经实现代表作；在图推理等任务上验证了外存的作用。",
+          "takeaway": "「槽」可以外挂，不必指望纠缠的激活向量自己长出来。",
+          "pdf": ""
+        },
+        {
+          "cite": "Trinh et al. Solving Olympiad Geometry without Human Demonstrations (AlphaGeometry). Nature, 2024",
+          "zh_title": "网络出直觉、符号引擎保严密的分工架构",
+          "url": "https://www.nature.com/articles/s41586-023-06747-5",
+          "pdf": "https://www.nature.com/articles/s41586-023-06747-5",
+          "plain": "网络猜辅助线（可以不严密），符号推理器机械验证每一步（保证严密），合力接近奥赛金牌水平。",
+          "zh_abstract": "神经符号分工的标志性落地：系统每步结论都经符号引擎核查，网络只贡献「往哪儿试」的直觉。",
+          "takeaway": "严密性来自网络之外的验证器，不来自网络本身。"
+        },
+        {
+          "cite": "Papadimitriou et al. Brain Computation by Assemblies of Neurons. PNAS, 2020",
+          "zh_title": "Assembly Calculus：神经元集群上的符号操作",
+          "url": "https://www.pnas.org/doi/10.1073/pnas.2001893117",
+          "pdf": "https://www.pnas.org/doi/10.1073/pnas.2001893117",
+          "plain": "把「投影、绑定、合并」等操作定义在神经元集群上，给生物合理的网络提供一套可组合的符号原语。",
+          "zh_abstract": "与脉冲同步绑定同属一条路线：在脉冲/集群层面实现变量绑定，SNN 原生的精确时间维度是传统 ANN 没有的。",
+          "takeaway": "绑定问题在类脑基底上有生物合理的候选解法。"
+        }
+      ],
+      "example": {
+        "title": "本项目中的例子（不是本专题的原理本身）",
+        "bullets": [
+          "脉冲同步绑定与 Assembly Calculus 是「变量绑定」药方在 SNN 基底上的候选路线，当前仅列为观察方向，不改变现网门禁与交付线。",
+          "陈东自学习栈探索语言/认知层的自我演进，与突触层学习规则不是同一层，也不等于本专题的推理结构设计已开工。"
+        ]
+      },
+      "bridge": {
+        "prev": "online_vs_bp",
+        "next": "event",
+        "text": "回到感知主线：下一专题介绍事件驱动的感知前端。"
+      },
+      "narration": "神经网络 ， 分布拟合与推理逻辑。网络学到的是「什么和什么经常一起出现」的统计规律，不是「给定规则和前提就机械执行」的逻辑。三层原因：训练目标本身就是把概率对上；梯度下降只能走平滑的坡，逻辑是非此即彼的悬崖；一次前向传播步数焊死，装不下步数随题目增长的推理链。另外网络没有变量槽，规则不能换个对象复用。grokking 实验表明封闭小域的常数步运算可以被内化成精确电路，但不定步数的推理链仍然装不进固定深度。若以推理为学习对象，四条药方：循环给步数，外存给变量，符号引擎保严密，验证器换掉似然目标。"
+    },
+    {
+      "id": "event",
+      "title": "事件感知",
+      "lead": "眼睛里，感光是连续的，但往上送的神经节细胞更像「亮度变化够大才嘀一声」。事件相机模仿的是这种「变了才报」，不是每秒拍一张完整照片。不只视觉：声音的起始、皮肤上的触压变化，也可以做成事件流；目前工程上视觉器件最成熟。",
+      "xiaomai": "导读：对应「变化才放电」的感官编码；视觉只是最先做成芯片的一种。",
+      "principle": {
+        "caption": "亮度连续变；跨过变化量才弹出事件——类似视网膜向上报变化",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/event.mp4",
+        "gif": "/docs/neuromorphic-computing/科普/renders/principle_event.gif",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_event.mp4"
+      },
+      "papers": [
+        {
+          "cite": "Mahowald, M. VLSI analogs of neuronal visual processing (硅视网膜脉络，1990s)",
+          "zh_title": "硅视网膜 / 神经元视觉处理的 VLSI 类比",
+          "url": "https://resolver.caltech.edu/CaltechETD:etd-01032008-113043",
+          "plain": "硅视网膜把光强变化编成脉冲/事件流，是后来事件相机（DVS）思路的祖先。",
+          "zh_abstract": "用模拟 VLSI 模仿早期视觉通路：像素不输出完整帧，而对亮度变化产生类脉冲响应，从而在硬件层实现稀疏、低延迟的视觉前端。",
+          "takeaway": "感知前端事件化 → 稀疏 → 才谈得上后端省电。",
+          "pdf": "https://resolver.caltech.edu/CaltechETD:etd-01032008-113043"
+        },
+        {
+          "cite": "Gallego et al. Event-Based Vision: A Survey. IEEE TPAMI, 2020",
+          "zh_title": "基于事件的视觉：综述",
+          "url": "https://arxiv.org/abs/1904.08405",
+          "pdf": "https://arxiv.org/pdf/1904.08405",
+          "plain": "现代 DVS 输出地址-事件流；与 SNN、异步流水线天然契合，也是 感知轨的文献锚。",
+          "zh_abstract": "综述事件相机如何异步测量每像素亮度变化并输出带时间戳的事件；相对传统相机具有高时间分辨率、高动态范围、低功耗与更少运动模糊等优势，并梳理从底层视觉到识别的算法与挑战。",
+          "takeaway": "讲「事件序列+特征」，不是「第一次学会发脉冲」。"
+        }
+      ],
+      "bridge": {
+        "prev": "online_vs_bp",
+        "next": "aer",
+        "text": "下一专题介绍地址–事件表示（AER）通信约定。"
+      },
+      "narration": "事件感知。眼睛里，感光是连续的，但往上送的神经节细胞更像「亮度变化够大才嘀一声」。事件相机模仿的是这种「变了才报」，不是每秒拍一张完整照片。不只视觉：声音的起始、皮肤上的触压变化，也可以做成事件流；目前工程上视觉器件最成熟。"
+    },
+    {
+      "id": "aer",
+      "title": "AER 地址事件总线",
+      "lead": "神经纤维并不是按电脑时钟把所有细胞的状态扫一遍。谁放电，谁的「名字」才被送出去。地址—事件表示把这件事做成工程约定：包里主要是地址（有时加时间）。普通电脑总线（把整块数据按时钟搬来搬去）看起来也是「一条线传东西」，但传的内容不同：那边常传连续块，这边只传「刚才谁响了」。静默的单元不占带宽，这才是和脑通信相近的一点。",
+      "xiaomai": "导读：特别之处不是「有总线」，而是「只传放电者的地址」。",
+      "principle": {
+        "caption": "对比：整块搬运 vs 只把放电单元的地址送上路",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/aer.mp4",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_aer.mp4"
+      },
+      "papers": [
+        {
+          "cite": "AER / Address-Event Representation（硅视网膜与脉冲总线脉络）",
+          "zh_title": "地址-事件表示：脉冲系统的通信契约",
+          "url": "https://arxiv.org/abs/1904.08405",
+          "plain": "事件相机综述里把地址—事件流写清楚：变化才发包，包里主要是地址。",
+          "zh_abstract": "相对逐帧总线，AER 只在状态变化时发包，天然契合稀疏脉冲与 DVS。",
+          "takeaway": "事件感知专题讲「看见什么」；AER 讲「怎么传」。",
+          "pdf": "https://arxiv.org/pdf/1904.08405"
+        }
+      ],
+      "bridge": {
+        "prev": "event",
+        "next": "platforms",
+        "text": "下一专题概述大规模脉冲仿真与神经形态平台。"
+      },
+      "narration": "AER 地址事件总线。神经纤维并不是按电脑时钟把所有细胞的状态扫一遍。谁放电，谁的「名字」才被送出去。地址-事件表示把这件事做成工程约定：包里主要是地址（有时加时间）。普通电脑总线（把整块数据按时钟搬来搬去）看起来也是「一条线传东西」，但传的内容不同：那边常传连续块，这边只传「刚才谁响了」。静默的单元不占带宽，这才是和脑通信相近的一点。"
+    },
+    {
+      "id": "platforms",
+      "title": "大规模脉冲平台",
+      "lead": "脑不是一颗超级大核在算所有事，而是许多局部回路同时算，再用稀疏的长距离通路通气。大规模脉冲平台把这个结构做成计算机：很多小核（或芯片）各管一簇细胞，脉冲像邮包在核之间被路由。对应关系是「局部计算 + 稀疏消息」，不是把整个人脑装进一块芯片。",
+      "xiaomai": "导读：多核 + 脉冲路由，对应脑的多回路 + 长程纤维，不是一块巨核。",
+      "principle": {
+        "caption": "许多小核各算一簇；脉冲包在核间飞（对照脑的局部回路）",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/platforms.mp4",
+        "gif": "/docs/neuromorphic-computing/科普/renders/principle_platforms.gif",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_platforms.mp4"
+      },
+      "papers": [
+        {
+          "cite": "Furber et al. The SpiNNaker Project. Proc. IEEE, 2014",
+          "zh_title": "SpiNNaker 项目",
+          "url": "https://apt.cs.manchester.ac.uk/projects/SpiNNaker/",
+          "plain": "大量 ARM 核做大规模脉冲网络的实时仿真，强调通信与实时性，是「数字多核仿真」代表。",
+          "zh_abstract": "介绍面向大规模脉冲神经网络实时仿真的 SpiNNaker 体系：以海量低功耗核与专用通信结构支撑脑尺度模型，重点在事件路由与实时性，而非单核算力峰值。",
+          "takeaway": "多核实时仿真：局部算、脉冲在核间走。",
+          "pdf": "https://apt.cs.manchester.ac.uk/ftp/pub/apt/papers/Furber_IEEEProc14.pdf"
+        },
+        {
+          "cite": "Merolla et al. A million spiking-neuron integrated circuit… Science, 2014",
+          "zh_title": "百万脉冲神经元集成电路及其可扩展通信网络与接口",
+          "url": "https://doi.org/10.1126/science.1254642",
+          "pdf": "https://www.stratnews.com/docs/synapse_science_final.pdf",
+          "plain": "约百万神经元级数字神经突触芯片，极低功耗演示轰动；但模型偏刚、编程生态长期是短板。",
+          "zh_abstract": "TrueNorth：4096 个神经突触核互联，集成约 100 万可编程脉冲神经元与 2.56 亿可配置突触；可二维拼接扩展。示例在视频多目标检测分类场景下功耗约数十毫瓦量级——芯片宣传数字和整机实测不是同一把尺子。",
+          "takeaway": "2014 年的研究芯片论文，用来看规模和通信，不是本仓库的交付物。"
+        },
+        {
+          "cite": "BrainScaleS / Neurogrid（模拟加速与混合路线，50年梳理）",
+          "zh_title": "模拟/混合大规模实时仿真支脉",
+          "url": "https://apt.cs.manchester.ac.uk/projects/SpiNNaker/",
+          "plain": "欧陆 HBP：BrainScaleS 模拟加速；Neurogrid 混合。与 SpiNNaker 数字多核并列，本专题用一条概括。",
+          "zh_abstract": "不是只有数字神经突触一条路；模拟加速牺牲灵活性换速度/能效。",
+          "takeaway": "数字多核之外，还有模拟加速这条路。"
+        },
+        {
+          "cite": "Tianjic / Akida / NorthPole 等（商用·原型·观察）",
+          "zh_title": "异构融合与边缘商用叙事（开放问题）",
+          "url": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2F%E7%B1%BB%E8%84%91%E8%AE%A1%E7%AE%97_50%E5%B9%B4%E6%88%90%E6%9E%9C%E6%A2%B3%E7%90%86%E4%B8%8E%E5%88%86%E6%9E%90_V0.md&from=neuro",
+          "plain": "50年报告开放问题：真实出货与失败案例、任务级对比可复现性。刷新脚本盯热点，不预锁换栈。",
+          "zh_abstract": "说明：列入 watch；有稳定证据再升格专题。",
+          "takeaway": "观察清单 ≠ 路线承诺。",
+          "pdf": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2F%E7%B1%BB%E8%84%91%E8%AE%A1%E7%AE%97_50%E5%B9%B4%E6%88%90%E6%9E%9C%E6%A2%B3%E7%90%86%E4%B8%8E%E5%88%86%E6%9E%90_V0.md&from=neuro"
+        }
+      ],
+      "bridge": {
+        "prev": "aer",
+        "next": "loihi",
+        "text": "下一专题介绍可编程片上学习的代表性研究平台。"
+      },
+      "narration": "大规模脉冲平台。脑不是一颗超级大核在算所有事，而是许多局部回路同时算，再用稀疏的长距离通路通气。大规模脉冲平台把这个结构做成计算机：很多小核（或芯片）各管一簇细胞，脉冲像邮包在核之间被路由。对应关系是「局部计算 + 稀疏消息」，不是把整个人脑装进一块芯片。"
+    },
+    {
+      "id": "loihi",
+      "title": "Loihi：可编程的数字脉冲芯片",
+      "lead": "Loihi 是英特尔做的研究用数字芯片：很多小核，每个核里用数字电路模拟一批脉冲细胞和连接，并且可以在片上按规则改权重。可编程，指用配套软件把网络映射到这些核上，而不是改晶体管几何。它不能代替忆阻存内计算：Loihi 的权重主要在数字存储器里，算完仍是数字运算；忆阻路线想把乘加直接放在电阻阵列里。它也模拟不了整脑：规模、树突细节、化学调质、发育与身体都差得很远。研究硅片成本高、产量小，不能当成已经交付的「脑芯片」。",
+      "xiaomai": "导读：能做片上学习的数字众核；缺生物细节、缺大规模、也不是忆阻那种存内乘加。",
+      "principle": {
+        "caption": "数字核里的细胞放电并改权重；同时标出做不到什么",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/loihi.mp4",
+        "gif": "/docs/neuromorphic-computing/科普/renders/principle_loihi.gif",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_loihi.mp4"
+      },
+      "papers": [
+        {
+          "cite": "Loihi：带片上学习的神经形态众核处理器（2018）",
+          "zh_title": "数字脉冲核、可配置学习规则与工具链",
+          "url": "https://redwood.berkeley.edu/wp-content/uploads/2021/08/Davies2018.pdf",
+          "pdf": "https://redwood.berkeley.edu/wp-content/uploads/2021/08/Davies2018.pdf",
+          "plain": "研究芯片论文，讲核结构、学习律和相对通用处理器的示例对比。",
+          "zh_abstract": "读能力边界，不要读成已经量产的脑。",
+          "takeaway": "可做实验平台；不是整脑，也不是忆阻存内计算。"
+        }
+      ],
+      "bridge": {
+        "prev": "platforms",
+        "next": "chip_status",
+        "text": "下一专题看整张芯片地图：研究系统、边侧商品芯片和已经在做的应用。"
+      },
+      "sections": [
+        {
+          "title": "它是什么、怎么可编程",
+          "bullets": [
+            "众核数字芯片，核内是脉冲细胞、突触和可配置的学习规则。",
+            "可编程=用工具链把网络图映射到核，配置学习律和连接，不是现场光刻。"
+          ]
+        },
+        {
+          "title": "优点和不足",
+          "bullets": [
+            "优点：能在片上改权重、事件驱动、有公开论文和软件栈，适合算法—芯片联合实验。",
+            "不足：片上存储有限、把大网络塞进去很难、工具链重、不是消费级售价、数字近似代替不了真实膜和树突。",
+            "成本：研究样品，不走消费级货架价；通常经合作或学术渠道获取，产量小。"
+          ]
+        },
+        {
+          "title": "为何不能当成脑，也不能代替忆阻/存内计算",
+          "bullets": [
+            "差什么：细胞种类、树突计算、胶质与代谢、发育可塑性、身体与感觉运动闭环，以及几个数量级的规模。",
+            "和忆阻/存内计算：Loihi 是数字核 + 存储器里的权重；忆阻阵列是想在器件里做乘加。一个不替代另一个。"
+          ]
+        }
+      ],
+      "narration": "Loihi：可编程的数字脉冲芯片。Loihi 是英特尔做的研究用数字芯片：很多小核，每个核里用数字电路模拟一批脉冲细胞和连接，并且可以在片上按规则改权重。可编程，指用配套软件把网络映射到这些核上，而不是改晶体管几何。它不能代替忆阻存内计算：Loihi 的权重主要在数字存储器里，算完仍是数字运算；忆阻路线想把乘加直接放在电阻阵列里。它也模拟不了整脑：规模、树突细节、化学调质、发育与身体都差得很远。研究硅片成本高、产量小，不能当成已经交付的「脑芯片」。它是什么、怎么可编程。众核数字芯片，核内是脉冲细胞、突触和可配置的学习规则。优点和不足。优点：能在片上改权重、事件驱动、有公开论文和软件栈，适合算法-芯片联合实验。为何不能当成脑，也不能代替忆阻/存内计算。差什么：细胞种类、树突计算、胶质与代谢、发育可塑性、身体与感觉运动闭环，以及几个数量级的规模。"
+    },
+    {
+      "id": "chip_status",
+      "title": "类脑芯片 · 研发与应用现状",
+      "lead": "今天的类脑芯片不是一种货。实验室里有能堆到十亿级脉冲细胞的研究系统；货架上有面向边侧、毫瓦到瓦级的事件芯片；还有把事件相机和脉冲核做在同一颗里的视觉模组。已经出现的应用，主要是常开感知、关键词、手势、工业检测这类小任务。训练和运行大模型，仍然是 GPU/NPU。不能把研究系统上的「神经元个数」读成已经替代了显卡。",
+      "xiaomai": "导读：三条线——实验室大系统、边侧可买芯片、传感计算一体。落地的是小任务，不是大模型。",
+      "principle": {
+        "caption": "左起三条线是类脑芯片在做的事；最右大模型仍走 GPU/NPU",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/chip_status.mp4",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_chip_status.mp4"
+      },
+      "network_roles": [
+        {
+          "name": "研究系统",
+          "role": "众核拼柜，验证算法与规模，不零售",
+          "link": "loihi"
+        },
+        {
+          "name": "边侧芯片",
+          "role": "可买或可授权的事件/脉冲加速，面向常开小任务",
+          "link": null
+        },
+        {
+          "name": "传感计算一体",
+          "role": "事件相机与脉冲核做在同一颗，视觉边侧",
+          "link": "event"
+        },
+        {
+          "name": "大模型",
+          "role": "训练和推理仍是 GPU/NPU；不是这类片子的主场",
+          "link": "why_not_gpu"
+        }
+      ],
+      "papers": [
+        {
+          "cite": "Intel. Hala Point large-scale neuromorphic system, 2024",
+          "zh_title": "用 Loihi 2 拼出的大规模研究系统",
+          "url": "https://www.intel.com/content/www/us/en/newsroom/news/intel-builds-worlds-largest-neuromorphic-system.html",
+          "pdf": "https://www.intel.com/content/www/us/en/newsroom/news/intel-builds-worlds-largest-neuromorphic-system.html",
+          "plain": "公开新闻：部署在美国国家实验室的研究样机，约 11.5 亿脉冲细胞、约 2.6 千瓦。作者写明是研究原型，用来试未来算法，不是货架上的替代显卡。",
+          "zh_abstract": "Loihi 2 多芯片系统，面向实时视频/语音等研究负载。规模数字是系统容量，不是已经交付的通用 AI 服务器。",
+          "takeaway": "实验室能把脉冲核堆很大；那是研究系统，不是商品服务器。"
+        },
+        {
+          "cite": "Yao et al. Spike-based dynamic computing with asynchronous sensing-computing neuromorphic chip. Nat Commun, 2024",
+          "zh_title": "Speck：异步传感—计算一体的事件视觉芯片",
+          "url": "https://www.nature.com/articles/s41467-024-47811-6",
+          "pdf": "https://www.nature.com/articles/s41467-024-47811-6.pdf",
+          "plain": "开放阅读。把动态视觉传感器和脉冲核做在同一颗，演示毫瓦级实时视觉。任务是边侧感知，不是大模型。",
+          "zh_abstract": "无输入时接近不耗计算能量；有事件才算。展示的是手势/检测一类闭环，不是通用训练。",
+          "takeaway": "传感计算一体是目前最接近「能看见的应用」的一条。"
+        },
+        {
+          "cite": "Pei et al. Towards artificial general intelligence with hybrid Tianjic chip architecture. Nature, 2019",
+          "zh_title": "天机：同一套众核上跑脉冲网和连续深度网",
+          "url": "https://www.frontiersin.org/articles/10.3389/fnins.2021.615279/full",
+          "pdf": "https://www.frontiersin.org/articles/10.3389/fnins.2021.615279/full",
+          "plain": "天机原文在 Nature，可能需订阅。开放阅读指向后续在同一芯片上实现混合网的 Frontiers 文，并说明 2019 年用天机做过无人自行车等演示。",
+          "zh_abstract": "一条众核既支持脉冲也支持卷积/全连接。演示是实验室整机，不是已经铺开的车规芯片。",
+          "takeaway": "中国路线里「混合范式」是研究重点；演示≠量产。"
+        },
+        {
+          "cite": "Schuman et al. Opportunities for neuromorphic computing algorithms and applications. Nat Comput Sci, 2022",
+          "zh_title": "类脑计算的算法与应用机会（综述）",
+          "url": "https://www.nature.com/articles/s43588-021-00184-y",
+          "pdf": "https://arxiv.org/pdf/1705.06963",
+          "plain": "2022 年综述期刊页可能需订阅。开放阅读指向同一作者 2017 年硬件与网络综述预印本，用来看应用边界：传感、控制、稀疏时序。",
+          "zh_abstract": "应用要和硬件假设对齐：稀疏、常开、低精度。和 GPU 比峰值精度或大模型吞吐，问错了题。",
+          "takeaway": "先问任务是不是边侧稀疏，再问该不该用类脑芯片。"
+        }
+      ],
+      "bridge": {
+        "prev": "loihi",
+        "next": "why_not_gpu",
+        "text": "下一专题说明：相对通用 GPU，类脑芯片改的是赛道，不是把卡做大。"
+      },
+      "sections": [
+        {
+          "title": "先分清三条线",
+          "bullets": [
+            "实验室大系统：英特尔 Loihi 2 拼成的 Hala Point、曼彻斯特 SpiNNaker、海德堡 BrainScaleS、清华天机等。用来跑算法和规模实验，经合作获取，不按消费级零售。",
+            "边侧可买或可授权芯片：BrainChip Akida 等走事件/脉冲加速，公司宣布有生产出货和开发板。面向常开、电池或无风扇设备，不是数据中心训练卡。",
+            "传感计算一体：时识科技（SynSense）Speck，事件相机和脉冲核做在同一颗，给视觉边侧。同一家还有 Xylo（音频/IMU/生物电），不是同一颗芯片。",
+            "三条不要加总成「类脑已经能量产替代 GPU」。混用名词（把 IBM NorthPole 那种数字推理阵列也叫类脑）会把账做乱。"
+          ]
+        },
+        {
+          "title": "研发到了哪",
+          "bullets": [
+            "数字脉冲众核已经能做片上学习、有软件栈（Loihi/Lava）。2024 年公开的 Hala Point：约 11.5 亿脉冲细胞、约 1280 亿突触、满载约 2.6 千瓦，部署在国家实验室。这是研究样机。",
+            "模拟/加速时间尺度：BrainScaleS 把膜动力学做快，服务计算神经科学，不是边缘商品。",
+            "混合范式：天机（2019）同一套核上跑脉冲网和卷积/全连接，演示过无人自行车等实验室整机。",
+            "国内还有达尔文等众核脉冲芯片的论文与样片，同样属于研究/试用，不是已经铺开的通用服务器。",
+            "忆阻/存内计算样片（如前一专题的 Hermes）是另一条器件路，容量大约几百万权重，不在这条「脉冲众核」账上。"
+          ]
+        },
+        {
+          "title": "应用实际在做什么",
+          "bullets": [
+            "已经反复演示、并开始进入模组/开发板的：关键词与音频事件、手势与存在检测、工业异常、安防里的常开低功耗视觉、事件相机闭环。",
+            "Speck 一类论文给出毫瓦级实时视觉；Akida 一类走工业、可穿戴、国防边侧（以厂商公告为准，不是独立出货审计）。",
+            "通信、控制、机器人上的试验：把稀疏时序映射到脉冲核，仍多在实验室或试点。",
+            "共同特征：输入稀疏或「变了才报」、模型小、精度要求低于大模型、功耗预算是毫瓦到数瓦。"
+          ]
+        },
+        {
+          "title": "还没有做成的",
+          "bullets": [
+            "没有替代 GPU/NPU 去做大模型训练或 Flash Attention。那是稠密矩阵乘，走 Cube。",
+            "没有「一块芯片等于一个人脑」。研究系统的细胞数可以到十亿级，人脑是约 860 亿细胞加远更复杂的连接与调质。",
+            "工具链和模型迁移仍是短板：同一张网换芯片往往要重映射、量化、牺牲精度。",
+            "把宣传里的 TOPS/W 或神经元个数直接写成已经交付的产品能力，会假绿。"
+          ]
+        },
+        {
+          "title": "和前面专题怎么对上",
+          "bullets": [
+            "Loihi 专题：一颗可编程数字脉冲芯片怎么工作。本专题把它放回整张地图：旁边还有边侧商品芯片和传感一体。",
+            "大规模脉冲平台：结构动机（多核 + 脉冲路由）。本专题补「谁做成了片子、谁在用」。",
+            "CIM：电阻上的 gemv，主要服务冻住的 Linear/Conv，不绑脉冲，也不是本专题的主线。"
+          ]
+        }
+      ],
+      "example": {
+        "title": "本项目中的例子（不是本专题的原理本身）",
+        "bullets": [
+          "近端仍是 4090 仿真 + Atlas/FPGA 切片。现有铁验不到的（真机能效、片上学习众核、传感一体）在计划里走外购或自研，见 docs/ops/实现路径与资源门禁_V0.md §6。",
+          "外购候选：Akida 边侧；时识科技 Speck（事件视觉）与 Xylo（音频/IMU）；Loihi 研究合作；更大 FPGA。自研：时分 LIF → 更大 FPGA → 专用 RTL；流片另开门。下单要过 4090 标定与加难任务，不把观察写成已有资源。"
+        ]
+      },
+      "narration": "类脑芯片，研发与应用现状。今天的类脑芯片不是一种货。实验室里有能堆到十亿级脉冲细胞的研究系统；货架上有面向边侧的事件芯片；还有把事件相机和脉冲核做在同一颗里的视觉模组。已经出现的应用，主要是常开感知、关键词、手势、工业检测这类小任务。训练和运行大模型，仍然是 GPU 和 NPU。不能把研究系统上的神经元个数，读成已经替代了显卡。先分清三条线。实验室大系统用来跑算法和规模，不按消费级零售。边侧芯片面向常开小任务。传感计算一体给视觉边侧。还没有做成的：替代显卡训练大模型，以及一块芯片等于一个人脑。"
+    },
+    {
+      "id": "why_not_gpu",
+      "title": "为何不是更大 GPU",
+      "lead": "通用显卡很擅长把大矩阵连续算完。但权重和中间结果仍要在存储器和运算器之间来回搬。脉冲、事件这类「大多数时候不响」的活，搬运和调度往往比再加大一张卡更痛。",
+      "xiaomai": "导读：神经形态动机之一是降低无效搬运、契合稀疏事件流。",
+      "principle": {
+        "caption": "原理（连续）：左=GPU/冯诺依曼数据来回搬；右=稀疏脉冲或存内计算的另一本账",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/why_not_gpu.mp4",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_why_not_gpu.mp4"
+      },
+      "papers": [
+        {
+          "cite": "经典叙事 · von Neumann bottleneck / memory wall（综述口径）",
+          "zh_title": "冯诺依曼瓶颈：算与存物理分离导致的搬运墙",
+          "url": "https://zh.wikipedia.org/wiki/%E5%86%AF%C2%B7%E8%AF%BA%E4%BE%9D%E6%9B%BC%E7%BB%93%E6%9E%84",
+          "pdf": "",
+          "plain": "存储和运算分开时，搬运成为主账。开放阅读给中文词条；若期刊打不开，先看本页动画。",
+          "zh_abstract": "只要权重在 DRAM/HBM、运算在核心，矩阵再快也要付总线税。类脑/边缘场景若以稀疏事件或超低功耗为目标，单纯堆 GPU 不等于同构解。",
+          "takeaway": "GPU 不行在「换赛道目标」时：不是算不动，是搬不起、稀疏不对口。"
+        }
+      ],
+      "bridge": {
+        "prev": "chip_status",
+        "next": "hw_stack",
+        "text": "下一专题给出 GPU、FPGA 与 ASIC/器件层的分层取舍。"
+      }
+    },
+    {
+      "id": "hw_stack",
+      "title": "硬件三层 · GPU→FPGA→ASIC",
+      "lead": "常见分层：通用加速器上试算法；可编程逻辑上做异步样机；专用芯片和新型突触器件面向更高能效。一层回答一个阶段的问题，不是互相取消。",
+      "xiaomai": "导读：预研、样机与专用芯片回答不同阶段的问题。",
+      "principle": {
+        "caption": "原理示意：GPU 预研 → FPGA 样机 → ASIC/器件远景的分层角色",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/hw_stack.mp4",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_hw_stack.mp4"
+      },
+      "papers": [],
+      "bridge": {
+        "prev": "why_not_gpu",
+        "next": "cim_memristor",
+        "text": "下一专题介绍忆阻与存内计算（CIM）的研究脉络。"
+      }
+    },
+    {
+      "id": "cim_memristor",
+      "title": "忆阻器与存内计算",
+      "lead": "业界 CIM 样片对外只相当于一个算子：program(W) 把权重焊进阵列，然后反复 gemv(x)→y，即 y=xW。Linear、Conv 都要降成这一次次 gemv；Bias、ReLU、Softmax、LayerNorm、残差加、Flash Attention 都不在阵列上，走旁边的数字单元。不是通用矩阵乘（两张表都能换），更不是脉冲专用。脉冲网若用它，只是把 x 换成 0/1 事件向量，算子还是 gemv。",
+      "xiaomai": "导读：硬件只暴露 program(W) + gemv(x)。Linear/Conv 能降上去；Attention/Softmax/Norm 降不上去。",
+      "principle": {
+        "caption": "左：SIMD+Cube——比特进数字乘法器。右：模拟 CIM——电阻上电压×电导",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/cim_memristor.mp4",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_cim_memristor.mp4"
+      },
+      "network_roles": [
+        {
+          "name": "忆阻器",
+          "role": "两端口器件：电导非易失/可调，类比突触权重",
+          "link": null
+        },
+        {
+          "name": "交叉阵列",
+          "role": "交点存权重；输入电压向量，输出电流≈乘加结果",
+          "link": null
+        },
+        {
+          "name": "CIM",
+          "role": "乘加发生在存储格子的物理量上；不是又一个 Cube",
+          "link": "why_not_gpu"
+        },
+        {
+          "name": "与 SNN",
+          "role": "另一条用法：脉冲当输入。不是 CIM 的必选项，脉冲网也不必用忆阻器",
+          "link": "snn"
+        }
+      ],
+      "papers": [
+        {
+          "cite": "Strukov et al. The missing memristor found. Nature, 2008",
+          "zh_title": "失踪的忆阻器被找到",
+          "url": "https://www.nature.com/articles/nature06932",
+          "pdf": "https://zh.wikipedia.org/wiki/%E5%BF%86%E9%98%BB%E5%99%A8",
+          "plain": "在纳米尺度给出「电阻会记住历史」的器件例证。期刊原文可能需订阅；开放阅读指向中文词条。",
+          "zh_abstract": "Chua（1971）从电路对称性预言第四种基本元件；HP 团队给出可制备的忆阻实例与模型，使「电阻可记忆」进入工程讨论。",
+          "takeaway": "忆阻是器件起点；不等于马上有可用的类脑整机。"
+        },
+        {
+          "cite": "Ielmini & Wong. In-memory computing with resistive switching devices. Nat Electron, 2018",
+          "zh_title": "基于阻变器件的存内计算",
+          "url": "https://www.nature.com/articles/s41928-018-0092-2",
+          "pdf": "https://zh.wikipedia.org/wiki/%E8%BF%91%E5%AD%98%E5%82%A8%E5%99%A8%E8%AE%A1%E7%AE%97",
+          "plain": "综述阻变器件做局部乘加。共享仍要连线；开放阅读指向中文词条。",
+          "zh_abstract": "CIM 的核心主张：别把权重搬进 ALU，让阵列原地做乘加。优点是能效与面积；难点是器件变异、精度、外围电路与生态。",
+          "takeaway": "CIM 回答「为何 GPU 不够」；工程成熟度仍参差。"
+        },
+        {
+          "cite": "Le Gallo et al. A 64-core mixed-signal in-memory compute chip… Nature Electronics, 2023",
+          "zh_title": "64 核相变存储器混合信号芯片：权重就地，激活在核间传",
+          "url": "https://arxiv.org/abs/2212.02872",
+          "pdf": "https://arxiv.org/pdf/2212.02872",
+          "plain": "14 纳米、约 12×12 mm、64 个 256×256 核；一个权重用 4 个相变器件。整片约 400 万权重。作者写明：还要再提权重密度，才谈得上和现有数字方案竞争。",
+          "zh_abstract": "业界样片：权重常驻、激活在核间传。容量是几百万权重，不是整网通用加速器。",
+          "takeaway": "多核有互联；容量和复用都远小于 Cube + 片外存储。"
+        }
+      ],
+      "bridge": {
+        "prev": "hw_stack",
+        "next": "neuron_fci",
+        "text": "下一专题从单细胞功能复杂度提醒模型简化的边界。"
+      },
+      "sections": [
+        {
+          "title": "硬件只暴露一个算子",
+          "bullets": [
+            "能调用的只有两步。装网时：program(W)，把一张权重表写成电阻（慢，不在推理热路径）。推理时：y = gemv(x)，把向量 x 加成电压，阵列做 y = xW，模数转换后得到 y。",
+            "不是 matmul(A, B) 那种两边都能换的通用乘。B 焊死；要换 B 就再 program，一次推理里不会这么干。也不是 Flash Attention 那种三张激活表互乘。",
+            "W 比阵列大，就切成多块，每块一个核（或同一核分时改写）。例如 256×256 的核：1024×1024 的 W 要 16 块，一次 gemv 要拼 16 次部分和（数字加）。"
+          ]
+        },
+        {
+          "title": "各算子怎么降上去",
+          "bullets": [
+            "Linear / Dense / 全连接：y = xW + b。W 走 program；每条样本或每个 token 调一次 gemv(x)；b 和激活（ReLU、GELU）在数字侧。这是最对齐的算子。",
+            "Conv2d：先把输入的一个窗口拉成向量（im2col），卷积核排成 W 的列。每个空间位置调一次 gemv。滑窗换的是 x，不是 W。BN/ReLU/残差加仍在数字侧。Hermes 样片就是这样跑卷积层。",
+            "LSTM 的门：四个线性（i/f/o/g 的 W）各一张表，各自 gemv，再在数字侧做 sigmoid/tanh 和逐点乘。样片做过这种。",
+            "Transformer 里能上阵列的：Q/K/V/O 四个 Linear，以及 FFN 的两层 Linear。降法同第一句。",
+            "降不上去的：Softmax、LayerNorm、残差加、掩码、Embedding 查表、Flash Attention 的 QKᵀ 和 PV（Q、K、V 都是激活，没有可 program 的冻表）。这些必须数字 Cube/向量单元。",
+            "脉冲网：还是 gemv。x 变成 0/1（谁放了电）。不是新算子。数字核也能做，不必忆阻器。"
+          ]
+        },
+        {
+          "title": "一张推理图上怎么调",
+          "bullets": [
+            "装网（一次）：core0.program(W_conv1)；core1.program(W_conv2)；core2.program(W_fc)。",
+            "一张图（反复）：对每个窗口 x = im2col(图)；h = core0.gemv(x)；h = relu(h + b1)；再对下一层窗口 h2 = core1.gemv(im2col(h))；最后 y = core2.gemv(flatten(h2))。",
+            "Transformer 一层：q = coreQ.gemv(x)；k = coreK.gemv(x)；v = coreV.gemv(x)；然后 attn = FlashAttention(q,k,v) 全在数字侧；o = coreO.gemv(attn)；ff = gelu(core1.gemv(o))；y = core2.gemv(ff)。阵列只接到四次（或六次）Linear。",
+            "所以「怎么用」= 编译器把 Linear/Conv 降成 gemv，其余算子根本不调用这块阵列。"
+          ]
+        },
+        {
+          "title": "怎么用：两条线，不要绑死",
+          "bullets": [
+            "忆阻器是器件；CIM 是上面这套 program + gemv 的排法。也可以用相变、阻变、SRAM 做。",
+            "业界样片（Hermes 等）按上面降 ResNet/LSTM，不绑脉冲。",
+            "类脑叙事把同一算子的 x 换成脉冲。脉冲网不依赖这块阵列。",
+            "本项目近端是数字脉冲网 + 昇腾/FPGA，不靠忆阻器才能成立。"
+          ]
+        },
+        {
+          "title": "结论：做成芯片有何意义",
+          "bullets": [
+            "不是替代 Cube，也不是通用电脑。",
+            "有意义的场合只有：表很小、长期不改、要对许多输入反复乘（常开的小识别、传感器边侧）。断电后电阻还在，这是 SRAM Cube 没有的一点。",
+            "没有意义的场合：大模型、要换模型、一层算完乘法器还要借给下一层。算力绑在权重上，面积按模型涨。",
+            "实验室为什么还做：验证器件和那一次模拟乘加，量面积、功耗、精度。公开样片大约几百万权重，作者自己写还要再提密度才谈得上和数字方案比。",
+            "所以：欧姆定律成立；当作下一代 NPU 去铺，不成立。",
+            "另一张表（激活、Q/K/V）照样要从外面搬。Flash Attention 两边都在变，CIM 帮不上；业界是用 Cube/SRAM 切块，不是用电阻阵列。"
+          ]
+        },
+        {
+          "title": "另一张表还是要搬；Flash Attention 怎么办",
+          "bullets": [
+            "矩阵乘 C = A × B，两张表。CIM 只能把其中一张（通常是权重 B）焊在格子里。A 每一行都要从片外或片上缓存送进来，变成电压。左快右慢，或右快左慢，整次乘仍被慢的那边卡住。",
+            "什么时候还划得来：B 很大且长期不改，A 相对小、但要对许多条 A 反复乘同一张 B（一层推理、一批图）。省下的是反复搬 B，不是消灭搬数。",
+            "地址不是随机指针，但是嵌套循环：按块走 A[i,k]、B[k,j]。不同算法切块尺寸不同。Cube 的块大小由编译器按 L0/L1 容量改；CIM 阵列是死的（例如 256×256），对不齐的边、换形状，都要补零或改写。",
+            "数字芯片怎么过这一关（昇腾 Cube / GPU Tensor Core）：B 的一块放进 L0，A 的一块边算边搬（双缓冲），下一块的搬运和这一块的乘加重叠。乘法器不绑死某一张表。换一种切法，只改调度，不改硅。",
+            "Flash Attention：算的是 Q×Kᵀ 再 ×V。Q、K、V 都是激活，每个序列都在变，没有一张焊死的权重。做法是：不要把整张分数矩阵写回大内存；按块把 Q、K、V 放进片上 SRAM，块内做乘加和在线 softmax，只写出这一块的输出。瓶颈是 Q/K/V 的搬运，用切块降低，不是用电阻。",
+            "若把 K 写进 CIM 再拿 Q 去乘：每来一个序列（或每一块 K）都要改写电阻。改写比数字搬一块 SRAM 慢、更费电。业界样片加速的是卷积/全连接那种冻住的权重；注意力仍走数字单元，或干脆不做。"
+          ]
+        },
+        {
+          "title": "算力不能复用，面积是不是扛不住",
+          "bullets": [
+            "是。Cube 的乘法器是无状态的：这一拍算这块表，下一拍换一块表，还是同一批乘法器。面积按你要的吞吐做。",
+            "模拟存内计算若走「权重常驻」：每个权重占一格（IBM 样片上一个权重还要 4 个器件）。格子既是存储也是乘法。换一层除非改写电阻，否则这批乘加不能借给别的层。改写慢、费电、有寿命。",
+            "公开样片：IBM Hermes，14 纳米，约 12×12 mm，64 核，整片约 400 万权重，峰值约 16–63 TOPS。作者自己写：还要再提权重密度，才谈得上和现有数字方案竞争。",
+            "粗账：ResNet-50 约 2500 万参数，整网常驻大约要 6 片这种容量；70 亿参数大约要一千多片，只为把表放下。Cube 加片外存储没有这笔「按模型复制乘法器」的账。",
+            "功耗大头常常不是电阻上那一次乘，而是每列/每行的模数转换。综述里转换电路可占宏面积和能量的大半；算完还要再变成数字，才能送到下一层。",
+            "所以：欧姆定律成立，不等于这种排法能当大模型主力。它只可能落在「一张小表长期常驻、反复乘」的边侧推理。大表、多层、要换模型，请用 Cube。"
+          ]
+        },
+        {
+          "title": "和现在的 SIMD + Cube 差在哪",
+          "bullets": [
+            "数据流可以长得很像：都做切块的矩阵乘，权重尽量留在片上，激活在单元之间传。只讲这一句，不配叫一种新计算。",
+            "Cube（昇腾 AI Core 的矩阵单元一类）：权重是 SRAM 里的比特，DMA 搬进 L0，数字乘法器阵列做乘加。SIMD/向量单元另做逐点运算。高精度、可编程、软件成熟。",
+            "模拟存内计算：权重是电阻，电压×电导=电流，电流在位线上加起来。这一次乘加不经过 Cube 那种数字乘法器阵列。",
+            "所以本质差别不是「会不会整表乘」，而是乘法在数字电路里做，还是在存储格子的物理量上做。名字 CIM 指的是后者。",
+            "数字 SRAM 存内计算夹在中间：乘加做到位线上，比 Cube 更贴存储，但仍是读写比特的数字/混合电路，不是电阻模拟乘。",
+            "SIMD + Cube 仍是今天能交货的主力。CIM 是同一类核（大矩阵乘）的器件赌法，精度和外围转换是它的账。"
+          ]
+        },
+        {
+          "title": "是不是只能本机局部",
+          "bullets": [
+            "不是业界结论。限制的是计算形态（规则的矩阵-向量乘），不是「只能单阵列、单芯片」。",
+            "一块阵列里：权重常驻，一次加电压做整表乘。这叫权重就地，不是整机与世隔绝。",
+            "一张大网要切到许多阵列上；层与层的激活值在片上网格里传。IBM 等演示过数十个阵列。代价是：常驻多少权重，就占多少不能挪作他用的格子。",
+            "随机地址、图、数据库：仍然不是它的活。多阵列并不等于变成通用机。"
+          ]
+        },
+        {
+          "title": "真实世界能干啥、不能干啥",
+          "bullets": [
+            "不能：操作数在随机地址上跳——这是运算器加普通内存的活。",
+            "能：一张几乎不动的大表，乘上一个输入向量。神经网络一层就是这种形态。",
+            "为何有人做：识别、检测里，同一张权重表要对许多张输入反复乘。",
+            "和运算器自带寄存器：寄存器让「当前这几个数」算得很快；存内计算让「整张表 × 这个向量」一次铺开。",
+            "精度要求高、表用得少、地址乱跳：不要用它。"
+          ]
+        },
+        {
+          "title": "忆阻器和存内计算的关系",
+          "bullets": [
+            "忆阻器是器件；存内计算是排法。一个器件可以走两条用法，见上文「怎么用」。",
+            "交叉阵列只是把电阻排成表，用来做乘加（稠密向量或脉冲都行）。",
+            "没有「必须先有脉冲网才叫 CIM」这一条。"
+          ]
+        },
+        {
+          "title": "还需要哪些专用硬件",
+          "bullets": [
+            "感知：事件相机等。",
+            "通信：只传放电地址的路由器。",
+            "计算：模拟神经元、数字脉冲众核、或现场可编程样机，按成熟度选用。"
+          ]
+        }
+      ],
+      "narration": "忆阻器与存内计算。只说权重就地、激活在核间传、整张表一起乘，和现在的 SIMD 加 Cube 听起来是一回事。两边都做切块的矩阵乘。差的不是会不会整表乘，而是乘法发生在哪。Cube 这一路：权重是静态存储器里的比特，搬运单元搬进数字乘法器阵列，再做乘加。SIMD 向量单元另做逐点运算。模拟存内计算：权重是电阻，电压乘电导等于电流，电流在位线上加起来。这一次乘加不经过 Cube 那种数字乘法器。若把整张网做成常驻格子，乘加就绑在权重上，不能像 Cube 那样换一层还用同一批乘法器。公开样片整片大约四百万权重，大模型整网常驻面积扛不住。今天能交货的仍是 SIMD 加 Cube。"
+    },
+    {
+      "id": "neuron_fci",
+      "title": "一个真细胞可以很复杂",
+      "lead": "认数字那张脉冲网里的「细胞」是极简的点：只积分、漏电、到阈值就嘀一声。有研究用很细的生物物理模型表明：单单一个皮层细胞的输入—输出，就可以复杂到接近一个小网络。两件事的关系是对照，不是同一张网：左边提醒「真实细胞远比点模型丰富」；右边是工程上用简化点去认数字。不能把右边堆起来，就说已经得到左边那种细胞。",
+      "xiaomai": "导读：认数字网 ≠ 真实单细胞。这个专题是在提醒简化的代价。",
+      "principle": {
+        "caption": "左：一个带树突的复杂细胞；右：认数字网里一排简化点",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/neuron_fci.mp4",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_neuron_fci.mp4"
+      },
+      "papers": [
+        {
+          "cite": "Aizenbud et al. Dendritic morphology… PNAS（FCI）",
+          "zh_title": "树突形态与突触非线性提升人皮层神经元功能复杂度",
+          "url": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2FPNAS_%E5%8D%95%E7%A5%9E%E7%BB%8F%E5%85%83%E5%8A%9F%E8%83%BD%E5%A4%8D%E6%9D%82%E5%BA%A6FCI_%E7%A0%94%E7%A9%B6%E7%AC%94%E8%AE%B0_20260714.md&from=neuro",
+          "plain": "本仓笔记讲这篇在说什么、不要夸大。期刊原文若打不开，先读笔记。",
+          "zh_abstract": "与点神经元对照：单细胞输入–输出也可很复杂，可启发模块内动力学，并不自动解决通信瓶颈。",
+          "takeaway": "叙事：异构模块 > 盲目堆同构 LIF。",
+          "md": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2FPNAS_%E5%8D%95%E7%A5%9E%E7%BB%8F%E5%85%83%E5%8A%9F%E8%83%BD%E5%A4%8D%E6%9D%82%E5%BA%A6FCI_%E7%A0%94%E7%A9%B6%E7%AC%94%E8%AE%B0_20260714.md&from=neuro",
+          "pdf": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2FPNAS_%E5%8D%95%E7%A5%9E%E7%BB%8F%E5%85%83%E5%8A%9F%E8%83%BD%E5%A4%8D%E6%9D%82%E5%BA%A6FCI_%E7%A0%94%E7%A9%B6%E7%AC%94%E8%AE%B0_20260714.md&from=neuro"
+        }
+      ],
+      "bridge": {
+        "prev": "cim_memristor",
+        "next": "gwt",
+        "text": "下一专题介绍全局工作区（GWT）系统级假说。"
+      },
+      "narration": "一个真细胞可以很复杂。认数字那张脉冲网里的「细胞」是极简的点：只积分、漏电、到阈值就嘀一声。有研究用很细的生物物理模型表明：单单一个皮层细胞的输入-输出，就可以复杂到接近一个小网络。两件事的关系是对照，不是同一张网：左边提醒「真实细胞远比点模型丰富」；右边是工程上用简化点去认数字。不能把右边堆起来，就说已经得到左边那种细胞。"
+    },
+    {
+      "id": "gwt",
+      "title": "GWT · 全局工作区",
+      "lead": "大脑分区之后，还要回答各区怎么通气。全局工作区假说认为：大量专用模块并行；少数内容被选进一个容量很小的「工作区」，再广播给大家，于是能被报告、能被别的模块用到。这是系统层的协作说法，不是解剖上多出来的一叶。",
+      "xiaomai": "导读：结构有分区；全局工作区描述分区如何协作。",
+      "principle": {
+        "caption": "原理（连续）：模块竞争 → 赢家写入 Workspace → 广播回读",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/gwt.mp4",
+        "gif": "/docs/neuromorphic-computing/科普/renders/principle_gwt.gif",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_gwt.mp4"
+      },
+      "papers": [
+        {
+          "cite": "Baars, B. J. A Cognitive Theory of Consciousness. Cambridge UP, 1988",
+          "zh_title": "《意识的认知理论》（全局工作区）",
+          "url": "https://bernardbaars.com/wp-content/uploads/2021/04/Baars_-The-global-brainweb_-An-update-on-global-workspace-theory.pdf",
+          "url_alt": "https://doi.org/10.3389/fpsyg.2021.749868",
+          "plain": "Baars 提出：意识内容对应「全局可接入」的信息——像剧院舞台，被广播到大量无意识专家处理器。",
+          "zh_abstract": "GWT 主张：大量专用模块并行处理；某一内容进入全局工作区后被广泛广播，才成为可报告的「意识」接入。工程隐喻是：小容量共享总线/黑板 + 竞争写入，而不是单一巨型前馈网吞掉一切。",
+          "takeaway": "协作假说：竞争写入 + 小容量广播。",
+          "pdf": "https://bernardbaars.com/wp-content/uploads/2021/04/Baars_-The-global-brainweb_-An-update-on-global-workspace-theory.pdf"
+        },
+        {
+          "cite": "Dehaene, Kerszberg & Changeux. A neuronal model of a global workspace… PNAS, 1998",
+          "zh_title": "努力认知任务中的全局工作区神经元模型",
+          "url": "https://www.pnas.org/doi/full/10.1073/pnas.95.24.14529",
+          "pdf": "https://www.pnas.org/doi/full/10.1073/pnas.95.24.14529",
+          "plain": "把工作区落到可计算的神经元回路（GNW 脉络），强调前额叶长程广播与努力认知。",
+          "zh_abstract": "在 Baars 认知框架上给出神经元级全局工作区模型：专门处理器竞争；获胜表征经长程连接全局点火，支撑努力、报告与跨模块协调——是后来 GNW/神经影像检验的重要起点。",
+          "takeaway": "协作假说：竞争写入 + 小容量广播。"
+        }
+      ],
+      "bridge": {
+        "prev": "neuron_fci",
+        "next": "project",
+        "text": "以上为人脑与类脑的业界脉络。设计考虑、技术讨论与阶段进展见末专题。"
+      }
+    },
+    {
+      "id": "project",
+      "title": "本项目 · 设计考虑、技术讨论与进展",
+      "lead": "前述专题介绍人脑与类脑的公开研究与业界进展。本专题单独说明本项目的设计考虑、技术选型讨论，以及可核对的阶段进展与边界。",
+      "xiaomai": "导读：业界地图在前；本页才是本仓库的取舍、争论点与进度。",
+      "principle": {
+        "caption": "本项目阶段进度示意（完成 / 进行 / 暂停 / 未开工）",
+        "video": "/docs/neuromorphic-computing/科普/renders/vo/project.mp4",
+        "video_silent": "/docs/neuromorphic-computing/科普/renders/principle_project_close.mp4"
+      },
+      "article": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E7%A7%91%E6%99%AE%2F%E5%8F%91%E5%B8%83_%E5%A4%B4%E6%9D%A1_%E4%BB%8E%E4%BA%BA%E8%84%91%E5%88%B0%E7%B1%BB%E8%84%91_%E6%9C%AC%E9%A1%B9%E7%9B%AE%E8%BF%9B%E5%B1%95_V0.md&from=neuro",
+      "sections": [
+        {
+          "title": "设计考虑",
+          "bullets": [
+            "目标：在可验收门禁下，验证「脉冲计算 + 异构部署」是否对选定任务成立，而不是仿真整个人脑或宣称达到生物代谢功耗。",
+            "借鉴范围：动作电位的工程简化（LIF 等）、事件稀疏通信、多模块协作假说（GWT）作为架构愿景；数量级上不追求与 860 亿神经元对齐。",
+            "明确不做（当前）：把外部研究芯片当成已经由本仓库交付；把生物「约 20 W」直接写成芯片指标；在未达性能门禁前宣传「已接近脑能效」。",
+            "近端与远端：近端工程栈为昇腾 Atlas 与 PYNQ/FPGA 路径；忆阻与存内计算（CIM）列为远端观察，不替换近端验证链。"
+          ]
+        },
+        {
+          "title": "陈东并行栈（语言/认知层自学习）",
+          "bullets": [
+            "设计真源：docs/陈东_自学习AG设计_V1.md。目标仍要神经基底；现状是软件 OEDA 已开工、基底未接。",
+            "路径 A：LearnCycle → 7 个活跃日（现 3 天）→ 非套壳咿呀 → 双轨对照。",
+            "路径 B：在 4090 上先做基底接口和小读出（总闸 S5），加宽后再考虑切片上 Atlas。266 LIF 认数字网还不是基底。",
+            "两条互不冒充。照料：推门禁，不代替陈东说话。"
+          ]
+        },
+        {
+          "title": "SNN 模拟：平台、规模、场景",
+          "bullets": [
+            "实现路径：docs/ops/实现路径与资源门禁_V0.md。目标不降级。4090 是扩规模的主床；Atlas/FPGA 验切得动的一片。",
+            "已实现 S0：784→256→10，约 266 LIF、20 万突触、25 步。不是天花板。",
+            "4090：训、加难、加宽、场景回放、陈东基底试验。稠密训练约 10⁴ LIF 量级（须先标定）。Atlas：已证 266，再大靠切片。FPGA：并行整网已墙，时分可拉细胞数、验动力学。",
+            "阶梯 S1 标定 → S2 加难 → S3 加宽 → S4 回放 → S5 基底。现有板切不下：外购（Akida/Speck/Loihi 合作/更大 FPGA）或自研（时分→更大 FPGA→专用 RTL；流片另门），不改目标。",
+            "已验证：MNIST 训与上板功能。未闭环：4.2 性能、S1 标定、外购预研一页纸。"
+          ]
+        },
+        {
+          "title": "技术讨论与选型",
+          "bullets": [
+            "网络与训练：现网以监督训练的脉冲网络为主（MNIST 等基准可复现）；按时序就地改连接，目前是后续候选，还没有开工；和现网监督训练不是同一条线。",
+            "ANN 对照：同任务保留 ANN 基线，用于分离「脉冲机制收益」与「任务本身难度」。",
+            "部署分层：算法与精度先在通用算力侧对齐，再上板做功能与性能两把尺子——功能可用不等于时延/吞吐达标。",
+            "感知：事件相机/编码走独立轨道，与脉冲网输入形态对齐，但不与未完成的性能门禁捆绑夸大。",
+            "系统架构：GWT 先以协议仿真桩占位，深做依赖主链稳定；语言/认知并行探索不等于突触级 STDP。",
+            "争议点：板级网络稳定性曾影响性能验证节奏；可靠性（看门狗、超时、串口）作为横切能力补齐，而不是宣传点。"
+          ]
+        },
+        {
+          "title": "已完成并有据可查",
+          "bullets": [
+            "Phase1：MNIST 脉冲网络，测试集准确率 96.97%",
+            "Phase2：同任务 ANN 基线 98.10%",
+            "Phase3：小样本微调（v0）ANN 96.32% / SNN 89.23%",
+            "Phase4 v0：Atlas 真脉冲网上板与 FPGA 路径概念验证已合入",
+            "Phase5/G2（2026-08-28 · O22重新设计版，已过质量活动跨维度审查）：三种输入编码同台对照，经代码评审揪出 3 处方法学漏洞（训练规模不对等/编码通道不对等/「稀疏度决定精度」对C不成立）后重新设计——新增 A_static_matched（跟B/C同规模从零训练，92.8%，真正公平的Δacc基线）；B_saccade 改为 3 次真实跳动（对齐N-MNIST实际录制的独立视角数，不再凭空多给信息）+ 2 通道 ON/OFF（跟C对齐）+ 重采样铺到 25 步（不产生新真实信息）；结果 B=77.4%（Δ vs 公平基线 -15.4点）、C=90.8%（Δ vs 公平基线 -2.0点）——**这次的差距是在双方信息量对齐前提下测出来的，比此前 v1(86.8%)/v2(91.6%) 两版更可信**：真事件相机的连续高分辨率感知确实比粗糙的3跳位移模拟保留更多可用信息，这个结论现在有扎实的对照支撑，不再是配置漏洞的假象",
+            "配套：GWT 协议仿真桩与科普专题馆"
+          ]
+        },
+        {
+          "title": "进行中与待决",
+          "bullets": [
+            "Phase4.1：板上整网功能可用，验收流程推进中；功能 ≠ 性能",
+            "Phase4.2：性能与延迟验证曾因板级网络中断暂停，恢复后以实测为准",
+            "Phase5：事件感知文档与变更审阅中",
+            "按时序改连接的工程尚未开工",
+            "可靠性横切：看门狗/超时等补强中"
+          ]
+        }
+      ],
+      "design_map": [
+        {
+          "brain": "动作电位 / 膜动力学",
+          "design": "LIF 脉冲网",
+          "ours": "Phase1 已完成（96.97%）"
+        },
+        {
+          "brain": "突触可塑性",
+          "design": "现网用监督训练；按时序改连接尚未开工",
+          "ours": "现网监督；时序规则未开工"
+        },
+        {
+          "brain": "系统协作假说",
+          "design": "GWT 多模块",
+          "ours": "仿真桩已合入；深做依赖主链"
+        },
+        {
+          "brain": "事件式感知",
+          "design": "事件前端 + 编码",
+          "ours": "Phase5 三臂对照已重新设计（O22版）：公平基线92.8%，假扫视77.4%，真事件90.8%——真相机确实信息更丰富"
+        },
+        {
+          "brain": "能效与稀疏",
+          "design": "异构部署 + 同任务实测",
+          "ours": "功能/性能分尺；性能验证曾中断"
+        },
+        {
+          "brain": "存内计算研究",
+          "design": "CIM / 忆阻观察",
+          "ours": "不替换 Atlas/PYNQ 近端栈"
+        },
+        {
+          "brain": "语言与认知学习",
+          "design": "陈东自学习栈（与突触规则不是同一层）",
+          "ours": "回合已积累；稳定生长未过"
+        }
+      ],
+      "progress_table": [
+        {
+          "phase": "Phase1–3",
+          "status": "已完成",
+          "note": "SNN / ANN / 小样本基线"
+        },
+        {
+          "phase": "Phase4 v0",
+          "status": "已完成",
+          "note": "Atlas + FPGA 概念验证"
+        },
+        {
+          "phase": "Phase4.1",
+          "status": "进行中",
+          "note": "功能可用，验收推进"
+        },
+        {
+          "phase": "Phase4.2",
+          "status": "暂停后待续",
+          "note": "性能门禁；板网曾中断"
+        },
+        {
+          "phase": "Phase5",
+          "status": "三臂对照已重新设计出数(O22版，过质量活动审查)",
+          "note": "公平基线92.8% / 假扫视77.4% / 真事件90.8%，真事件相机确实保留更多信息"
+        },
+        {
+          "phase": "GWT",
+          "status": "仿真桩",
+          "note": "深做依赖主链"
+        },
+        {
+          "phase": "Phase8",
+          "status": "未开工",
+          "note": "按时序改连接，尚未开工"
+        },
+        {
+          "phase": "可靠性 / 科普",
+          "status": "并行",
+          "note": "横切"
+        },
+        {
+          "phase": "陈东并行栈",
+          "status": "进行中",
+          "note": "语言/认知自学习；生长稳定性未过关"
+        }
+      ],
+      "vs_brain": {
+        "title": "本专题阅读说明",
+        "rows": [
+          {
+            "level": "前面专题",
+            "what": "人脑与类脑的客观业界叙述"
+          },
+          {
+            "level": "本专题",
+            "what": "本项目设计考虑、技术讨论、进展与边界"
+          },
+          {
+            "level": "对外表述",
+            "what": "禁止改写为「已实现人脑」「已量产类脑芯片」「能效已达 20 W」"
+          }
+        ]
+      },
+      "papers": [
+        {
+          "cite": "本仓 · Phase1 MnistSNN（snnTorch LIF，784→256→10）",
+          "zh_title": "MNIST 脉冲网络：层间 LIF + 脉冲计数分类",
+          "url": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E6%AF%8F%E6%97%A5%E8%AE%A1%E5%88%92.md&from=neuro",
+          "plain": "架构：Linear→LIF→Linear→LIF，多 timestep 前向；pred = 输出脉冲总和 argmax。训练用交叉熵（监督），不是纯 STDP。",
+          "zh_abstract": "本项目说明：科普范例对齐真实代码：`scripts/train_mnist_snn.py` 中 MnistSNN。推理时看网络如何投票；学习规则上 Phase1≠Phase8。",
+          "takeaway": "范例必须区分「推理时整网怎么跑」与「学习时权重怎么改」。",
+          "pdf": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E6%AF%8F%E6%97%A5%E8%AE%A1%E5%88%92.md&from=neuro"
+        },
+        {
+          "cite": "本仓 · Phase2 ANN 基线 vs Phase1 SNN",
+          "zh_title": "同任务对照：ANN 98.10% · SNN 96.97%",
+          "url": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fphase2_snn_vs_ann.md&from=neuro",
+          "plain": "本仓先做原生 SNN 与 ANN 对照，而非只做转换流水线。",
+          "zh_abstract": "本项目说明：精度对照见 phase2 文档；能效/墙钟另见优势验证阶梯。",
+          "takeaway": "对照表比口号重要。",
+          "pdf": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fphase2_snn_vs_ann.md&from=neuro"
+        },
+        {
+          "cite": "本仓 · NEURO-V1 §1–§2（现网 vs Phase8 候选）",
+          "zh_title": "从训练-冻结到推理即学习（候选，未占现网人力）",
+          "url": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FNEURO-V1-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E8%AF%B4%E6%98%8E%E4%B9%A6.md&from=neuro",
+          "md": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FNEURO-V1-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E8%AF%B4%E6%98%8E%E4%B9%A6.md&from=neuro",
+          "plain": "STDP 须配稳态可塑性；弱引导进化是加速器不是第三轨；陈东 OEDA 是语言层，不与突触层箭头合并。",
+          "zh_abstract": "本项目说明：A/B 对照优先 L1 仿真；不得用候选架构改写 Stage B 更差结论。",
+          "takeaway": "科普可以说「两条轨」；验收只认现网门禁绿。",
+          "pdf": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FNEURO-V1-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E8%AF%B4%E6%98%8E%E4%B9%A6.md&from=neuro"
+        },
+        {
+          "cite": "本仓对照 · Phase4 通信瓶颈笔记（诚实）",
+          "zh_title": "现网痛点常是编排/跨板通信，不是「再大一张卡」",
+          "url": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2F%E6%AF%8F%E6%97%A5%E7%83%AD%E7%82%B9_20260711.md&from=neuro",
+          "md": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2F%E6%AF%8F%E6%97%A5%E7%83%AD%E7%82%B9_20260711.md&from=neuro",
+          "plain": "本仓实测曾出现通信占比极高：瓶颈在协议与编排，忆阻新闻也不能自动消掉 WSL↔板端 payload。",
+          "zh_abstract": "本项目说明：科普区分两层：①架构上为何 GPU≠类脑终点；②工程上我们当前该修哪堵墙。",
+          "takeaway": "反对用「更大 GPU」一句打发类脑；也反对用器件新闻跳过现网门禁。",
+          "pdf": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2F%E6%AF%8F%E6%97%A5%E7%83%AD%E7%82%B9_20260711.md&from=neuro"
+        },
+        {
+          "cite": "本仓 · NEURO-V1 架构设计说明书 §3",
+          "zh_title": "GPU / FPGA / 神经形态 ASIC 层级取舍",
+          "url": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FNEURO-V1-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E8%AF%B4%E6%98%8E%E4%B9%A6.md&from=neuro",
+          "md": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FNEURO-V1-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E8%AF%B4%E6%98%8E%E4%B9%A6.md&from=neuro",
+          "plain": "现网：4090 训练；Atlas 服务化推理；PYNQ LIF 推理已上 PL。STDP 学习算子 L1→L3 未走。",
+          "zh_abstract": "本项目说明：架构文档明确：LIF 推理≠学习算子已上板；ASIC 未启动。",
+          "takeaway": "以论文和可运行工具为准，以论文和本仓库可运行结果为准。",
+          "pdf": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FNEURO-V1-%E6%9E%B6%E6%9E%84%E8%AE%BE%E8%AE%A1%E8%AF%B4%E6%98%8E%E4%B9%A6.md&from=neuro"
+        },
+        {
+          "cite": "本仓笔记 · 相变忆阻器 NDS（Science 热点，远景）",
+          "zh_title": "亚 10 ms 相变忆阻器神经动力学系统——怎么读、怎么不神话",
+          "url": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2FScience_%E7%9B%B8%E5%8F%98%E5%BF%86%E9%98%BB%E5%99%A8NDS_%E7%A0%94%E7%A9%B6%E7%AC%94%E8%AE%B0_20260714.md&from=neuro",
+          "md": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2FScience_%E7%9B%B8%E5%8F%98%E5%BF%86%E9%98%BB%E5%99%A8NDS_%E7%A0%94%E7%A9%B6%E7%AC%94%E8%AE%B0_20260714.md&from=neuro",
+          "plain": "近期相变忆阻器 NDS 展示存内动力学加速；对「边缘低能耗」有方向鼓舞，但不改本仓 Phase4 通信瓶颈判断，也无现成对接 snnTorch 的产线。",
+          "zh_abstract": "本项目说明：准确说法看笔记：亚 10 ms PCM-NDS，不是笼统「首款类脑芯片」。PL 纪律：远端观察，近端把门禁跑绿。",
+          "takeaway": "热点进科普馆；路线不跟风换栈。",
+          "pdf": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2FScience_%E7%9B%B8%E5%8F%98%E5%BF%86%E9%98%BB%E5%99%A8NDS_%E7%A0%94%E7%A9%B6%E7%AC%94%E8%AE%B0_20260714.md&from=neuro"
+        },
+        {
+          "cite": "本仓 · GWT_愿景与阶段依赖_V1",
+          "zh_title": "GWT 愿景与阶段依赖（V1）",
+          "url": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FGWT_%E6%84%BF%E6%99%AF%E4%B8%8E%E9%98%B6%E6%AE%B5%E4%BE%9D%E8%B5%96_V1.md&from=neuro",
+          "md": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FGWT_%E6%84%BF%E6%99%AF%E4%B8%8E%E9%98%B6%E6%AE%B5%E4%BE%9D%E8%B5%96_V1.md&from=neuro",
+          "plain": "本项目如何把 GWT 拆成阶段依赖：先功能/感知底座，再工作区协议与 MVP 考卷——禁止跳过门禁神话「已有意识」。",
+          "zh_abstract": "本项目文档：定义 GWT 与 Phase 依赖、MVP 边界与不可宣称项；配套协议/测试方案另见 docs/GWT_*。",
+          "takeaway": "科普讲清隐喻；验收只认盘上门禁与依赖表。",
+          "pdf": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2FGWT_%E6%84%BF%E6%99%AF%E4%B8%8E%E9%98%B6%E6%AE%B5%E4%BE%9D%E8%B5%96_V1.md&from=neuro"
+        },
+        {
+          "cite": "本仓 · GWT novelty gate 设计笔记",
+          "zh_title": "低活动默认抑制 + 高显著性写入（软件借鉴）",
+          "url": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2FGWT_novelty_gate_%E8%AE%BE%E8%AE%A1%E7%AC%94%E8%AE%B0_V0.md&from=neuro",
+          "md": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2FGWT_novelty_gate_%E8%AE%BE%E8%AE%A1%E7%AC%94%E8%AE%B0_V0.md&from=neuro",
+          "plain": "从忆阻/小脑热点抽「门控」软件策略；不引入忆阻硬件 scope。",
+          "zh_abstract": "本项目说明：4090 仿真层可验证；与器件新闻解耦。",
+          "takeaway": "借思想，不借未交付硬件。",
+          "pdf": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2Fresearch%2FGWT_novelty_gate_%E8%AE%BE%E8%AE%A1%E7%AC%94%E8%AE%B0_V0.md&from=neuro"
+        },
+        {
+          "cite": "本项目 · 人脑介绍与类脑工程对照（笔记）",
+          "zh_title": "工程对照笔记（非人脑目录真源）",
+          "url": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E7%A7%91%E6%99%AE%2F%E4%BA%BA%E8%84%91%E4%B8%8E%E7%B1%BB%E8%84%91%E8%AE%BE%E8%AE%A1%E5%AF%B9%E7%85%A7_V0.md&from=neuro",
+          "md": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E7%A7%91%E6%99%AE%2F%E4%BA%BA%E8%84%91%E4%B8%8E%E7%B1%BB%E8%84%91%E8%AE%BE%E8%AE%A1%E5%AF%B9%E7%85%A7_V0.md&from=neuro",
+          "plain": "说明本项目如何对照公开研究做工程取舍；人脑章节本身以教材/综述为准。",
+          "zh_abstract": "对照表是项目设计讨论材料，不替代神经科学教材结构。",
+          "takeaway": "设计讨论放在本专题，不写进人脑/类脑业界章。",
+          "pdf": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E7%A7%91%E6%99%AE%2F%E4%BA%BA%E8%84%91%E4%B8%8E%E7%B1%BB%E8%84%91%E8%AE%BE%E8%AE%A1%E5%AF%B9%E7%85%A7_V0.md&from=neuro"
+        },
+        {
+          "cite": "发布成稿 · 从人脑到类脑与本项目进展",
+          "zh_title": "对外长文（含表述纪律）",
+          "url": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E7%A7%91%E6%99%AE%2F%E5%8F%91%E5%B8%83_%E5%A4%B4%E6%9D%A1_%E4%BB%8E%E4%BA%BA%E8%84%91%E5%88%B0%E7%B1%BB%E8%84%91_%E6%9C%AC%E9%A1%B9%E7%9B%AE%E8%BF%9B%E5%B1%95_V0.md&from=neuro",
+          "md": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E7%A7%91%E6%99%AE%2F%E5%8F%91%E5%B8%83_%E5%A4%B4%E6%9D%A1_%E4%BB%8E%E4%BA%BA%E8%84%91%E5%88%B0%E7%B1%BB%E8%84%91_%E6%9C%AC%E9%A1%B9%E7%9B%AE%E8%BF%9B%E5%B1%95_V0.md&from=neuro",
+          "plain": "对外叙事：前半业界，后半本项目。",
+          "zh_abstract": "禁止改写为已实现人脑或能效已达 20W。",
+          "takeaway": "表述纪律见文内备忘。",
+          "pdf": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E7%A7%91%E6%99%AE%2F%E5%8F%91%E5%B8%83_%E5%A4%B4%E6%9D%A1_%E4%BB%8E%E4%BA%BA%E8%84%91%E5%88%B0%E7%B1%BB%E8%84%91_%E6%9C%AC%E9%A1%B9%E7%9B%AE%E8%BF%9B%E5%B1%95_V0.md&from=neuro"
+        }
+      ],
+      "bridge": {
+        "prev": "gwt",
+        "next": null,
+        "text": "专题馆结构：业界脉络（人脑→类脑）+ 本项目专章。完整对外长文见发布成稿。"
+      },
+      "narration": "本项目 ， 设计考虑、技术讨论与进展。前述专题介绍人脑与类脑的公开研究与业界进展。本专题单独说明本项目的设计考虑、技术选型讨论，以及可核对的阶段进展与边界。设计考虑。目标：在可验收门禁下，验证「脉冲计算 + 异构部署」是否对选定任务成立，而不是仿真整个人脑或宣称达到生物代谢功耗。陈东并行栈（语言/认知层自学习）。与脉冲突触学习不是同一层：陈东探索的是语言与认知层的自我演进，不把「突触时序规则」和「语言自学习」画成同一支箭头。技术讨论与选型。网络与训练：现网以监督训练的脉冲网络为主（MNIST 等基准可复现）；按时序就地改连接，目前是后续候选，还没有开工；和现网监督训练不是同一条线。已完成并有据可查。Phase1：MNIST 脉冲网络，测试集准确率 96.97%。进行中与待决。Phase4.1：板上整网功能可用，验收流程推进中；功能 不等于 性能。"
+    },
+    {
+      "id": "study_plan",
+      "title": "学习地图",
+      "lead": "16 周阅读顺序。教材链接和四次闭卷自测都在本页：上方条目里有地址，下方「相关文献」可点开。",
+      "xiaomai": "导读：目标只有一句，方案有好几条；先把词学会，再学会问「改哪层、旧知识怎么留」。",
+      "article": "/dashboard/md-viewer.html?src=%2Fdocs%2Fneuromorphic-computing%2F%E7%A7%91%E6%99%AE%2F%E7%B1%BB%E8%84%91%E7%A0%94%E7%A9%B6_%E5%AD%A6%E4%B9%A0%E5%9C%B0%E5%9B%BE%E4%B8%8E%E8%AE%A1%E5%88%92_V0.md&from=neuro",
+      "sections": [
+        {
+          "title": "已有基础，少花时间",
+          "bullets": [
+            "线性代数、概率、信号与系统是硕士底子，生疏了按章回看即可。",
+            "软件架构、对照实验、Python 是日常工作，够用。",
+            "不安排模拟集成电路、芯片流片、第二门编程语言。"
+          ]
+        },
+        {
+          "title": "数学和物理具体要哪些",
+          "bullets": [
+            "矩阵乘法、转置、外积：权重是矩阵，一次改权常是外积，约 3 小时",
+            "偏导数与链式法则：多元函数对一个标量求偏导，加复合链式，约 3 小时",
+            "概率三件：概率向量、softmax、cross-entropy，约 2 小时",
+            "一阶常微分方程的离散一步：v ← β·v + (1−β)·输入，约 2 小时",
+            "膜当成一节 RC：电容积电流，漏电阻把电压往静息拉，约 1 小时",
+            "阈值与全或无：电压过阈值发一个脉冲，然后复位，约 1 小时",
+            "离子通道只到一句：门开合改变膜电压，不推 Hodgkin–Huxley",
+            "能量只到一句：不放电就不走那条通信"
+          ]
+        },
+        {
+          "title": "要补的五门",
+          "bullets": [
+            "脉冲与膜：积分发放（LIF），信息放在时间里。",
+            "突触可塑性：赫布、STDP、三因子学习、资格迹。",
+            "学分分配：反向传播、随时间反传、替代梯度、在线一步反传，是一个方案族。",
+            "遗忘：灾难性遗忘；回放与弹性权重巩固是工程保险，不是唯一正解。",
+            "脉冲网接进软件：编码、小网络；普通网转脉冲网只是部署，不是学习本身。"
+          ]
+        },
+        {
+          "title": "材料从哪拿",
+          "bullets": [
+            "教材：Neuronal Dynamics https://neuronaldynamics.epfl.ch/",
+            "反传：Deep Learning 第 6 章 https://www.deeplearningbook.org/contents/mlp.html",
+            "直觉：3Blue1Brown https://www.3blue1brown.com/topics/neural-networks",
+            "核对：PyTorch 张量与自动求导 https://pytorch.org/tutorials/beginner/basics/intro.html",
+            "动手：snnTorch https://snntorch.readthedocs.io/",
+            "论文摘要：Bi & Poo https://www.jneurosci.org/content/18/24/10464 ；Neftci 等 https://arxiv.org/abs/1901.09948 ；e-prop https://arxiv.org/abs/2001.04429 ；EWC https://arxiv.org/abs/1612.00796",
+            "可选：fast.ai https://course.fast.ai/ 。时间不够就跳过。"
+          ]
+        },
+        {
+          "title": "16 周节奏",
+          "bullets": [
+            "每周约 5 小时；第 1 周只走科普站，把词对上。",
+            "第 2–9 周补神经元动力学、反传、学分分配与遗忘。",
+            "第 10–12 周用 snnTorch 跑通一个小脉冲网，停在软件里。",
+            "第 13–16 周回设计稿，每周只追一个方案族。"
+          ]
+        },
+        {
+          "title": "考试",
+          "bullets": [
+            "考一：第 1 周后，30 分钟闭卷五短题，对四题过；反传答成禁令算不过。",
+            "考二：第 5 周后，45 分钟，手算一层梯度得 4 并与自动求导同号。",
+            "考三：第 9 周后，40 分钟闭卷，四个方案族各答两句，两条口径不写反。",
+            "考四：第 16 周后，60 分钟闭卷重答考三，过线同考三。"
+          ]
+        },
+        {
+          "title": "读完的标志",
+          "bullets": [
+            "能说清四个方案族各自改哪一层、旧知识怎么留。",
+            "「能独立写网络」「能上板」不是这份计划的目标。"
+          ]
+        }
+      ],
+      "bridge": {
+        "prev": "project",
+        "next": null,
+        "text": "读完专题馆后，按这张地图回头补课。"
+      },
+      "papers": [
+        {
+          "cite": "Gerstner 等, Neuronal Dynamics（免费在线教材）",
+          "zh_title": "脉冲、泄漏积分发放、可塑性概述",
+          "url": "https://neuronaldynamics.epfl.ch/",
+          "pdf": "https://neuronaldynamics.epfl.ch/",
+          "plain": "第 1 章脉冲；第 1.3 节与第 3 章泄漏积分发放；可塑性只读 Part III 开头。不通读全书。",
+          "takeaway": "主线教材。用来读懂发放、膜电位、这一拍。"
+        },
+        {
+          "cite": "Goodfellow、Bengio、Courville, Deep Learning 第 6 章",
+          "zh_title": "多层感知机与反向传播",
+          "url": "https://www.deeplearningbook.org/contents/mlp.html",
+          "pdf": "https://www.deeplearningbook.org/contents/mlp.html",
+          "plain": "只读第 6 章。用来把手算一层反传补上。",
+          "takeaway": "反传是方案之一，用这一章把链式法则算清楚。"
+        },
+        {
+          "cite": "3Blue1Brown 神经网络系列",
+          "zh_title": "反传的几何直觉（英文，可开中文字幕）",
+          "url": "https://www.3blue1brown.com/topics/neural-networks",
+          "pdf": "https://www.3blue1brown.com/topics/neural-networks",
+          "plain": "全系列约 2 小时。不要求先补英语。",
+          "takeaway": "配第 6 章看，不单独当教材。"
+        },
+        {
+          "cite": "PyTorch 入门：张量与自动求导",
+          "zh_title": "只读这两节",
+          "url": "https://pytorch.org/tutorials/beginner/basics/intro.html",
+          "pdf": "https://pytorch.org/tutorials/beginner/basics/intro.html",
+          "plain": "用来核对亲手算的一层梯度。后面的教程不读。",
+          "takeaway": "工具核对，不是主课。"
+        },
+        {
+          "cite": "snnTorch 文档",
+          "zh_title": "入门教程：软件里的小脉冲网",
+          "url": "https://snntorch.readthedocs.io/",
+          "pdf": "https://snntorch.readthedocs.io/",
+          "plain": "第 10–12 周跑通一个小的积分发放网络。停在软件里。",
+          "takeaway": "动手材料。不上板。"
+        },
+        {
+          "cite": "Bi & Poo, 1998, Journal of Neuroscience",
+          "zh_title": "STDP 经典实验，读摘要",
+          "url": "https://www.jneurosci.org/content/18/24/10464",
+          "pdf": "https://www.jneurosci.org/content/18/24/10464",
+          "plain": "突触前略早于突触后则倾向增强，反过来倾向减弱。",
+          "takeaway": "局部规则的实验出处。不是本项目已经采用的训练方法。"
+        },
+        {
+          "cite": "Neftci、Mostafa、Zenke, 2019, Surrogate Gradient Learning",
+          "zh_title": "脉冲网替代梯度综述",
+          "url": "https://arxiv.org/abs/1901.09948",
+          "pdf": "https://arxiv.org/pdf/1901.09948",
+          "plain": "读摘要和算法框。脉冲那一步不可导，用光滑近似让反传穿过去。",
+          "takeaway": "替代梯度是方案，不是禁令。"
+        },
+        {
+          "cite": "Bellec 等, 2020, e-prop 预印本",
+          "zh_title": "三因子在线学习的一篇代表论文",
+          "url": "https://arxiv.org/abs/2001.04429",
+          "pdf": "https://arxiv.org/pdf/2001.04429",
+          "plain": "只读摘要和算法框。资格迹乘全局调制，可以每一拍改权。",
+          "takeaway": "文献里的方法，不是本项目已经实现的方法。"
+        },
+        {
+          "cite": "Kirkpatrick 等, 2017, Overcoming catastrophic forgetting",
+          "zh_title": "弹性权重巩固，读摘要",
+          "url": "https://arxiv.org/abs/1612.00796",
+          "pdf": "https://arxiv.org/pdf/1612.00796",
+          "plain": "对旧任务重要的权重，改动要付额外代价。",
+          "takeaway": "工程保险，不是类脑主路，也不是整网反传自带的防遗忘。"
+        },
+        {
+          "cite": "fast.ai 实用深度学习（可选）",
+          "zh_title": "时间不够就跳过",
+          "url": "https://course.fast.ai/",
+          "pdf": "https://course.fast.ai/",
+          "plain": "不进主线，不影响四次考试。",
+          "takeaway": "可选。主线不靠它。"
+        }
+      ]
+    }
+  ],
+  "ordering_note": {
+    "history_spine": "编年节点；细节见 coverage.json",
+    "topics_nav": "导览：人脑（业界）→ 类脑技术（业界）→ 本项目（设计考虑/技术讨论/进展）→ 学习地图",
+    "content_policy": "人脑与类脑专题不写本项目选型与门禁；项目内容集中在 project 专题",
+    "brain_specs": "人脑系统专题必含规格：结构/规模/连接/机制/能耗；呈现方式对齐公开研究，不禁维度组织"
+  },
+  "coverage": "/docs/neuromorphic-computing/科普/neuro-kepu-coverage.json",
+  "refresh_hint": "定期：.venv/bin/python scripts/科普_热点刷新.py （摘要写入 docs/科普/refresh/）",
+  "watchlist": [
+    {
+      "title": "A Compute and Communication Runtime Model for Loihi 2 (arXiv:2601.10035)",
+      "url": "https://arxiv.org/pdf/2601.10035",
+      "query": "Loihi2 runtime model 2026",
+      "added": "2026-08-12T17:05+0800"
+    },
+    {
+      "title": "Loihi 2 topic overview (Emergent Mind)",
+      "url": "https://www.emergentmind.com/topics/intel-s-loihi-2-neuromorphic-chip",
+      "query": "Loihi 2",
+      "added": "2026-08-12T17:05+0800"
+    },
+    {
+      "title": "Science Advances: 单 VC-MTJ 器件纳秒磁动力学集成神经元+树突（SNN 器件级）",
+      "url": "https://www.science.org/doi/10.1126/sciadv.aej3160",
+      "query": "VC-MTJ neuron dendrite SNN device",
+      "added": "2026-12-10T10:45+0800"
+    },
+    {
+      "title": "arXiv:2612.13175 Feedback Control Optimizer：SNN 离线预训练→原位适应",
+      "url": "https://export.arxiv.org/abs/2612.13175",
+      "query": "SNN in-situ adaptation feedback control",
+      "added": "2026-12-10T10:45+0800"
+    },
+    {
+      "title": "arXiv:2612.08612 LIME：LIF 压缩+微架构，SNN chiplet 部署",
+      "url": "https://export.arxiv.org/abs/2612.08612",
+      "query": "SNN chiplet compression LIF",
+      "added": "2026-12-10T10:45+0800"
+    },
+    {
+      "title": "arXiv:2612.14881 Federated Learning with Locally Learned Spiking Neural Networks",
+      "url": "https://export.arxiv.org/abs/2612.14881",
+      "query": "federated learning locally learned SNN",
+      "added": "2026-12-11T03:05+0800"
+    },
+    {
+      "title": "arXiv:2612.14713 Unleashing SNNs for Object Detection with Time-Modulated Neuron and Dual-Stream Spiking Attention",
+      "url": "https://export.arxiv.org/abs/2612.14713",
+      "query": "SNN object detection time-modulated neuron spiking attention",
+      "added": "2026-12-12T03:05+0800"
+    },
+    {
+      "title": "Nature Nanotechnology（马普哈勒团队）：VO₂ Mott 神经元尖峰直写自旋电子存算一体内核",
+      "url": "https://hub.baai.ac.cn/view/60315",
+      "query": "VO2 Mott neuron spiking spintronic compute-in-memory Nature Nanotechnology",
+      "added": "2026-12-13T03:05+0800"
+    },
+    {
+      "title": "arXiv:2611.34381 Decoupling the clocks of learning and computing in spiking neural networks",
+      "url": "https://arxiv.org/html/2611.34381",
+      "query": "SNN decoupling clocks learning computing asynchronous",
+      "added": "2026-12-13T03:05+0800"
+    },
+    {
+      "title": "OpenMENA：开源忆阻器接口与计算板（类脑边缘 AI）",
+      "url": "https://ieeexplore.ieee.org/document/11761792",
+      "query": "OpenMENA memristor board neuromorphic edge",
+      "added": "2026-12-14T03:26+08:00"
+    },
+    {
+      "title": "中科院微电子所：面向 SNN 的流水线存内计算架构",
+      "url": "http://english.ime.cas.cn/ns/es/202601/t20260105_1145168.html",
+      "query": "pipelined in-memory computing spiking neural network IME",
+      "added": "2026-12-14T03:26+08:00"
+    },
+    {
+      "title": "时识科技完成数亿元 C 轮融资（山东国惠基金等参投）",
+      "url": "https://api3.cls.cn/share/article/2556183",
+      "query": "时识科技 C轮 类脑",
+      "added": "2026-12-14T03:26+08:00"
+    },
+    {
+      "title": "GLSVLSI 2026：SpiKint 原生全整数 SNN 训练 CIM 加速器",
+      "url": "https://dl.acm.org/doi/full/10.1145/3787109.3815248",
+      "query": "SpiKint full-integer SNN training CIM accelerator",
+      "added": "2026-12-15T03:11:05+08:00"
+    },
+    {
+      "title": "Nature Communications：忆阻器交叉阵列超线性容量联想记忆的硬件自适应学习",
+      "url": "https://www.nature.com/articles/s41467-026-69958-0",
+      "query": "memristor crossbar associative memory hardware-adaptive learning",
+      "added": "2026-12-15T03:11:05+08:00"
+    },
+    {
+      "title": "IEEE：类脑与 GPU 架构高性能边缘计算量化评估",
+      "url": "https://ieeexplore.ieee.org/document/11802154",
+      "query": "neuromorphic GPU edge computing quantitative evaluation",
+      "added": "2026-12-15T03:11:05+08:00"
+    },
+    {
+      "title": "ACS：类脑触觉感知与闭环 HMI",
+      "url": "https://pubs.acs.org/aaembp/article-abstract/doi/10.1021/acsaelm.6c01488",
+      "query": "neuromorphic tactile sensing closed-loop HMI",
+      "added": "2026-12-15T03:11:05+08:00"
+    },
+    {
+      "title": "铁电神经元：类脑 AI 芯片紧凑路线",
+      "url": "https://www.eurekalert.org/news-releases/1154409",
+      "query": "ferroelectric neurons brain-like AI chips",
+      "added": "2026-12-16T03:06:00+08:00"
+    },
+    {
+      "title": "AI 获得小脑（cerebellum-inspired）",
+      "url": "https://www.eurekalert.org/news-releases/1135706",
+      "query": "cerebellum-inspired AI architecture",
+      "added": "2026-12-16T03:06:00+08:00"
+    },
+    {
+      "title": "离体培养皿神经元计算机器",
+      "url": "https://www.science.org/content/article/neurons-dish-are-newest-computing-machines",
+      "query": "dish-grown neurons computing wetware",
+      "added": "2026-12-16T03:06:00+08:00"
+    },
+    {
+      "title": "CNR 化学人工突触含遗忘特性",
+      "url": "https://www.cnr.it/en/press-release/14765",
+      "query": "artificial synapses forgetting chemistry CNR",
+      "added": "2026-12-16T03:06:00+08:00"
+    },
+    {
+      "title": "毫秒级神经动力学芯片（国内团队报道）",
+      "url": "http://mp.weixin.qq.com/s?__biz=MzA3NTE5MzIzMg==&mid=2654386109&idx=2&sn=af555482dc419ffd91ddaff896778bf4",
+      "query": "毫秒级 神经动力学 芯片",
+      "added": "2026-12-16T03:06:00+08:00"
+    },
+    {
+      "title": "综述：类脑神经技术×BCI 融合（npj）",
+      "url": "https://www.nature.com/articles/s44385-026-00074-w",
+      "query": "neuromorphic neurotechnologies brain-computer interfaces review",
+      "added": "2026-12-16T03:06:00+08:00"
+    },
+    {
+      "title": "综述：LLM 时代的类脑工程（IOP）",
+      "url": "https://iopscience.iop.org/article/10.1088/2634-4389/ae5088/meta",
+      "query": "neuromorphic engineering age of LLMs review",
+      "added": "2026-12-16T03:06:00+08:00"
+    },
+    {
+      "title": "VC-MTJ 单器件神经元+树突（Sci Adv）",
+      "url": "https://www.science.org/doi/full/10.1126/sciadv.aej3160",
+      "query": "VC-MTJ neuron dendrite spiking neural network",
+      "added": "2026-12-17T03:12:00+08:00"
+    },
+    {
+      "title": "全内存光子计算（Nature Sensors）",
+      "url": "https://www.nature.com/articles/s44460-026-00123-2",
+      "query": "fully in-memory photonic computing",
+      "added": "2026-12-17T03:12:00+08:00"
+    },
+    {
+      "title": "时识科技 C 轮融资（类脑感算+BCI）",
+      "url": "https://www.iotworld.com.cn/html/News/202612/260af5158fe81a48.shtml",
+      "query": "时识科技 融资 类脑 脑机接口",
+      "added": "2026-12-17T03:12:00+08:00"
+    },
+    {
+      "title": "Loihi 2 脉冲神经谐振器雷达检测",
+      "url": "https://iopscience.iop.org/article/10.1088/2634-4386/ae629d",
+      "query": "Loihi 2 spiking neural resonator radar",
+      "added": "2026-12-17T03:12:00+08:00"
+    },
+    {
+      "title": "忆阻器类脑芯片 HCI",
+      "url": "https://www.sciencedirect.com/science/article/abs/pii/S2588842026002361",
+      "query": "memristor brain-like chip human-computer interaction",
+      "added": "2026-12-17T03:12:00+08:00"
+    },
+    {
+      "title": "Spike-ECG 可穿戴片上学习类脑系统",
+      "url": "https://ieeexplore.ieee.org/document/11848675",
+      "query": "Spike-ECG neuromorphic on-chip learning wearable ECG",
+      "added": "2026-12-18T03:05:00+08:00"
+    },
+    {
+      "title": "混合稠密-稀疏 SNN 柔性边缘加速器",
+      "url": "https://ieeexplore.ieee.org/document/11849002",
+      "query": "flexible edge accelerator mixed dense-sparse SNN",
+      "added": "2026-12-18T03:05:00+08:00"
+    },
+    {
+      "title": "于利希 STR 短期记忆保持器件",
+      "url": "https://www.fz-juelich.de/en/news/archive/press-release/2026/memory-with-short-term-retention-for-efficient-ai",
+      "query": "short-term retention memory efficient AI Julich",
+      "added": "2026-12-18T03:05:00+08:00"
+    },
+    {
+      "title": "类脑端侧 LLM 推理三层集成缺口",
+      "url": "https://zenodo.org/records/19854579",
+      "query": "neuromorphic on-device LLM inference integration gap",
+      "added": "2026-12-18T03:05:00+08:00"
+    },
+    {
+      "title": "上海「全脑读写」脑机接口新路线",
+      "url": "https://m.jfdaily.com/staticsg/res/html/journal/detail.html?code=jfrb&date=2026-12-05&id=549415&page=01",
+      "query": "全脑读写 脑机接口 首证",
+      "added": "2026-12-18T03:05:00+08:00"
+    }
+  ],
+  "publish": {
+    "toutiao_draft": "/docs/neuromorphic-computing/科普/发布_头条_从人脑到类脑_本项目进展_V0.md",
+    "note": "发头条用成稿；专题馆是配套可视化。禁止夸大为人脑已实现。"
+  }
+}
