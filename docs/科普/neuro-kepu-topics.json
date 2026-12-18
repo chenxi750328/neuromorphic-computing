@@ -2,7 +2,7 @@
   "schema": "neuro-kepu-topics-v1",
   "title": "类脑网络 · 科普专题馆",
   "owner": "陈正共",
-  "updated": "2026-12-18T03:05:00+08:00",
+  "updated": "2026-12-19T03:06:00+08:00",
   "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
   "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
   "cast": {
@@ -1961,6 +1961,36 @@
       "url": "https://m.jfdaily.com/staticsg/res/html/journal/detail.html?code=jfrb&date=2026-12-05&id=549415&page=01",
       "query": "全脑读写 脑机接口 首证",
       "added": "2026-12-18T03:05:00+08:00"
+    },
+    {
+      "title": "SpikeWAM 脉冲世界-动作模型",
+      "url": "https://arxiv.org/abs/2612.09558",
+      "query": "SpikeWAM spike-based world action model",
+      "added": "2026-12-19T03:06:00+08:00"
+    },
+    {
+      "title": "石墨烯忆阻器 2nm GAA 浮点存内 GeMM（LLM）",
+      "url": "https://ieeexplore.ieee.org/document/11781826",
+      "query": "graphene interfacial memristor 2nm GAA in-memory computing LLM",
+      "added": "2026-12-19T03:06:00+08:00"
+    },
+    {
+      "title": "模拟忆阻器交叉阵列高维存内计算",
+      "url": "https://www.nature.com/articles/s41467-026-76067-5",
+      "query": "hyperdimensional in-memory computing memristive crossbar",
+      "added": "2026-12-19T03:06:00+08:00"
+    },
+    {
+      "title": "SNN AoA 估计器跨类脑硬件评测",
+      "url": "https://ieeexplore.ieee.org/document/11813443",
+      "query": "SNN AoA estimator neuromorphic hardware evaluation",
+      "added": "2026-12-19T03:06:00+08:00"
+    },
+    {
+      "title": "PNAS 类脑计算与 AI 能耗",
+      "url": "https://www.pnas.org/doi/full/10.1073/pnas.2528654122",
+      "query": "neuromorphic computing reduce AI energy cost PNAS",
+      "added": "2026-12-19T03:06:00+08:00"
     }
   ],
   "publish": {
