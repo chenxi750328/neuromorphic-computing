@@ -2,7 +2,7 @@
   "schema": "neuro-kepu-topics-v1",
   "title": "类脑网络 · 科普专题馆",
   "owner": "陈正共",
-  "updated": "2026-12-19T03:06:00+08:00",
+  "updated": "2026-12-20T03:38:00+08:00",
   "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
   "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
   "cast": {
@@ -1991,6 +1991,36 @@
       "url": "https://www.pnas.org/doi/full/10.1073/pnas.2528654122",
       "query": "neuromorphic computing reduce AI energy cost PNAS",
       "added": "2026-12-19T03:06:00+08:00"
+    },
+    {
+      "title": "MRAM 基 SNN 存内计算宏（分层可塑性）",
+      "url": "https://ieeexplore.ieee.org/document/11839039",
+      "query": "MRAM SNN compute-in-memory hierarchical plasticity",
+      "added": "2026-12-20T03:38:00+08:00"
+    },
+    {
+      "title": "垂直共集成铁电忆阻器异质动力学",
+      "url": "https://pubs.acs.org/nalefd/article-abstract/doi/10.1021/acs.nanolett.6c04419/5493786",
+      "query": "vertical cointegrated ferroelectric memristor heterogeneous dynamics",
+      "added": "2026-12-20T03:38:00+08:00"
+    },
+    {
+      "title": "Mottronix×CEA-Leti 1-Mbit Mott-RAM 合作",
+      "url": "https://www.cea.fr/cea-tech/leti/english/Pages/What%27s-On/Press%20release/PR-Mottronix-ENG.aspx",
+      "query": "Mottronix CEA-Leti Mott-RAM 1Mbit",
+      "added": "2026-12-20T03:38:00+08:00"
+    },
+    {
+      "title": "Nature Electronics：Memristors march on",
+      "url": "https://www.nature.com/articles/s41928-026-01587-3",
+      "query": "memristors march on Nature Electronics",
+      "added": "2026-12-20T03:38:00+08:00"
+    },
+    {
+      "title": "CEA-Leti 可编程超低功耗光子 AI 电路",
+      "url": "https://www.cea.fr/cea-tech/leti/english/Pages/What%27s-On/News/Nature-Photonics-ENG.aspx",
+      "query": "programmable ultra-low-power photonic circuits AI CEA-Leti",
+      "added": "2026-12-20T03:38:00+08:00"
     }
   ],
   "publish": {
