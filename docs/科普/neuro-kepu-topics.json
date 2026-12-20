@@ -2,7 +2,7 @@
   "schema": "neuro-kepu-topics-v1",
   "title": "类脑网络 · 科普专题馆",
   "owner": "陈正共",
-  "updated": "2026-12-20T03:38:00+08:00",
+  "updated": "2026-12-21T03:08:00+08:00",
   "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
   "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
   "cast": {
@@ -2021,6 +2021,24 @@
       "url": "https://www.cea.fr/cea-tech/leti/english/Pages/What%27s-On/News/Nature-Photonics-ENG.aspx",
       "query": "programmable ultra-low-power photonic circuits AI CEA-Leti",
       "added": "2026-12-20T03:38:00+08:00"
+    },
+    {
+      "title": "双记忆通路类脑网络算法-硬件协同设计",
+      "url": "https://www.nature.com/articles/s42256-026-01255-3",
+      "query": "neuromorphic dual memory pathways algorithm hardware co-design",
+      "added": "2026-12-21T03:08:00+08:00"
+    },
+    {
+      "title": "张旭：类脑智能产业化提速五年可期",
+      "url": "https://www.cast.org.cn/xw/BWTJ/art/2026/art_37ac281a5b274fafb1dd985855adfa7a.html",
+      "query": "张旭 类脑智能 产业化",
+      "added": "2026-12-21T03:08:00+08:00"
+    },
+    {
+      "title": "上海类脑智能产业集聚区 34 家企业",
+      "url": "http://k.sina.com.cn/article_6824573189_196c6b90502002mhme.html",
+      "query": "上海 类脑智能 产业集聚区",
+      "added": "2026-12-21T03:08:00+08:00"
     }
   ],
   "publish": {
