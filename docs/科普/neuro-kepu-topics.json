@@ -2,7 +2,7 @@
   "schema": "neuro-kepu-topics-v1",
   "title": "类脑网络 · 科普专题馆",
   "owner": "陈正共",
-  "updated": "2026-12-21T03:08:00+08:00",
+  "updated": "2026-12-22T03:08:00+08:00",
   "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
   "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
   "cast": {
@@ -2039,6 +2039,30 @@
       "url": "http://k.sina.com.cn/article_6824573189_196c6b90502002mhme.html",
       "query": "上海 类脑智能 产业集聚区",
       "added": "2026-12-21T03:08:00+08:00"
+    },
+    {
+      "title": "无矩阵乘法语言模型 2.7B（Nat Comp Sci）",
+      "url": "https://hub-assets-cache.baai.ac.cn/view/60880",
+      "query": "matmul-free language model neuromorphic energy",
+      "added": "2026-12-22T03:08:00+08:00"
+    },
+    {
+      "title": "硅晶圆上培养人脑细胞（生物计算）",
+      "url": "https://enterprise.yesky.com/403/390903.shtml",
+      "query": "human brain cells silicon wafer biocomputing",
+      "added": "2026-12-22T03:08:00+08:00"
+    },
+    {
+      "title": "计数保持 FPGA LIF SNN 边缘加速",
+      "url": "https://ieeexplore.ieee.org/document/11772022",
+      "query": "count-preserving FPGA LIF SNN edge inference",
+      "added": "2026-12-22T03:08:00+08:00"
+    },
+    {
+      "title": "事件调度 SNN 加速器（视觉边缘）",
+      "url": "https://ieeexplore.ieee.org/document/11704579",
+      "query": "energy-efficient SNN accelerator event scheduling",
+      "added": "2026-12-22T03:08:00+08:00"
     }
   ],
   "publish": {
