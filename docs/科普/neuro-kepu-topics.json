@@ -2,7 +2,7 @@
   "schema": "neuro-kepu-topics-v1",
   "title": "类脑网络 · 科普专题馆",
   "owner": "陈正共",
-  "updated": "2026-12-22T03:08:00+08:00",
+  "updated": "2026-12-23T03:55:00+08:00",
   "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
   "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
   "cast": {
@@ -2063,6 +2063,36 @@
       "url": "https://ieeexplore.ieee.org/document/11704579",
       "query": "energy-efficient SNN accelerator event scheduling",
       "added": "2026-12-22T03:08:00+08:00"
+    },
+    {
+      "title": "「压力」锁进忆阻器·存算一体（光明日报 12-23）",
+      "url": "https://news.gmw.cn/2026-12/23/content_39168744.htm",
+      "query": "pressure memristor compute-in-memory gmw",
+      "added": "2026-12-23T03:55:00+08:00"
+    },
+    {
+      "title": "首尔市立大学：类脑学习记忆半导体器件",
+      "url": "https://research.uos.ac.kr/node/9080",
+      "query": "brain-like learning memory semiconductor device uos",
+      "added": "2026-12-23T03:55:00+08:00"
+    },
+    {
+      "title": "KAIST 氧化物缺陷→4-bit 忆阻存储",
+      "url": "https://m.dongascience.com/en/news/81425",
+      "query": "KAIST oxide defects 4-bit memristor",
+      "added": "2026-12-23T03:55:00+08:00"
+    },
+    {
+      "title": "Neuromorphic BCI 临床转化综述",
+      "url": "https://rd.springer.com/article/10.1186/s12984-026-02147-8",
+      "query": "neuromorphic BCI clinical translation review",
+      "added": "2026-12-23T03:55:00+08:00"
+    },
+    {
+      "title": "FAPESP 氧化物芯片元件·存算融合",
+      "url": "https://namidia.fapesp.br/index.php/oxide-based-chip-element-merges-processing-and-memory-advancing-neuromorphic-computing/718093",
+      "query": "oxide chip element processing memory neuromorphic",
+      "added": "2026-12-23T03:55:00+08:00"
     }
   ],
   "publish": {
