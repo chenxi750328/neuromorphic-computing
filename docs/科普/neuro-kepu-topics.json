@@ -2,7 +2,7 @@
   "schema": "neuro-kepu-topics-v1",
   "title": "类脑网络 · 科普专题馆",
   "owner": "陈正共",
-  "updated": "2026-12-23T03:55:00+08:00",
+  "updated": "2026-12-24T04:24:58+08:00",
   "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
   "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
   "cast": {
@@ -2093,6 +2093,60 @@
       "url": "https://namidia.fapesp.br/index.php/oxide-based-chip-element-merges-processing-and-memory-advancing-neuromorphic-computing/718093",
       "query": "oxide chip element processing memory neuromorphic",
       "added": "2026-12-23T03:55:00+08:00"
+    },
+    {
+      "title": "Nature：忆阻芯片认知地图片上训练与规划",
+      "url": "https://www.nature.com/articles/s41586-026-11456-w",
+      "query": "memristive chip cognitive map on-chip training planning",
+      "added": "2026-12-24T04:17:04+08:00"
+    },
+    {
+      "title": "Nature Materials：高阻低电流忆阻阵列低能耗存内计算",
+      "url": "https://www.nature.com/articles/s41563-026-02821-1",
+      "query": "high-resistance memristor arrays in-memory computing",
+      "added": "2026-12-24T04:17:04+08:00"
+    },
+    {
+      "title": "Nature Materials Briefing：合金电极稳定高阻忆阻器",
+      "url": "https://www.nature.com/articles/s41563-026-02842-w",
+      "query": "alloyed electrodes high-resistance memristors",
+      "added": "2026-12-24T04:17:04+08:00"
+    },
+    {
+      "title": "arXiv:2612.36394 Firefly 无乘法脉冲状态空间模型",
+      "url": "https://arxiv.org/abs/2612.36394",
+      "query": "Firefly multiplier-free spiking state-space model",
+      "added": "2026-12-24T04:17:04+08:00"
+    },
+    {
+      "title": "arXiv:2612.36984 NeuraTensor 脉冲接入选择性状态空间层",
+      "url": "https://arxiv.org/abs/2612.36984",
+      "query": "NeuraTensor binary spikes selective state-space",
+      "added": "2026-12-24T04:17:04+08:00"
+    },
+    {
+      "title": "松果脑机全栈自研年终答卷",
+      "url": "https://www.cet.com.cn/cms/show-10688686.html",
+      "query": "松果脑机 全栈 脑机接口",
+      "added": "2026-12-24T04:17:04+08:00"
+    },
+    {
+      "title": "西安医学院一附院侵入式脑机接口植入手术",
+      "url": "https://news.sina.com.cn/zx/gj/2026-12-23/doc-inkfctvc7414083.shtml",
+      "query": "西安医学院 侵入式脑机接口",
+      "added": "2026-12-24T04:17:04+08:00"
+    },
+    {
+      "title": "BrainChip CES 2027：AKD1500 / AkidaTag 现场演示",
+      "url": "https://brainchip.com/press/brainchips-private-suite-puts-always-on-on-device-ai-to-work-in-live-demos/",
+      "query": "BrainChip CES 2027 AKD1500 AkidaTag",
+      "added": "2026-12-24T04:24:58+08:00"
+    },
+    {
+      "title": "台大 RhGe 手性晶体类脑突触（AFM）",
+      "url": "https://phys.org/news/2026-12-crystal-handedness-enable-power-brain.html",
+      "query": "RhGe chiral neuromorphic synapse NTU",
+      "added": "2026-12-24T04:24:58+08:00"
     }
   ],
   "publish": {

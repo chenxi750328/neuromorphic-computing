@@ -1,13 +1,15 @@
 {
-  "date": "2026-12-23",
-  "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261223_digest.md",
-  "watchlist_count": 55,
+  "date": "2026-12-24",
+  "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261224_digest.md",
+  "watchlist_count": 64,
   "highlights": [
-    "光明日报：压力锁忆阻器存算一体进展（news.gmw.cn）",
-    "首尔市立大学：类脑学习记忆器件研究（research.uos.ac.kr）",
-    "KAIST：氧化物缺陷工程 4-bit 忆阻器（dongascience）",
-    "Neuromorphic BCI 临床转化综述（npj Sci Fear, s12984-026-02147-8）",
-    "FAPESP：氧化物芯片存算融合（namidia.fapesp.br）"
+    "Nature：忆阻器芯片认知地图片上训练与规划（s41586-026-11456-w）",
+    "Nature Materials：高阻低电流忆阻阵列，阵列能耗降两个数量级以上",
+    "arXiv:2612.36394 Firefly：无乘法脉冲状态空间模型，类脑 SoC 比特精确部署",
+    "arXiv:2612.36984 NeuraTensor：LIF 脉冲接入选择性状态空间层",
+    "松果脑机：全栈自研年终答卷（采集-刺激一体芯片量产）",
+    "西安医学院一附院：侵入式脑机接口植入手术",
+    "BrainChip：CES 2027 将展示 AKD1500 / AkidaTag 现场演示"
   ],
-  "updated": "2026-12-23T09:58:00+08:00"
+  "updated": "2026-12-24T04:24:58+08:00"
 }
