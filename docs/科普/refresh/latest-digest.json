@@ -1,15 +1,17 @@
 {
-  "date": "2026-12-24",
-  "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261224_digest.md",
-  "watchlist_count": 64,
+  "date": "2026-12-25",
+  "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261225_digest.md",
+  "watchlist_count": 73,
   "highlights": [
-    "Nature：忆阻器芯片认知地图片上训练与规划（s41586-026-11456-w）",
-    "Nature Materials：高阻低电流忆阻阵列，阵列能耗降两个数量级以上",
-    "arXiv:2612.36394 Firefly：无乘法脉冲状态空间模型，类脑 SoC 比特精确部署",
-    "arXiv:2612.36984 NeuraTensor：LIF 脉冲接入选择性状态空间层",
-    "松果脑机：全栈自研年终答卷（采集-刺激一体芯片量产）",
-    "西安医学院一附院：侵入式脑机接口植入手术",
-    "BrainChip：CES 2027 将展示 AKD1500 / AkidaTag 现场演示"
+    "arXiv:2612.37888：SNN–ANN 接口用时间矩，速率读出会丢掉事件时序",
+    "arXiv:2612.39403 IFICON：整数脉冲计数做上下文算子学习",
+    "arXiv:2612.37822：Hodgkin–Huxley、预测编码与 Thousand Brains 统一框架",
+    "NeuroXess Triple-F：植入超 1 万小时后脑控外骨骼辅助行走",
+    "韩国启动 4000 亿韩元脑机接口商业化研发",
+    "Neuralink：LINK 关键试验首位受试者植入",
+    "新华社：中国脑机接口康复与临床应用报道",
+    "ITMO：钙钛矿纳米忆阻器可承受超过 1500 次改写",
+    "CEA-Leti：ReRAM 编程噪声用于片上学习"
   ],
-  "updated": "2026-12-24T04:24:58+08:00"
+  "updated": "2026-12-25T04:20:00+08:00"
 }

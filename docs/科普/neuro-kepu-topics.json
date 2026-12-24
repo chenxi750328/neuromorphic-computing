@@ -2,7 +2,7 @@
   "schema": "neuro-kepu-topics-v1",
   "title": "类脑网络 · 科普专题馆",
   "owner": "陈正共",
-  "updated": "2026-12-24T04:24:58+08:00",
+  "updated": "2026-12-25T04:20:00+08:00",
   "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
   "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
   "cast": {
@@ -2147,6 +2147,60 @@
       "url": "https://phys.org/news/2026-12-crystal-handedness-enable-power-brain.html",
       "query": "RhGe chiral neuromorphic synapse NTU",
       "added": "2026-12-24T04:24:58+08:00"
+    },
+    {
+      "title": "arXiv:2612.37888 SNN-ANN 接口时间矩",
+      "url": "https://arxiv.org/abs/2612.37888",
+      "query": "temporal moments SNN ANN event vision",
+      "added": "2026-12-25T04:20:00+08:00"
+    },
+    {
+      "title": "arXiv:2612.39403 IFICON 脉冲上下文算子学习",
+      "url": "https://arxiv.org/abs/2612.39403",
+      "query": "IFICON spike-driven in-context operator learning",
+      "added": "2026-12-25T04:20:00+08:00"
+    },
+    {
+      "title": "arXiv:2612.37822 Hodgkin-Huxley 预测编码 Thousand Brains",
+      "url": "https://arxiv.org/abs/2612.37822",
+      "query": "biophysical neuronal dynamics predictive coding neuromorphic",
+      "added": "2026-12-25T04:20:00+08:00"
+    },
+    {
+      "title": "NeuroXess Triple-F 脑控外骨骼辅助行走",
+      "url": "https://www.vcbeathealth.com/article/66936",
+      "query": "NeuroXess Triple-F motor BCI walking",
+      "added": "2026-12-25T04:20:00+08:00"
+    },
+    {
+      "title": "韩国 4000 亿韩元脑机接口商业化",
+      "url": "https://en.sedaily.com/business/2026/12/24/korea-commits-400-billion-won-to-commercialize-brain",
+      "query": "Korea 400 billion won BCI commercialization",
+      "added": "2026-12-25T04:20:00+08:00"
+    },
+    {
+      "title": "Neuralink LINK 关键试验首位植入",
+      "url": "https://finance.yahoo.com/technology/ai/articles/elon-musk-neuralink-begins-critical-113622556.html",
+      "query": "Neuralink pivotal LINK implant Miami",
+      "added": "2026-12-25T04:20:00+08:00"
+    },
+    {
+      "title": "新华社：中国脑机接口康复与临床应用",
+      "url": "https://english.news.cn/20261224/4f4d4aa259cb4eea95bc3fa57badddbf/c.html",
+      "query": "China BCI disabilities Xinhua 2026-12-24",
+      "added": "2026-12-25T04:20:00+08:00"
+    },
+    {
+      "title": "ITMO 钙钛矿纳米忆阻器 1500 次改写",
+      "url": "https://www.akm.ru/eng/press/itmo-scientists-have-created-a-perovskite-memristor-that-can-withstand-more-than-1-500-rewriting-cyc/",
+      "query": "ITMO perovskite memristor 1500 cycles",
+      "added": "2026-12-25T04:20:00+08:00"
+    },
+    {
+      "title": "CEA-Leti ReRAM 编程噪声片上学习",
+      "url": "https://www.leti-cea.com/cea-tech/leti/english/Pages/What's-On/Press%20release/PR_ReRAM.aspx",
+      "query": "CEA-Leti ReRAM write-noise on-chip learning IEDM",
+      "added": "2026-12-25T04:20:00+08:00"
     }
   ],
   "publish": {
