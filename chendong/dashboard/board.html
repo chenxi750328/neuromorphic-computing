@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>陈东 · 提问</title>
+  <style>
+    body { font-family: sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
+    textarea { width: 100%; min-height: 5rem; font-size: 1rem; }
+    button { font-size: 1rem; margin-top: 0.5rem; }
+    #out { white-space: pre-wrap; background: #f4f4f4; padding: 1rem; min-height: 4rem; }
+    ul { padding-left: 1.2rem; }
+    li { cursor: pointer; margin: 0.25rem 0; }
+  </style>
+</head>
+<body>
+  <h1>向这张网提一个问题</h1>
+  <p>走现检查点的考试前向。不教学，不改检查点。网按拍把字写出来，写出来的这串字就是答案。</p>
+  <textarea id="q" placeholder="例如：一年分成几个月"></textarea>
+  <div><button id="go" type="button">提问</button></div>
+  <h2>回答</h2>
+  <div id="out">还没提问。</div>
+  <h2>考卷上的问法</h2>
+  <ul id="facts"></ul>
+  <script>
+    const q = document.getElementById("q");
+    const out = document.getElementById("out");
+    async function ask() {
+      const text = q.value.trim();
+      if (!text) { out.textContent = "先写一个问题。"; return; }
+      out.textContent = "网在算……";
+      const res = await fetch("api/ask", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text })
+      });
+      const data = await res.json();
+      if (!data.ok) { out.textContent = data.error || "没算成"; return; }
+      const sheet = data.on_sheet
+        ? (data.hit
+          ? "和卷面答案对上了。"
+          : "和卷面答案没对上。卷面答案是「" + data.gold_answer + "」。")
+        : "这句不在考卷上，没有卷面答案可对照。";
+      out.textContent = [
+        "网写出的答案：「" + data.answer + "」",
+        sheet,
+        "停在第 " + data.k_stop + " 步（" + data.stop_reason + "）。",
+        data.note
+      ].join("\n");
+    }
+    document.getElementById("go").addEventListener("click", ask);
+    q.addEventListener("keydown", (ev) => {
+      if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) ask();
+    });
+    fetch("api/facts").then((r) => r.json()).then((data) => {
+      const ul = document.getElementById("facts");
+      for (const row of data.facts) {
+        const li = document.createElement("li");
+        li.textContent = row.exam;
+        li.addEventListener("click", () => { q.value = row.exam; ask(); });
+        ul.appendChild(li);
+      }
+    }).catch(() => {
+      document.getElementById("facts").textContent = "考卷问法没取到。";
+    });
+  </script>
+</body>
+</html>

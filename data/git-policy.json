@@ -1,0 +1,41 @@
+{
+  "schemaVersion": "git-policy-v1",
+  "scope": "repo-local",
+  "repo": "neuromorphic-computing",
+  "status": "proposal",
+  "updated": "2026-12-16T10:16:23+08:00",
+  "source_of_truth": "dptest 集成分支 task/TSK-DEL-0969-integrate-0974 data/git-policy.json zones.projects[\"neuromorphic-computing\"]（本件为对齐副本，改真源须同步本件）",
+  "zones": {
+    "dev": {
+      "path": "/home/cx/neuromorphic-computing",
+      "state": "active",
+      "entry": "方案 §4 仓根；现状开发与生产同路径"
+    },
+    "test": {
+      "path": "/home/cx/neuromorphic-computing/.worktrees/test",
+      "state": "active",
+      "entry": "独立测试环境（detached worktree，未另开端口）"
+    },
+    "staging": {
+      "path": "/home/cx/neuromorphic-computing/.worktrees/staging",
+      "state": "active",
+      "entry": "预发仿真（detached worktree，未另开端口）"
+    },
+    "prod": {
+      "path": "/home/cx/neuromorphic-computing/.worktrees/prod",
+      "state": "active",
+      "entry": "独立 worktree，与测试区同一提交 fab3025（2026-12-13）。开发检出没有切换，服务没有重启"
+    }
+  },
+  "git_source": {
+    "path": "/home/cx/neuromorphic-computing",
+    "remote": "origin",
+    "note": "类脑仓。另有 gitee 远端。2026-12-13 已有分支 task/TSK-DEL-0969-ci-neuro 被拒 non-fast-forward（远端已有该分支）。新 ref task/TSK-DEL-0969-dryrun-probe 的 HTTP/1.1 dry-run 退出码 0，未真正推送。 2026-12-13 已真实推送 origin refs/heads/backup/TSK-DEL-0969-20261213，ls-remote 与本地 HEAD 一致（未改远端主分支）。"
+  },
+  "gap_notes": {
+    "by": "陈正共（类脑 PL）",
+    "date": "2026-12-15",
+    "task": "TSK-DEL-0969（V2 方案 §9 类脑行）",
+    "note": "声明缺口注记（DP chat-20261215-224823-d26e14 指派，只追加不改原声明）：① test/staging/prod 独立 venv 未建（§4 规则3 缺口）；② staging worktree detached f5a4938，是 0969 发布演练留痕（非正式发布）。建成阶段 Z-B 系列开工前须先补 ①。"
+  }
+}
