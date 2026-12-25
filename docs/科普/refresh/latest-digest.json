@@ -1,17 +1,17 @@
 {
-  "date": "2026-12-25",
-  "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261225_digest.md",
-  "watchlist_count": 73,
-  "highlights": [
-    "arXiv:2612.37888：SNN–ANN 接口用时间矩，速率读出会丢掉事件时序",
-    "arXiv:2612.39403 IFICON：整数脉冲计数做上下文算子学习",
-    "arXiv:2612.37822：Hodgkin–Huxley、预测编码与 Thousand Brains 统一框架",
-    "NeuroXess Triple-F：植入超 1 万小时后脑控外骨骼辅助行走",
-    "韩国启动 4000 亿韩元脑机接口商业化研发",
-    "Neuralink：LINK 关键试验首位受试者植入",
-    "新华社：中国脑机接口康复与临床应用报道",
-    "ITMO：钙钛矿纳米忆阻器可承受超过 1500 次改写",
-    "CEA-Leti：ReRAM 编程噪声用于片上学习"
-  ],
-  "updated": "2026-12-25T04:20:00+08:00"
+ "date": "2026-12-26",
+ "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261226_digest.md",
+ "watchlist_count": 78,
+ "highlights": [
+  "arXiv:2612.40014：8×Loihi 2 分布式脉冲编码，17.7 mJ/推理（Pi 5 基线 162 mJ）",
+  "arXiv:2612.36394 Firefly：无乘法器脉冲状态空间，真实神经形态 SoC 位精确部署",
+  "arXiv:2612.33343 DCPN：修复脉冲语言模型长上下文注意力畸变（16K 上 RULER +47.89）",
+  "arXiv:2612.36984 NeuraTensor：窄替代梯度的代价（84 变体归因，改造后 2.393 bpb）",
+  "arXiv:2612.29758 HomeoLayer：学习阈值替代归一化，四项语音/图像基准持平",
+  "arXiv:2612.27665 AT-SNN：TTFS 衰减穿越规则，少 105.66 个活跃隐神经元",
+  "arXiv:2612.40393 NeuroCIM：SNN+脉冲强化学习控制智能超表面",
+  "今日产业侧无新增类脑条目（VCBeat / 首尔经济 / 新华网已核）",
+  "观察清单 73 → 78（新增 5 条，2 条去重命中）"
+ ],
+ "updated": "2026-12-26T04:20:00+08:00"
 }

@@ -2,7 +2,7 @@
   "schema": "neuro-kepu-topics-v1",
   "title": "类脑网络 · 科普专题馆",
   "owner": "陈正共",
-  "updated": "2026-12-25T04:20:00+08:00",
+  "updated": "2026-12-26T04:20:00+08:00",
   "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
   "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
   "cast": {
@@ -2201,6 +2201,36 @@
       "url": "https://www.leti-cea.com/cea-tech/leti/english/Pages/What's-On/Press%20release/PR_ReRAM.aspx",
       "query": "CEA-Leti ReRAM write-noise on-chip learning IEDM",
       "added": "2026-12-25T04:20:00+08:00"
+    },
+    {
+      "title": "Spikes as Needed: 8×Loihi 2 分布式脉冲编码 17.7mJ/推理 (arXiv:2612.40014)",
+      "url": "https://arxiv.org/abs/2612.40014",
+      "query": "Loihi 2 distributed spiking encoding energy 2026",
+      "added": "2026-12-26T04:20:00+08:00"
+    },
+    {
+      "title": "DCPN 修复脉冲语言模型长上下文注意力畸变 (arXiv:2612.33343)",
+      "url": "https://arxiv.org/abs/2612.33343",
+      "query": "spiking language model long context attention 2026",
+      "added": "2026-12-26T04:20:00+08:00"
+    },
+    {
+      "title": "HomeoLayer 学习阈值替代归一化 (arXiv:2612.29758)",
+      "url": "https://arxiv.org/abs/2612.29758",
+      "query": "homeostatic spiking layer threshold instead of normalization 2026",
+      "added": "2026-12-26T04:20:00+08:00"
+    },
+    {
+      "title": "AT-SNN TTFS 衰减穿越规则降活跃神经元 (arXiv:2612.27665)",
+      "url": "https://arxiv.org/abs/2612.27665",
+      "query": "TTFS temporal spiking ANN-like 2026",
+      "added": "2026-12-26T04:20:00+08:00"
+    },
+    {
+      "title": "NeuroCIM 神经形态控制智能超表面 (arXiv:2612.40393)",
+      "url": "https://arxiv.org/abs/2612.40393",
+      "query": "neuromorphic controlled intelligent metasurface RIS 2026",
+      "added": "2026-12-26T04:20:00+08:00"
     }
   ],
   "publish": {
