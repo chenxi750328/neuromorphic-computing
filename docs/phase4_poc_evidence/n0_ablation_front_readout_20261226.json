@@ -1,0 +1,83 @@
+{
+  "generated_at": "2026-12-26T10:09:19+00:00",
+  "protocol": {
+    "source": "有头",
+    "readouts": [
+      "linear",
+      "mlp"
+    ],
+    "epochs": 8,
+    "lambda_ewc": 100.0,
+    "seeds": [
+      0,
+      1,
+      2
+    ],
+    "n_facts": 20,
+    "note": "仅 B2a/B3 前端 + 读出；不过慢核/黑板/外层循环；答案串精确匹配口径"
+  },
+  "results": [
+    {
+      "seed": 0,
+      "readout": "linear",
+      "exam_first_pre": 1.0,
+      "exam_first": 0.6,
+      "exam_second": 1.0,
+      "retest_first": 0.6
+    },
+    {
+      "seed": 1,
+      "readout": "linear",
+      "exam_first_pre": 1.0,
+      "exam_first": 0.7,
+      "exam_second": 1.0,
+      "retest_first": 0.7
+    },
+    {
+      "seed": 2,
+      "readout": "linear",
+      "exam_first_pre": 1.0,
+      "exam_first": 0.7,
+      "exam_second": 1.0,
+      "retest_first": 0.7
+    },
+    {
+      "seed": 0,
+      "readout": "mlp",
+      "exam_first_pre": 0.8,
+      "exam_first": 0.7,
+      "exam_second": 0.1,
+      "retest_first": 0.7
+    },
+    {
+      "seed": 1,
+      "readout": "mlp",
+      "exam_first_pre": 0.8,
+      "exam_first": 0.7,
+      "exam_second": 0.1,
+      "retest_first": 0.7
+    },
+    {
+      "seed": 2,
+      "readout": "mlp",
+      "exam_first_pre": 1.0,
+      "exam_first": 0.9,
+      "exam_second": 0.0,
+      "retest_first": 0.9
+    }
+  ],
+  "summary": {
+    "linear": {
+      "exam_first_pre": 1.0,
+      "exam_first": 0.667,
+      "exam_second": 1.0,
+      "retest_first": 0.667
+    },
+    "mlp": {
+      "exam_first_pre": 0.867,
+      "exam_first": 0.767,
+      "exam_second": 0.067,
+      "retest_first": 0.767
+    }
+  }
+}

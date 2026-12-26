@@ -12,7 +12,7 @@ from pathlib import Path
 
 import torch
 import torch.nn as nn
-from torch.utils.data import DataLoader
+from torch.utils.data import DataLoader, Subset
 from torchvision import datasets, transforms
 
 import snntorch as snn
@@ -49,18 +49,24 @@ def set_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def loaders(data_dir: Path, batch_size: int) -> tuple[DataLoader, DataLoader]:
+def loaders(data_dir: Path, batch_size: int, val_size: int = 5000) -> tuple[DataLoader, DataLoader, DataLoader]:
+    """train 划出 val_size 张作验证集（默认取训练集尾部 5000 张，不打乱）；测试集只在训练结束后评一次。"""
     tfm = transforms.Compose(
         [
             transforms.ToTensor(),
             transforms.Normalize((0.1307,), (0.3081,)),
         ]
     )
-    train_ds = datasets.MNIST(str(data_dir), train=True, download=True, transform=tfm)
+    full = datasets.MNIST(str(data_dir), train=True, download=True, transform=tfm)
     test_ds = datasets.MNIST(str(data_dir), train=False, download=True, transform=tfm)
-    train_loader = DataLoader(train_ds, batch_size=batch_size, shuffle=True, num_workers=0)
+    n = len(full)
+    val_size = max(0, min(val_size, n // 5))
+    train_idx = list(range(0, n - val_size))
+    val_idx = list(range(n - val_size, n))
+    train_loader = DataLoader(Subset(full, train_idx), batch_size=batch_size, shuffle=True, num_workers=0)
+    val_loader = DataLoader(Subset(full, val_idx), batch_size=batch_size, shuffle=False, num_workers=0)
     test_loader = DataLoader(test_ds, batch_size=batch_size, shuffle=False, num_workers=0)
-    return train_loader, test_loader
+    return train_loader, val_loader, test_loader
 
 
 @torch.no_grad()
@@ -117,6 +123,7 @@ def main() -> int:
     p.add_argument("--data-dir", type=Path, default=ROOT / "data" / "mnist")
     p.add_argument("--out-dir", type=Path, default=None, help="默认 runs/<timestamp>")
     p.add_argument("--eval-only", action="store_true", help="仅评估 checkpoint")
+    p.add_argument("--val-size", type=int, default=5000, help="从训练集尾部划出的验证集张数；测试集只在训练结束时评一次")
     p.add_argument("--checkpoint", type=Path, default=None)
     args = p.parse_args()
 
@@ -127,7 +134,7 @@ def main() -> int:
     out_dir = args.out_dir or (ROOT / "runs" / stamp)
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    train_loader, test_loader = loaders(args.data_dir, args.batch_size)
+    train_loader, val_loader, test_loader = loaders(args.data_dir, args.batch_size, args.val_size)
     net = MnistSNN(hidden=args.hidden).to(device)
     optimizer = torch.optim.Adam(net.parameters(), lr=args.lr)
     criterion = nn.CrossEntropyLoss()
@@ -141,6 +148,7 @@ def main() -> int:
         "params": param_count(net),
         "timesteps": args.timesteps,
         "epochs_planned": args.epochs,
+        "val_size": args.val_size,
         "history": [],
     }
 
@@ -163,21 +171,24 @@ def main() -> int:
 
     for epoch in range(1, args.epochs + 1):
         loss = train_one_epoch(net, train_loader, device, optimizer, criterion, args.timesteps)
-        acc, correct, total = evaluate(net, test_loader, device, args.timesteps)
+        acc, correct, total = evaluate(net, val_loader, device, args.timesteps)
         row = {
             "epoch": epoch,
             "train_loss": round(loss, 6),
-            "test_accuracy": round(acc, 6),
-            "test_correct": correct,
-            "test_total": total,
+            "val_accuracy": round(acc, 6),
+            "val_correct": correct,
+            "val_total": total,
         }
         metrics["history"].append(row)
-        print(f"epoch {epoch}/{args.epochs} loss={loss:.4f} test_acc={acc:.4f}", flush=True)
+        print(f"epoch {epoch}/{args.epochs} loss={loss:.4f} val_acc={acc:.4f}", flush=True)
         torch.save(net.state_dict(), ckpt_path)
 
-    metrics["test_accuracy"] = metrics["history"][-1]["test_accuracy"]
-    metrics["test_correct"] = metrics["history"][-1]["test_correct"]
-    metrics["test_total"] = metrics["history"][-1]["test_total"]
+    # 测试集只在训练结束后评一次，避免每 epoch 看测试集导致调参泄露
+    test_acc, test_correct, test_total = evaluate(net, test_loader, device, args.timesteps)
+    metrics["val_accuracy"] = metrics["history"][-1]["val_accuracy"]
+    metrics["test_accuracy"] = test_acc
+    metrics["test_correct"] = test_correct
+    metrics["test_total"] = test_total
     metrics["elapsed_sec"] = round(time.perf_counter() - t0, 2)
     metrics["pass_line_90pct"] = metrics["test_accuracy"] >= 0.90
 

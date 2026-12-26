@@ -53,12 +53,25 @@ def fewshot_train_indices(targets: torch.Tensor, shots_per_class: int, seed: int
     return picked
 
 
+def fewshot_val_indices(targets: torch.Tensor, excluded: set[int], per_class: int = 100, seed: int = 0) -> list[int]:
+    """从训练集里挑每类 per_class 张做验证集（排除 few-shot support 样本）。"""
+    g = torch.Generator().manual_seed(seed + 1)
+    excluded = set(excluded)
+    picked: list[int] = []
+    for label in range(10):
+        cand = [int(i) for i in (targets == label).nonzero(as_tuple=True)[0].tolist() if int(i) not in excluded]
+        perm = torch.randperm(len(cand), generator=g).tolist()
+        picked.extend(cand[i] for i in perm[:per_class])
+    return picked
+
+
 def build_loaders(
     data_dir: Path,
     shots_per_class: int,
     seed: int,
     batch_size: int,
-) -> tuple[DataLoader, DataLoader, int]:
+    val_per_class: int = 100,
+) -> tuple[DataLoader, DataLoader, DataLoader, int]:
     tfm = transforms.Compose(
         [
             transforms.ToTensor(),
@@ -73,7 +86,9 @@ def build_loaders(
     bs = min(batch_size, max(train_n, 1))
     train_loader = DataLoader(train_ds, batch_size=bs, shuffle=True, num_workers=0)
     test_loader = DataLoader(test_ds, batch_size=256, shuffle=False, num_workers=0)
-    return train_loader, test_loader, train_n
+    val_idx = fewshot_val_indices(train_full.targets, set(indices), per_class=val_per_class, seed=seed)
+    val_loader = DataLoader(Subset(train_full, val_idx), batch_size=256, shuffle=False, num_workers=0)
+    return train_loader, val_loader, test_loader, train_n
 
 
 @torch.no_grad()
@@ -117,6 +132,7 @@ def param_count(net: nn.Module) -> int:
 def main() -> int:
     p = argparse.ArgumentParser(description="MNIST few-shot ANN Phase3 (陈正共)")
     p.add_argument("--shots-per-class", "-k", type=int, default=5)
+    p.add_argument("--val-per-class", type=int, default=100, help="每类验证集张数（从训练集排除 support 后取）")
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--epochs", type=int, default=30)
     p.add_argument("--batch-size", type=int, default=32)
@@ -145,8 +161,8 @@ def main() -> int:
     out_dir = args.out_dir or (ROOT / "runs" / f"{stamp}_fewshot_k{args.shots_per_class}")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    train_loader, test_loader, train_n = build_loaders(
-        args.data_dir, args.shots_per_class, args.seed, args.batch_size
+    train_loader, val_loader, test_loader, train_n = build_loaders(
+        args.data_dir, args.shots_per_class, args.seed, args.batch_size, val_per_class=args.val_per_class
     )
     net = MnistMLP(hidden=args.hidden).to(device)
     if args.warm_start:
@@ -184,26 +200,28 @@ def main() -> int:
 
     for epoch in range(1, args.epochs + 1):
         loss = train_one_epoch(net, train_loader, device, optimizer, criterion)
-        acc, correct, total = evaluate(net, test_loader, device)
+        acc, correct, total = evaluate(net, val_loader, device)
         row = {
             "epoch": epoch,
             "train_loss": round(loss, 6),
-            "test_accuracy": round(acc, 6),
-            "test_correct": correct,
-            "test_total": total,
+            "val_accuracy": round(acc, 6),
+            "val_correct": correct,
+            "val_total": total,
         }
         metrics["history"].append(row)
         print(
             f"k={args.shots_per_class} epoch {epoch}/{args.epochs} "
-            f"loss={loss:.4f} test_acc={acc:.4f}",
+            f"loss={loss:.4f} val_acc={acc:.4f}",
             flush=True,
         )
         torch.save(net.state_dict(), ckpt_path)
 
-    final_acc = metrics["history"][-1]["test_accuracy"]
+    test_acc, test_correct, test_total = evaluate(net, test_loader, device)
+    metrics["val_accuracy"] = metrics["history"][-1]["val_accuracy"]
+    final_acc = test_acc
     metrics["test_accuracy"] = final_acc
-    metrics["test_correct"] = metrics["history"][-1]["test_correct"]
-    metrics["test_total"] = metrics["history"][-1]["test_total"]
+    metrics["test_correct"] = test_correct
+    metrics["test_total"] = test_total
     metrics["elapsed_sec"] = round(time.perf_counter() - t0, 2)
     metrics["gap_vs_full_ann"] = round(BASELINE_ANN - final_acc, 6)
     metrics["pass_line"] = args.pass_line

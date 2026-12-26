@@ -1,4 +1,9 @@
 # Phase 1: MNIST SNN simulation (陈正共)
-torch>=2.0.0
-torchvision>=0.15.0
-snntorch>=0.7.0
+# 版本锁定（2026-12-26，issue #3）；CUDA 版本按 torch 官方 cu124 索引安装：
+#   pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cu124
+torch==2.6.0
+torchvision==0.21.0
+snntorch==0.9.4
+numpy==2.4.4
+onnx==1.21.0
+onnxruntime==1.27.0
