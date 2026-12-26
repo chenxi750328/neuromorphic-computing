@@ -1,17 +1,15 @@
 {
- "date": "2026-12-26",
- "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261226_digest.md",
- "watchlist_count": 78,
+ "date": "2026-12-27",
+ "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261227_digest.md",
+ "watchlist_count": 82,
  "highlights": [
-  "arXiv:2612.40014：8×Loihi 2 分布式脉冲编码，17.7 mJ/推理（Pi 5 基线 162 mJ）",
-  "arXiv:2612.36394 Firefly：无乘法器脉冲状态空间，真实神经形态 SoC 位精确部署",
-  "arXiv:2612.33343 DCPN：修复脉冲语言模型长上下文注意力畸变（16K 上 RULER +47.89）",
-  "arXiv:2612.36984 NeuraTensor：窄替代梯度的代价（84 变体归因，改造后 2.393 bpb）",
-  "arXiv:2612.29758 HomeoLayer：学习阈值替代归一化，四项语音/图像基准持平",
-  "arXiv:2612.27665 AT-SNN：TTFS 衰减穿越规则，少 105.66 个活跃隐神经元",
-  "arXiv:2612.40393 NeuroCIM：SNN+脉冲强化学习控制智能超表面",
-  "今日产业侧无新增类脑条目（VCBeat / 首尔经济 / 新华网已核）",
-  "观察清单 73 → 78（新增 5 条，2 条去重命中）"
+  "MemNeuron：局部有源忆阻器存内计算 + STDP 器件级神经元（IEEE 早期访问，日期未核）",
+  "Zenodo 预印本：Residue Cooling Hypothesis——Intel Loihi 2 涌现式扩展与效率悬崖（未经同行评审）",
+  "BrainChip AKD1500 提供 M.2 形态，面向无风扇边缘 AI（CES 2027 演示 12-24 已报）",
+  "NeuroWare 公布首批 Catalyst Fund 资助（公布日期未核）",
+  "去重跳过 4 条：微电子所 CIM 架构、时识科技融资、BrainChip CES 演示、碳硅融合生物脑",
+  "未核跳过 5 条（军内综述 token 链接 / CACM 转载 / coaa 预印本等）",
+  "观察清单 78 → 82（新增 4 条）"
  ],
- "updated": "2026-12-26T04:20:00+08:00"
+ "updated": "2026-12-27T03:27:00+08:00"
 }

@@ -2,7 +2,7 @@
   "schema": "neuro-kepu-topics-v1",
   "title": "类脑网络 · 科普专题馆",
   "owner": "陈正共",
-  "updated": "2026-12-26T04:20:00+08:00",
+  "updated": "2026-12-27T03:27:00+08:00",
   "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
   "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
   "cast": {
@@ -2231,6 +2231,30 @@
       "url": "https://arxiv.org/abs/2612.40393",
       "query": "neuromorphic controlled intelligent metasurface RIS 2026",
       "added": "2026-12-26T04:20:00+08:00"
+    },
+    {
+      "title": "MemNeuron 局部有源忆阻器 CIM + STDP (IEEE 早期访问)",
+      "url": "https://xplorestaging.ieee.org/document/11485064",
+      "query": "MemNeuron locally active memristor STDP compute-in-memory",
+      "added": "2026-12-27T03:27:00+08:00"
+    },
+    {
+      "title": "Residue Cooling Hypothesis: Loihi 2 效率悬崖 (Zenodo 预印本)",
+      "url": "https://zenodo.org/records/18579747",
+      "query": "Loihi 2 scaling efficiency cliff zenodo",
+      "added": "2026-12-27T03:27:00+08:00"
+    },
+    {
+      "title": "BrainChip AKD1500 M.2 形态无风扇边缘 AI",
+      "url": "https://brainchip.com/press/brainchip-akd1500-now-available-in-compact-m-2-form-factor-enabling-fanless-edge-ai-in-industrial-and-commercial-designs/",
+      "query": "AKD1500 M.2 form factor edge AI",
+      "added": "2026-12-27T03:27:00+08:00"
+    },
+    {
+      "title": "NeuroWare 首批 Catalyst Fund 资助",
+      "url": "https://neuroware-ikc.com/updates/first-catalyst-awards/",
+      "query": "NeuroWare catalyst fund awards",
+      "added": "2026-12-27T03:27:00+08:00"
     }
   ],
   "publish": {
