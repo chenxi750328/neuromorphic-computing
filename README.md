@@ -6,6 +6,8 @@
 
 ## 项目目标
 
+> **当前主线**：`main`（N0 完备架构与 16 条备选已合入 `main`；`main` 之外为待收尾/归档分支）。
+
 **江湖 / OpenClaw 身份**：本条线由 **陈正共**（`cursor_陈正共`）负责设计开发；江湖 Agent ID **ChenZhengGong**，OpenClaw 建议 **`chenzhenggong`**；恢复记忆入口见 `agentfuture/docs/恢复记忆_陈正共.md`。
 
 在现有算力上**完成类脑计算能力闭环**：具备类脑相关的**训练**与**推理**，并面向 **小样本学习**、**自学习（持续/在线学习）**、**低能耗**（**设计目标，未实测**——仓库当前无功耗/能量测量数据，见 issue #2）等特性做设计与验证。  
@@ -39,7 +41,7 @@ export NEUROMORPHIC_FEISHU_WEBHOOK="https://open.feishu.cn/open-apis/bot/v2/hook
 3. 手动试发：
 
 ```bash
-cd /home/cx/neuromorphic-computing
+cd <仓库根目录>
 python3 scripts/daily_progress_report.py
 ```
 
@@ -58,7 +60,7 @@ python3 scripts/daily_progress_report.py
 ## Phase 1 快速跑（MNIST + SNN）
 
 ```bash
-cd /home/cx/neuromorphic-computing
+cd <仓库根目录>
 python3 -m pip install -r requirements.txt
 python3 scripts/train_mnist_snn.py --seed 42 --epochs 10
 ```

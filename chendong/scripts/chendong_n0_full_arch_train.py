@@ -99,6 +99,12 @@ def _stop_surprise(logits: torch.Tensor, y: int) -> float:
     return 1.0 - p
 
 
+def _surprise_of(out: dict) -> float | None:
+    """answer_target_p 在无答案损失的一拍是 None，跳过而不是崩。"""
+    p = out.get("answer_target_p")
+    return None if p is None else 1.0 - float(p)
+
+
 def _empty_live() -> dict:
     return {
         "k_stops": [],
@@ -383,8 +389,10 @@ def _run_protocol(
             _absorb(live, out)
             epoch_abs += float(out["m_abs_sum"])
             epoch_n += int(out["m_n"])
-            epoch_surp += 1.0 - float(out["answer_target_p"])
-            epoch_sent += 1
+            surp = _surprise_of(out)
+            if surp is not None:
+                epoch_surp += surp
+                epoch_sent += 1
         live["m_epoch_means"].append(epoch_abs / epoch_n if epoch_n else 0.0)
         live["surprise_epoch_means"].append(epoch_surp / epoch_sent if epoch_sent else 0.0)
         if contrast_w > 0:
@@ -528,8 +536,10 @@ def _run_protocol(
             )
             consolidate_sentence(b6, b10, bb, write_log_stage2[n_log:])
             _absorb(live, out)
-            epoch_surp += 1.0 - float(out["answer_target_p"])
-            epoch_sent += 1
+            surp = _surprise_of(out)
+            if surp is not None:
+                epoch_surp += surp
+                epoch_sent += 1
         surprise_phase2.append(epoch_surp / epoch_sent if epoch_sent else 0.0)
         if contrast_stage2 and contrast_w > 0:
             # 阶段二也把「后10」编码拉成同事实近、异事实远，直接针对 e_2nd 弱。
@@ -710,8 +720,10 @@ def continue_answer_phase2(
             )
             consolidate_sentence(b6, b10, bb, write_log_stage2[n_log:])
             _absorb(live, out)
-            epoch_surp += 1.0 - float(out["answer_target_p"])
-            epoch_sent += 1
+            surp = _surprise_of(out)
+            if surp is not None:
+                epoch_surp += surp
+                epoch_sent += 1
         surprise_phase2.append(epoch_surp / epoch_sent if epoch_sent else 0.0)
         if contrast_stage2 and contrast_w > 0:
             opt_wp.zero_grad(set_to_none=True)

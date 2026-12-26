@@ -3,7 +3,7 @@
 **主入口 = 看板对话框**（不是 Cursor IDE，不是文件夹）
 
 ```bash
-bash /home/cx/neuromorphic-computing/chendong/scripts/start-chendong-board.sh
+bash chendong/scripts/start-chendong-board.sh
 ```
 
 浏览器：**http://127.0.0.1:28767/** → Server 须为 **ChendongBoard/1.0**

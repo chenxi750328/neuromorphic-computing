@@ -29,7 +29,7 @@ def test_cross_process_phase2_does_not_touch_phase1_ckpt(tmp_path: Path):
 
 
 def test_ckpt_and_outbox_names_match_hash_seed0_convention():
-    root = Path("/home/cx/neuromorphic-computing")
+    root = Path(__file__).resolve().parents[2]
     assert ckpt_path(root, "20261009", 0, 80, "hash").name == (
         "n0-answer-persistent-20261009-seed0-e80-spell-hash.pt"
     )

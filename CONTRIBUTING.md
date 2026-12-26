@@ -2,7 +2,7 @@
 
 ## 仓库定位
 
-本仓 **`chenxi750328ai/neuromorphic-computing`** 与 **`chenxi750328ai/agent-jianghu`** 并列，专责类脑计算工程与文档，不依赖父目录 `/home/cx` 的 git 状态。
+本仓 **`chenxi750328/neuromorphic-computing`**（旧组织 `chenxi750328ai` 已迁出）专责类脑计算工程与文档。
 
 **流程轨道**：**研究项目（Research Track）** — IPD/QA 相对 vcompany 标准有 **裁剪**，见 [`docs/IPD-QA流程裁剪_待VP总裁批准.md`](docs/IPD-QA流程裁剪_待VP总裁批准.md)（须 VP 讨论 + 总裁批准生效）。
 
@@ -86,7 +86,7 @@ feat(phase1): MNIST SNN 训练脚本 [陈正共 · ChenZhengGong]
 
 ## 推送凭证
 
-- 使用 **`/home/cx/agentfuture/.env`** 中的 **`CHENXI750328AI_GITHUB_USER`**、**`CHENXI750328AI_GITHUB_PAT`**。
+- 使用 `gh` CLI 已登录账号（`gh auth status` 查看），或用环境变量 `GITHUB_USER` / `GITHUB_PAT`（本地 `.env`，不入库）。
 - 勿将 `.env`、PAT、Webhook 写入本仓。
 
 ## 推送脚本（可选）
