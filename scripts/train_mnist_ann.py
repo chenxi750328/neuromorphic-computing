@@ -39,7 +39,7 @@ def set_seed(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
-def loaders(data_dir: Path, batch_size: int, val_size: int = 5000) -> tuple[DataLoader, DataLoader, DataLoader]:
+def loaders(data_dir: Path, batch_size: int, val_size: int = 5000, train_samples: int = 0, seed: int = 42) -> tuple[DataLoader, DataLoader, DataLoader]:
     """train 划出 val_size 张作验证集（默认取训练集尾部 5000 张，不打乱）；测试集只在训练结束后评一次。"""
     tfm = transforms.Compose(
         [
@@ -52,6 +52,9 @@ def loaders(data_dir: Path, batch_size: int, val_size: int = 5000) -> tuple[Data
     n = len(full)
     val_size = max(0, min(val_size, n // 5))
     train_idx = list(range(0, n - val_size))
+    if train_samples and train_samples < len(train_idx):
+        g = torch.Generator().manual_seed(seed)
+        train_idx = [train_idx[i] for i in torch.randperm(len(train_idx), generator=g)[:train_samples].tolist()]
     val_idx = list(range(n - val_size, n))
     train_loader = DataLoader(Subset(full, train_idx), batch_size=batch_size, shuffle=True, num_workers=0)
     val_loader = DataLoader(Subset(full, val_idx), batch_size=batch_size, shuffle=False, num_workers=0)
@@ -109,6 +112,7 @@ def main() -> int:
     p.add_argument("--out-dir", type=Path, default=None)
     p.add_argument("--eval-only", action="store_true")
     p.add_argument("--val-size", type=int, default=5000, help="从训练集尾部划出的验证集张数；测试集只在训练结束时评一次")
+    p.add_argument("--train-samples", type=int, default=0, help="只用训练集前 N 张（0=全量；多 seed 快速复核用）")
     p.add_argument("--checkpoint", type=Path, default=None)
     args = p.parse_args()
 
@@ -119,7 +123,7 @@ def main() -> int:
     out_dir = args.out_dir or (ROOT / "runs" / f"{stamp}_ann")
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    train_loader, val_loader, test_loader = loaders(args.data_dir, args.batch_size, args.val_size)
+    train_loader, val_loader, test_loader = loaders(args.data_dir, args.batch_size, args.val_size, args.train_samples, args.seed)
     net = MnistMLP(hidden=args.hidden).to(device)
     optimizer = torch.optim.Adam(net.parameters(), lr=args.lr)
     criterion = nn.CrossEntropyLoss()
@@ -134,6 +138,7 @@ def main() -> int:
         "params": param_count(net),
         "epochs_planned": args.epochs,
         "val_size": args.val_size,
+        "train_samples": args.train_samples,
         "history": [],
     }
 

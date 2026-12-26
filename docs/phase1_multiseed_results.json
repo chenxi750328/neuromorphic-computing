@@ -1,0 +1,46 @@
+{
+  "generated_at": "2026-12-26",
+  "note": "issue #3 多 seed 复核：MNIST 训练子集 12000（seed 固定抽样），val 2000（训练集尾部），10 epochs，CPU，测试集只在训练结束评一次；非旧 10-epoch 全量 60k 基线口径（旧 96.97%/98.10% 为全量单 seed）",
+  "models": {
+    "ann": [
+      {
+        "seed": 0,
+        "test_accuracy": 0.958,
+        "val_accuracy": 0.974,
+        "elapsed_sec": 47.98
+      },
+      {
+        "seed": 1,
+        "test_accuracy": 0.9578,
+        "val_accuracy": 0.978,
+        "elapsed_sec": 48.81
+      },
+      {
+        "seed": 2,
+        "test_accuracy": 0.9545,
+        "val_accuracy": 0.974,
+        "elapsed_sec": 46.24
+      }
+    ],
+    "snn": [
+      {
+        "seed": 0,
+        "test_accuracy": 0.9537,
+        "val_accuracy": 0.969,
+        "elapsed_sec": 110.09
+      },
+      {
+        "seed": 1,
+        "test_accuracy": 0.9505,
+        "val_accuracy": 0.968,
+        "elapsed_sec": 111.5
+      },
+      {
+        "seed": 2,
+        "test_accuracy": 0.9454,
+        "val_accuracy": 0.9675,
+        "elapsed_sec": 111.01
+      }
+    ]
+  }
+}
