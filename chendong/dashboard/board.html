@@ -15,6 +15,7 @@
 <body>
   <h1>向这张网提一个问题</h1>
   <p>走现检查点的考试前向。不教学，不改检查点。网按拍把字写出来，写出来的这串字就是答案。</p>
+  <div id="status" style="display:none; background:#fff3cd; border:1px solid #e0a800; padding:0.5rem 0.75rem; margin:0.75rem 0;"></div>
   <textarea id="q" placeholder="例如：一年分成几个月"></textarea>
   <div><button id="go" type="button">提问</button></div>
   <h2>回答</h2>
@@ -34,7 +35,12 @@
         body: JSON.stringify({ text })
       });
       const data = await res.json();
-      if (!data.ok) { out.textContent = data.error || "没算成"; return; }
+      if (!data.ok) {
+        out.textContent = data.degraded
+          ? "后端未就绪（降级）：" + (data.reason || data.error || "未知原因")
+          : (data.error || "没算成");
+        return;
+      }
       const sheet = data.on_sheet
         ? (data.hit
           ? "和卷面答案对上了。"
@@ -51,9 +57,24 @@
     q.addEventListener("keydown", (ev) => {
       if (ev.key === "Enter" && (ev.ctrlKey || ev.metaKey)) ask();
     });
+    const statusBox = document.getElementById("status");
+    fetch("api/status").then((r) => r.json()).then((st) => {
+      if (!st.backend_ready) {
+        statusBox.style.display = "block";
+        statusBox.textContent = "后端未就绪（降级）：" + (st.reason || "权重或考卷数据缺失，仅能展示界面。");
+      }
+    }).catch(() => {
+      statusBox.style.display = "block";
+      statusBox.textContent = "状态接口取不到（服务未起或异常）。";
+    });
     fetch("api/facts").then((r) => r.json()).then((data) => {
       const ul = document.getElementById("facts");
-      for (const row of data.facts) {
+      if (data.degraded) {
+        const li = document.createElement("li");
+        li.textContent = "考卷数据不可用（降级）：" + (data.reason || "未知原因");
+        ul.appendChild(li);
+      }
+      for (const row of data.facts || []) {
         const li = document.createElement("li");
         li.textContent = row.exam;
         li.addEventListener("click", () => { q.value = row.exam; ask(); });

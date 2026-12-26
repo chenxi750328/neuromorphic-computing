@@ -24,6 +24,7 @@ from s5_arch_outer_loop import B14Proposition, B15OuterLoop, run_outer_loop, wh_
 from s5_arch_stage1 import ArchStage1
 from s5_b4_latency import make_b5_lif
 from s5_vocab import build_vocab
+from n0_online_ce_policy import resolve_online_ce
 
 EPOCHS = 8
 N_CLS = 20
@@ -330,11 +331,14 @@ def _run_protocol(
     slot_extra: bool = False,
     slot_k: int = 1,
     stop_after_phase1: bool = False,
+    online_ce: bool | None = None,
 ) -> dict:
     """同一套步骤：先教前 10、读出对照走 gate 轨、再冻旧行加 EWC 教后 10。front 只换 B2a。
 
     stop_after_phase1：阶段一存盘点。默认 False，调用方不传时仍是一个进程跑完两段。
+    online_ce：O8 每拍 CE；None 时读 n0-o8-merge-policy-v0 / N0_ONLINE_CE。
     """
+    oc = resolve_online_ce(online_ce)
     stage1, b6, b10, b14, b15, opt_wp, opt_wh, device = _fresh_same_arch(
         seed, vocab, front, idf_pow=idf_pow
     )
@@ -368,6 +372,7 @@ def _run_protocol(
                 y=None, teach=True, k_loop=6,
                 train_wp_opt=opt_wp, train_wh_opt=opt_wh, update_wg=True,
                 write_log=write_log, wh_cap_supervise=True,
+                online_ce=oc,
                 answer_head=answer_head, answer_text=rec["answer"],
                 answer_extra_detach=aux_detach,
                 answer_slot_extra=slot_extra,
@@ -514,6 +519,7 @@ def _run_protocol(
                 train_wp_opt=opt_wp, train_wh_opt=opt_wh, update_wg=True,
                 write_log=write_log_stage2, wh_cap_supervise=True,
                 ewc={"fisher": fisher, "theta_star": theta_star, "lambda": LAMBDA_EWC, "named_params": named_ewc},
+                online_ce=oc,
                 answer_head=answer_head, answer_text=rec["answer"],
                 answer_extra_detach=aux_detach,
                 answer_slot_extra=slot_extra,
@@ -577,6 +583,7 @@ def _run_protocol(
     arch_live["six_checks"] = six
 
     out = {
+        "online_ce": oc,
         "exam_first": exam_first,
         "exam_second": exam_second,
         "retest_first": retest_first,
@@ -614,6 +621,7 @@ def _run_protocol(
             "front": front,
             "idf_pow": float(getattr(stage1, "idf_pow", 1.0)),
             "seed": seed,
+            "online_ce": oc,
         }
     return out
 
@@ -675,6 +683,8 @@ def continue_answer_phase2(
     consol_differ = bool(resume["consol_differ"])
     exam_first = float(resume["exam_first"])
     exam_first_diag = float(resume["exam_first_diag"])
+    # 旧盘无字段时默认整句 CE，与阶段一训练方式一致。
+    oc = bool(resume.get("online_ce", False))
 
     write_log_stage2: list[dict] = []
     surprise_phase2: list[float] = []
@@ -691,6 +701,7 @@ def continue_answer_phase2(
                 train_wp_opt=opt_wp, train_wh_opt=opt_wh, update_wg=True,
                 write_log=write_log_stage2, wh_cap_supervise=True,
                 ewc={"fisher": fisher, "theta_star": theta_star, "lambda": LAMBDA_EWC, "named_params": named_ewc},
+                online_ce=oc,
                 answer_head=answer_head, answer_text=rec["answer"],
                 answer_extra_detach=aux_detach,
                 answer_slot_extra=slot_extra,
@@ -749,6 +760,7 @@ def continue_answer_phase2(
         loop_d=arch_live["loop_live_d"],
     )
     out = {
+        "online_ce": oc,
         "exam_first": exam_first,
         "exam_second": exam_second,
         "retest_first": retest_first,
@@ -784,6 +796,7 @@ def continue_answer_phase2(
 
 def _run_joint(seed: int, vocab, rows: list[dict], front: str, slot_extra: bool = False, use_front: bool = True, slot_k: int = 1) -> dict:
     """20 条一次教完，不分前后阶段、不冻结。每一句停后仍整理。只作参照，不进①②③。"""
+    oc = resolve_online_ce()
     stage1, b6, b10, b14, b15, opt_wp, opt_wh, device = _fresh_same_arch(seed, vocab, front)
     answer_head = AnswerReadout(answer_symbols(rows), extra_dim=64)
     opt_wp.add_param_group({"params": list(answer_head.parameters()), "lr": 3e-3, "weight_decay": 0.0})
@@ -799,6 +812,7 @@ def _run_joint(seed: int, vocab, rows: list[dict], front: str, slot_extra: bool 
                 y=None, teach=True, k_loop=6,
                 train_wp_opt=opt_wp, train_wh_opt=opt_wh, update_wg=True,
                 write_log=write_log, wh_cap_supervise=True,
+                online_ce=oc,
                 answer_head=answer_head, answer_text=rec["answer"],
             )
             consolidate_sentence(b6, b10, bb, write_log[n_log:])
@@ -978,6 +992,8 @@ def main(argv: list[str] | None = None) -> int:
     payload = {
         "schema": "chendong-n0-full-arch-train-v0",
         "ok": True,
+        "online_ce_default": resolve_online_ce(),
+        "online_ce_policy": "chendong/config/n0-o8-merge-policy-v0.json",
         "has_neural_substrate": False,
         "decides_complete_architecture": False,
         "stage": "阶段一+阶段末读出对照+阶段二(旧行冻结+EWC)全接，①②③三数首次一起出",

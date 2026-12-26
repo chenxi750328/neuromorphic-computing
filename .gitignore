@@ -26,3 +26,8 @@ docs/科普/renders/**/*.mp4
 docs/科普/renders/**/*.mp3
 docs/科普/renders/**/*.gif
 docs/科普/renders/**/*_still.png
+
+# #7 陈东看板：考卷数据入库，其余 data/ 维持忽略（权重走 Release，不入库）
+!chendong/data/
+chendong/data/*
+!chendong/data/exam-facts-v0.jsonl
