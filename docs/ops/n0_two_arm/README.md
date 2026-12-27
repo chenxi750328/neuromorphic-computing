@@ -35,3 +35,15 @@ cd /home/cx/neuromorphic-computing
 ```
 
 约 4 秒（CPU）。结果由固定种子决定；重跑与首次逐字节相同（`cmp` rc=0）。
+
+## 基线完整性（TSK-DEL-1149 · F1/F2 加固）
+
+- 基线：`chendong/data/exam-facts-v0.jsonl` — **20 行**，sha256 `8b66130582344f0027f0056b7d31c781a033e3819dae9e1f5ef6154b3f04e688`。
+- `load_facts` 是唯一入口：先算文件 sha256，与代码里**硬编码字面量** `EXPECTED_FACTS_SHA256` 比对（不读结果 JSON / README / 任何可变文件）；不匹配 ⇒ stderr 打印「sha256 不匹配: 实际 … / 期望 …」并以 **rc=2 拒跑**；没有 `--no-verify-facts` 之类跳过开关。
+- 入库件同值：结果 JSON `meta.facts.sha256`（以及 `meta.facts.expected_sha256`）= 上式；`meta.facts.n` = 20。
+- 第三方复算（不依赖本仓代码）：
+  ```bash
+  sha256sum chendong/data/exam-facts-v0.jsonl
+  # 应得 8b66130582344f0027f0056b7d31c781a033e3819dae9e1f5ef6154b3f04e688  chendong/data/exam-facts-v0.jsonl
+  ```
+- git 跟踪：基线被 `.gitignore:11` 的 `data/` 忽略，已按本仓既有惯例 `git add -f` 入库（仓内已有 30 个同类先例）；跟踪后 `git diff -- chendong/data/exam-facts-v0.jsonl` 恢复判别力（改 1 字节 ⇒ 非 0 行；未跟踪时恒 0 行 = 空判据）。

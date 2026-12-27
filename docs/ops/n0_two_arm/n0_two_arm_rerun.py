@@ -46,7 +46,10 @@ def main(argv: list[str] | None = None) -> int:
             "ruling": "TSK-DEC-1041 option C",
             "repro_command": ".venv/bin/python docs/ops/n0_two_arm/n0_two_arm_rerun.py --out docs/ops/n0_two_arm/n0_two_arm_rerun_result.json",
             "facts": {"path": "chendong/data/exam-facts-v0.jsonl", "n": len(facts),
-                      "note": "20 条基线事实只读；未改动（diff 为空）"},
+                      "sha256": impl.facts_sha256(args.facts),
+                      "expected_sha256": impl.EXPECTED_FACTS_SHA256,
+                      "note": "20 条基线事实只读；loader 先校验硬编码 sha256，不匹配即拒跑（TSK-DEL-1149）"},
+            "hardening": "TSK-DEL-1149：load_facts sha256 断言 + 哈希入库（meta.facts.sha256/README）+ git 跟踪基线；读数不变",
             "schemes": {
                 "A": "三层拆开：输入层(位置编码) / 记忆层(原型库 P + 吸引子联想召回 2 步) / 决策层(读出头 R)",
                 "B": "存算一体（算法结构口径，非硬件忆阻器）：输入层 / 同一张网 W 的动力学(8 拍) / 读出头 R",

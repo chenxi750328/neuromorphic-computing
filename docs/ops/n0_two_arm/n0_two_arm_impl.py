@@ -18,8 +18,10 @@
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import random
+import sys
 from pathlib import Path
 
 import torch
@@ -40,16 +42,40 @@ PAD = "<PAD>"
 
 DEFAULT_FACTS = Path(__file__).resolve().parents[3] / "chendong/data/exam-facts-v0.jsonl"
 
+# 20 条基线事实（chendong/data/exam-facts-v0.jsonl）的期望 sha256 —— **硬编码字面量**（TSK-DEL-1149）。
+# 硬条件（陈正齐 ac-confirm §一(a) A1）：不得从结果 JSON / README / 任何可变文件读取；
+# 否则又变成「拿自己的产物证明自己」的自证循环。改基线任一字节 ⇒ load_facts 拒跑（rc=2）。
+EXPECTED_FACTS_SHA256 = "8b66130582344f0027f0056b7d31c781a033e3819dae9e1f5ef6154b3f04e688"
+EXPECTED_FACTS_ROWS = 20
+
 
 # ---------------- 真实 20 条事实（只读） ----------------
+def facts_sha256(path: str | Path = DEFAULT_FACTS) -> str:
+    """磁盘上 20 条基线事实文件的 sha256（十六进制）。"""
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
 def load_facts(path: str | Path = DEFAULT_FACTS) -> list[dict]:
+    """唯一入口：先校验基线 sha256（硬编码常量），不匹配即拒跑（rc=2，stderr 报实际/期望两哈希）。
+
+    TSK-DEL-1149（TSK-DEL-1147 第二席核验 F1）：此前只有行数/标签断言，不校验内容未变 ——
+    基线被改了 1 个字节能照样跑完。现在期望哈希写死在代码里（见 EXPECTED_FACTS_SHA256）。
+    """
+    actual = facts_sha256(path)
+    if actual != EXPECTED_FACTS_SHA256:
+        print(
+            "基线 sha256 不匹配: 实际 %s / 期望 %s（%s）—— 20 条基线事实只读，拒跑（TSK-DEL-1149）"
+            % (actual, EXPECTED_FACTS_SHA256, path),
+            file=sys.stderr,
+        )
+        raise SystemExit(2)
     facts = []
     with open(path, encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if line:
                 facts.append(json.loads(line))
-    assert len(facts) == 20, f"20 条基线事实应为 20 条，实得 {len(facts)}"
+    assert len(facts) == EXPECTED_FACTS_ROWS, f"20 条基线事实应为 20 条，实得 {len(facts)}"
     assert [f["label"] for f in facts] == list(range(20))
     return facts
 
