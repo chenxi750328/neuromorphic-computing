@@ -1,15 +1,13 @@
 {
- "date": "2026-12-27",
- "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261227_digest.md",
- "watchlist_count": 82,
+ "date": "2026-12-28",
+ "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261228_digest.md",
+ "watchlist_count": 84,
  "highlights": [
-  "MemNeuron：局部有源忆阻器存内计算 + STDP 器件级神经元（IEEE 早期访问，日期未核）",
-  "Zenodo 预印本：Residue Cooling Hypothesis——Intel Loihi 2 涌现式扩展与效率悬崖（未经同行评审）",
-  "BrainChip AKD1500 提供 M.2 形态，面向无风扇边缘 AI（CES 2027 演示 12-24 已报）",
-  "NeuroWare 公布首批 Catalyst Fund 资助（公布日期未核）",
-  "去重跳过 4 条：微电子所 CIM 架构、时识科技融资、BrainChip CES 演示、碳硅融合生物脑",
-  "未核跳过 5 条（军内综述 token 链接 / CACM 转载 / coaa 预印本等）",
-  "观察清单 78 → 82（新增 4 条）"
+  "BCU-YOLO：类脑加速 fabric 在天玑芯片跑 YOLO 无人机场景（IEEE）",
+  "Neuromorphic Computing Chips for Edge AI：类脑硬件架构综述（Semantic Scholar PDF）",
+  "去重跳过 4 条：Zenodo 端侧 LLM 推理、微电子所 CIM、MemNeuron、张旭产业化",
+  "领域未核跳过 1 条：科协 300 微米微孔感知科普文",
+  "观察清单 82 → 84（新增 2 条）"
  ],
- "updated": "2026-12-27T03:27:00+08:00"
+ "updated": "2026-12-28T03:30:00+08:00"
 }
