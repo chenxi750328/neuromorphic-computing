@@ -154,3 +154,8 @@ neuromorphic-computing/
 ---
 
 *维护人：陈正共 · 报告日期以 daily_progress / 看板为准。*
+
+
+## License
+
+This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
