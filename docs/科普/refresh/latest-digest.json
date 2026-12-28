@@ -1,13 +1,21 @@
 {
- "date": "2026-12-28",
- "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261228_digest.md",
- "watchlist_count": 84,
+ "date": "2026-12-29",
+ "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261229_digest.md",
+ "watchlist_count": 96,
  "highlights": [
-  "BCU-YOLO：类脑加速 fabric 在天玑芯片跑 YOLO 无人机场景（IEEE）",
-  "Neuromorphic Computing Chips for Edge AI：类脑硬件架构综述（Semantic Scholar PDF）",
-  "去重跳过 4 条：Zenodo 端侧 LLM 推理、微电子所 CIM、MemNeuron、张旭产业化",
-  "领域未核跳过 1 条：科协 300 微米微孔感知科普文",
-  "观察清单 82 → 84（新增 2 条）"
- ],
- "updated": "2026-12-28T03:30:00+08:00"
+  "ACS Nano Letters：Picojoule-Energy Mott Neural Encoder（皮焦耳级 Mott 神经编码器）",
+  "Nature Electronics：印刷忆阻器人工神经元（Artificial neurons made with printed memristors）",
+  "Nature Nanotech：Mott 神经元 + 自旋存储的事件驱动 SNN（补充材料）",
+  "动态视觉 + 类脑域泛化的非接触式机械故障诊断（ScienceDirect）",
+  "Neuromorphic Silicon Suite（PVT 感知/随机 LIF/片上 STDP/Crossbar 编程，arXiv 2606.22635）",
+  "AceleradorSNN：FPGA 上 SNN + 动态图像信号处理（arXiv 2603.28429）",
+  "DVA-Neurons：自适应 LIF 神经元设计与验证（arXiv 2609.22775）",
+  "npj AI：可持续类脑计算在工程力学（sustainable neuromorphic computing）",
+  "Leti-CEA：把 ReRAM 编程噪声变成片上 AI 学习引擎",
+  "KAIST：晶体管基「神经桥」连接两个生物神经网络",
+  "科技日报：碳硅融合「生物大脑」开辟智能算力新赛道（12-15）",
+  "科技日报：移动云国产 GPU+类脑芯片异构混合推理系统",
+  "TechGig：类脑计算进展、主流化仍在等待",
+  "观察清单 84 → 96（新增 12 条，全部按 URL 去重）"
+ ]
 }
