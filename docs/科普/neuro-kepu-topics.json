@@ -2,7 +2,7 @@
  "schema": "neuro-kepu-topics-v1",
  "title": "类脑网络 · 科普专题馆",
  "owner": "陈正共",
- "updated": "2026-12-29T03:30:00+08:00",
+ "updated": "2026-12-30T03:30:00+08:00",
  "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
  "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
  "cast": {
@@ -2339,6 +2339,84 @@
    "url": "https://techgig.com/news/industry/neuromorphic-computing-advances-but-mainstream-adoption-awaits/135079791",
    "query": "neuromorphic mainstream adoption survey",
    "added": "2026-12-29T03:30:00+08:00"
+  },
+  {
+   "title": "KAIST laser light neuromorphic memory（EurekAlert）",
+   "url": "https://www.eurekalert.org/news-releases/1154782",
+   "query": "KAIST laser neuromorphic memory",
+   "added": "2026-12-30T03:30:00+08:00"
+  },
+  {
+   "title": "IEEE TSC：Unifying Feed-Forward and Weight-Gradient（on-chip SNN learning）",
+   "url": "https://www.computer.org/csdl/journal/si/2026/11/11684516/2jDGtZJURLq",
+   "query": "on-chip SNN learning architecture",
+   "added": "2026-12-30T03:30:00+08:00"
+  },
+  {
+   "title": "arXiv 2610.17463：FPGA-Based SNN for Spatiotemporal Pattern Learning",
+   "url": "https://arxiv.org/abs/2610.17463",
+   "query": "FPGA spiking neural network spatiotemporal",
+   "added": "2026-12-30T03:30:00+08:00"
+  },
+  {
+   "title": "ACS AMI：Brain-Inspired Tactile Sensing and Closed-Loop HMI",
+   "url": "https://pubs.acs.org/aaembp/article-abstract/8/23/10136/5475138/Brain-Inspired-Tactile-Sensing-and-Closed-Loop-HMI",
+   "query": "neuromorphic tactile sensing HMI",
+   "added": "2026-12-30T03:30:00+08:00"
+  },
+  {
+   "title": "Zenodo：Emerging Memristor-Based Neuromorphic VLSI Architectures",
+   "url": "https://zenodo.org/records/25093527",
+   "query": "memristor neuromorphic VLSI architectures",
+   "added": "2026-12-30T03:30:00+08:00"
+  },
+  {
+   "title": "CASIA：IEEE TNNLS 2027 Outstanding Paper Award（deep SNN scaling）",
+   "url": "http://english.ia.ac.cn/ne/rp/202612/t20261217_1245929.html",
+   "query": "deep spiking neural network scaling",
+   "added": "2026-12-30T03:30:00+08:00"
+  },
+  {
+   "title": "ACS Nano Letters：Digital-to-Analog Conversion of Resistive Switching in NbSe3–xOx",
+   "url": "https://pubs.acs.org/nalefd/article-abstract/doi/10.1021/acs.nanolett.6c03529/5482482/Digital-to-Analog-Conversion-of-Resistive",
+   "query": "NbSe3-xOx resistive switching analog",
+   "added": "2026-12-30T03:30:00+08:00"
+  },
+  {
+   "title": "科技日报：第二届脑机技术与产业融合发展大会在广州举行（2026-12-21）",
+   "url": "https://www.stdaily.com/web/gdxw/2026-12/21/content_633516.html",
+   "query": "脑机技术 产业融合 大会 广州",
+   "added": "2026-12-30T03:30:00+08:00"
+  },
+  {
+   "title": "中国科协：第一届脑网络组与脑机智能大会在哈工大深圳举行",
+   "url": "https://www.cast.org.cn/xw/qgxh/XSJL/art/2026/art_26326784783f438cbff912f942cdb40d.html",
+   "query": "脑网络组 脑机智能 大会",
+   "added": "2026-12-30T03:30:00+08:00"
+  },
+  {
+   "title": "网易：神经重症脑机接口大会在津举行",
+   "url": "https://www.163.com/dy/article/LDVMBU6T05346RC6.html",
+   "query": "神经重症脑机接口大会 天津",
+   "added": "2026-12-30T03:30:00+08:00"
+  },
+  {
+   "title": "科学网：十亿参数级大语言模型能耗大幅降低（2026-12）",
+   "url": "https://news.sciencenet.cn/htmlnews/2026/12/576982.shtm",
+   "query": "大语言模型 能耗 降低 类脑",
+   "added": "2026-12-30T03:30:00+08:00"
+  },
+  {
+   "title": "中科院脑智卓越中心：蒲慕明——脑科学能给人工智能发展带来什么启发",
+   "url": "http://cebsit.cas.cn/xwen/mtsm/2019n/202612/t20261224_8329047.html",
+   "query": "蒲慕明 脑科学 人工智能",
+   "added": "2026-12-30T03:30:00+08:00"
+  },
+  {
+   "title": "江苏科技创业：神经形态计算——一群芯片学着像人脑一样偷懒",
+   "url": "https://www.jscxyp.cn/kycgk/12062.html",
+   "query": "神经形态计算 芯片 产学研",
+   "added": "2026-12-30T03:30:00+08:00"
   }
  ],
  "publish": {

@@ -1,21 +1,23 @@
 {
- "date": "2026-12-29",
- "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261229_digest.md",
- "watchlist_count": 96,
+ "date": "2026-12-30",
+ "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261230_digest.md",
+ "watchlist_count": 109,
  "highlights": [
-  "ACS Nano Letters：Picojoule-Energy Mott Neural Encoder（皮焦耳级 Mott 神经编码器）",
-  "Nature Electronics：印刷忆阻器人工神经元（Artificial neurons made with printed memristors）",
-  "Nature Nanotech：Mott 神经元 + 自旋存储的事件驱动 SNN（补充材料）",
-  "动态视觉 + 类脑域泛化的非接触式机械故障诊断（ScienceDirect）",
-  "Neuromorphic Silicon Suite（PVT 感知/随机 LIF/片上 STDP/Crossbar 编程，arXiv 2606.22635）",
-  "AceleradorSNN：FPGA 上 SNN + 动态图像信号处理（arXiv 2603.28429）",
-  "DVA-Neurons：自适应 LIF 神经元设计与验证（arXiv 2609.22775）",
-  "npj AI：可持续类脑计算在工程力学（sustainable neuromorphic computing）",
-  "Leti-CEA：把 ReRAM 编程噪声变成片上 AI 学习引擎",
-  "KAIST：晶体管基「神经桥」连接两个生物神经网络",
-  "科技日报：碳硅融合「生物大脑」开辟智能算力新赛道（12-15）",
-  "科技日报：移动云国产 GPU+类脑芯片异构混合推理系统",
-  "TechGig：类脑计算进展、主流化仍在等待",
-  "观察清单 84 → 96（新增 12 条，全部按 URL 去重）"
- ]
+  "KAIST：用激光光写入「神经形态记忆」（EurekAlert）",
+  "IEEE TSC（2026-11）：Unifying Feed-Forward and Weight-Gradient——片上 SNN 学习高能效统一架构",
+  "arXiv 2610.17463：FPGA 上 SNN 时空模式学习与分类",
+  "ACS AMI：类脑触觉传感与闭环人机交互",
+  "Zenodo：忆阻器类脑 VLSI 架构进展综述",
+  "FZ Jülich：面向高效 AI 的短时保持记忆器件",
+  "中科院自动化所：获 IEEE TNNLS 2027 Outstanding Paper Award（深度 SNN scaling 瓶颈）",
+  "ACS Nano Letters：NbSe3–xOx 阻变数模转换",
+  "科技日报：第二届脑机技术与产业融合发展大会在广州举行（12-21）",
+  "中国科协：第一届脑网络组与脑机智能大会在哈工大（深圳）举行",
+  "网易：神经重症脑机接口大会在津举行",
+  "科学网：十亿参数级大语言模型能耗大幅降低",
+  "中科院脑智中心（中国经营报）：蒲慕明谈脑科学对 AI 的启发（12-24）",
+  "江苏科技创业：神经形态计算——一群芯片学着像人脑一样偷懒（产学研）",
+  "观察清单 96 → 109（新增 13 条，全部按 URL 去重）"
+ ],
+ "updated": "2026-12-30T03:30:00+08:00"
 }
