@@ -1,23 +1,13 @@
 {
- "date": "2026-12-30",
- "digest_file": "/docs/neuromorphic-computing/科普/refresh/20261230_digest.md",
- "watchlist_count": 109,
- "highlights": [
-  "KAIST：用激光光写入「神经形态记忆」（EurekAlert）",
-  "IEEE TSC（2026-11）：Unifying Feed-Forward and Weight-Gradient——片上 SNN 学习高能效统一架构",
-  "arXiv 2610.17463：FPGA 上 SNN 时空模式学习与分类",
-  "ACS AMI：类脑触觉传感与闭环人机交互",
-  "Zenodo：忆阻器类脑 VLSI 架构进展综述",
-  "FZ Jülich：面向高效 AI 的短时保持记忆器件",
-  "中科院自动化所：获 IEEE TNNLS 2027 Outstanding Paper Award（深度 SNN scaling 瓶颈）",
-  "ACS Nano Letters：NbSe3–xOx 阻变数模转换",
-  "科技日报：第二届脑机技术与产业融合发展大会在广州举行（12-21）",
-  "中国科协：第一届脑网络组与脑机智能大会在哈工大（深圳）举行",
-  "网易：神经重症脑机接口大会在津举行",
-  "科学网：十亿参数级大语言模型能耗大幅降低",
-  "中科院脑智中心（中国经营报）：蒲慕明谈脑科学对 AI 的启发（12-24）",
-  "江苏科技创业：神经形态计算——一群芯片学着像人脑一样偷懒（产学研）",
-  "观察清单 96 → 109（新增 13 条，全部按 URL 去重）"
- ],
- "updated": "2026-12-30T03:30:00+08:00"
+  "date": "2026-12-31",
+  "digest_file": "docs/科普/refresh/20261231_digest.md",
+  "watchlist_count": 113,
+  "highlights": [
+    "T&F 综述：忆阻器器件从阻变物理到系统级协同设计（边缘 AI/类脑）",
+    "时识科技完成数亿元 C 轮融资：类脑感算芯片产业化+脑机接口加速",
+    "北大医院脑机接口体系化布局：两大重点实验室揭牌+国家科技重大专项启动",
+    "光明网：我国团队开辟「人脑作为超级算力」新赛道",
+    "CACM：研究者弃 GPU 降 AI 能耗（类脑/非冯路线观察）"
+  ],
+  "updated": "2026-12-31T04:01:00+08:00"
 }
