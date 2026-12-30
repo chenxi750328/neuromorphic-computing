@@ -18,7 +18,12 @@ from pathlib import Path
 NEURO = Path(__file__).resolve().parents[1]
 CHD = NEURO / "chendong"
 VC = Path(os.environ.get("VCOMPANY_ROOT", "/home/cx/vcompany"))
-MILESTONES = VC / "data" / "neuromorphic-milestones.json"
+# 里程碑真源路径可配置（issue #11）：NEURO_MILESTONES 直指文件 > VCOMPANY_ROOT > 默认 vcompany 路径。
+# 干净机器上没有该文件（promote 会返回 no_milestones，不崩）；测试对 live 盘断言须先跳过。
+MILESTONES = Path(
+    os.environ.get("NEURO_MILESTONES")
+    or (VC / "data" / "neuromorphic-milestones.json")
+)
 GATE_LATEST = NEURO / "data" / "g3g4g5-goal-gate-latest.json"
 
 GREEN_HEADLINE = "§3机侧门禁绿·G3=7日+L0+书面·G4 O34·G5测不清·WO未关"

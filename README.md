@@ -52,7 +52,7 @@ python3 scripts/daily_progress_report.py
 ## 任务 2：需求分析 → 设计 → 开发 → 验证（阶段划分）
 
 1. **需求**：v0 [docs/requirements_v0.md](docs/requirements_v0.md) · **v1（评审基线）** [docs/requirements_v1.md](docs/requirements_v1.md)（**MNIST + Phase1 SNN 仿真**）。  
-2. **流程**：研究轨 IPD/QA 裁剪 [docs/IPD-QA流程裁剪_待VP总裁批准.md](docs/IPD-QA流程裁剪_待VP总裁批准.md) · CI：`python3 scripts/qa-neuro-baseline-run.py --tier ci`
+2. **流程**：研究轨 IPD/QA 裁剪 [docs/IPD-QA流程裁剪_待VP总裁批准.md](docs/IPD-QA流程裁剪_待VP总裁批准.md) · CI：`python3 scripts/qa-neuro-baseline-run.py --tier ci`（需 verilator/yosys，见「本地 CI 与测试」）
 2. **设计**：训练/推理软件栈、数据与实验协议、多硬件分工（4090 / Atlas / FPGA）、能效与精度 KPI。  
 3. **开发**：在 WSL 内统一版本管理；昇腾与 FPGA 侧各自子目录与构建说明（后续补充）。  
 4. **验证**：可复现实验、基准任务（含小样本/自学习子集）、能耗与延迟测量（**能耗/延迟目前未测，属后续工作**）；工业场景（如贴膜机）在 KPI 明确后作为场景验收之一。
@@ -66,6 +66,39 @@ python3 scripts/train_mnist_snn.py --seed 42 --epochs 10
 ```
 
 输出：`runs/<时间戳>/metrics.json`、`checkpoint.pt`。仅评估：`--eval-only --checkpoint runs/.../checkpoint.pt`。
+
+## 本地 CI 与测试（干净 clone）
+
+### 依赖
+
+- `tests/`：只用 `pytest`（见 `requirements.txt`）。
+- **`python3 scripts/qa-neuro-baseline-run.py --tier ci` 需要 `verilator` 与 `yosys`**（开源 RTL 仿真 / 综合门；
+  不依赖 Vivado）：`N-CI-VERILATOR`、`N-CI-YOSYS-S1` 等门缺工具会 fail。
+
+```bash
+# Debian / Ubuntu（WSL 同）
+sudo apt-get update && sudo apt-get install -y verilator yosys
+verilator --version && yosys -V    # 自检
+```
+
+### 跑测试
+
+```bash
+python3 -m pytest tests/ -q
+```
+
+- 干净 clone **不含**本地私有数据（`.gitignore` 的 `data/`、`chendong/data/*`、以及
+  `/home/cx/vcompany/data/neuromorphic-milestones.json`）：依赖它们的 live 断言会
+  **`skip` 并写明缺哪份文件**（不再失败；issue #11 口径「需私有数据 + 标注」）。
+- 里程碑真源路径可配置：`NEURO_MILESTONES=/path/milestones.json`（直指文件）或
+  `VCOMPANY_ROOT=/path/vcompany`（取 `data/neuromorphic-milestones.json`）；不设时默认 vcompany 路径。
+- 带 `tmp_path` 夹具的单测在干净 clone 照常跑，不依赖私有数据。
+
+### 分支提示
+
+**默认分支 `main` 不是这条线的最新进展**：N0 两方案对比（TSK-DEL-1144/1145/1147/1149）与
+12-25~12-30 日报告在 `feature/n0-full-arch-interface`（尚未合入 `main`；两线自 `3442659` 分叉，
+main 领先 13 条、该分支领先 10 条）。是否合入 `main` 由 PL/总裁按流程决定；在此之前看 N0 最新材料请用该分支。
 
 ## 陈东看板（chendong）
 
