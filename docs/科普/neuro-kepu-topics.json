@@ -2,7 +2,7 @@
   "schema": "neuro-kepu-topics-v1",
   "title": "类脑网络 · 科普专题馆",
   "owner": "陈正共",
-  "updated": "2026-12-31T04:01:00+08:00",
+  "updated": "2027-01-01T03:12:00+08:00",
   "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
   "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
   "cast": {
@@ -2441,6 +2441,24 @@
       "url": "https://cacm.acm.org/feed-content/researchers-ditch-gpus-to-cut-ai-energy-use/",
       "query": "neuromorphic alternative GPU energy",
       "added": "2026-12-31T04:01:00+08:00"
+    },
+    {
+      "title": "ACS Nano：单磁隧道结 Hodgkin–Huxley 脉冲神经元",
+      "url": "https://pubs.acs.org/ancac3/article-abstract/doi/10.1021/acsnano.6c18020",
+      "query": "MTJ Hodgkin-Huxley spiking neuron",
+      "added": "2027-01-01T03:12:00+08:00"
+    },
+    {
+      "title": "IEEE：资源可重构混合 CNN-SNN 神经形态处理器（MER-LIF）",
+      "url": "https://ieeexplore.ieee.org/document/11829902",
+      "query": "hybrid CNN-SNN neuromorphic processor",
+      "added": "2027-01-01T03:12:00+08:00"
+    },
+    {
+      "title": "arXiv：Spikes as Needed——分布式神经形态编码",
+      "url": "https://export.arxiv.org/abs/2612.40014",
+      "query": "distributed neuromorphic encoding",
+      "added": "2027-01-01T03:12:00+08:00"
     }
   ],
   "publish": {
