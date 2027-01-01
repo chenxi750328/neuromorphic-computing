@@ -1,13 +1,13 @@
 {
-  "date": "2027-01-01",
-  "digest_file": "docs/科普/refresh/20270101_digest.md",
-  "watchlist_count": 116,
+  "date": "2027-01-02",
+  "digest_file": "docs/科普/refresh/20270102_digest.md",
+  "watchlist_count": 121,
   "highlights": [
-    "Sci Adv：单 VC-MTJ 器件集成神经元+树突功能（纳秒磁动力学）",
-    "ACS Nano：单 MTJ Hodgkin–Huxley 脉冲神经元",
-    "IEEE：资源可重构混合 CNN-SNN 处理器（MER-LIF，边缘推理）",
-    "科技日报：「三全」运动脑机接口超 1 万小时，高位截瘫患者脑控辅助行走",
-    "Neuralink 完成关键临床试验首例人体植入"
+    "ACS AMI：无滤光片神经形态视觉（a-IGZO:GNS 突触异质结，传感器内光谱分类）",
+    "TechRxiv：大规模神经形态硬件与软件平台综述",
+    "NSF PAR：NeoHebbian 突触 + 循环 SNN 混合训练两件（在线训练方向）",
+    "网易科技：埃因霍温理工用 AI 设计类脑芯片，验证数月→3 小时，明年初流片",
+    "植入式脑机接口进审批目录；中信建投看好 BCI 行业"
   ],
-  "updated": "2027-01-01T03:12:00+08:00"
+  "updated": "2027-01-02T03:10:00+08:00"
 }

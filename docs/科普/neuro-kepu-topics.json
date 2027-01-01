@@ -2,7 +2,7 @@
   "schema": "neuro-kepu-topics-v1",
   "title": "类脑网络 · 科普专题馆",
   "owner": "陈正共",
-  "updated": "2027-01-01T03:12:00+08:00",
+  "updated": "2027-01-02T03:10:00+08:00",
   "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
   "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
   "cast": {
@@ -2459,6 +2459,36 @@
       "url": "https://export.arxiv.org/abs/2612.40014",
       "query": "distributed neuromorphic encoding",
       "added": "2027-01-01T03:12:00+08:00"
+    },
+    {
+      "title": "TechRxiv：大规模神经形态计算硬件与软件平台综述",
+      "url": "https://www.techrxiv.org/doi/full/10.36227/techrxiv.176422348.88271815/v1",
+      "query": "neuromorphic hardware software platforms review",
+      "added": "2027-01-02T03:10:00+08:00"
+    },
+    {
+      "title": "NSF PAR：NeoHebbian 突触加速神经形态硬件在线训练",
+      "url": "https://par.nsf.gov/biblio/10711768-neohebbian-synapses-accelerate-online-training-neuromorphic-hardware",
+      "query": "NeoHebbian online training neuromorphic",
+      "added": "2027-01-02T03:10:00+08:00"
+    },
+    {
+      "title": "NSF PAR：循环 SNN 可规模化混合训练",
+      "url": "https://par.nsf.gov/biblio/10711767-scalable-hybrid-training-approach-recurrent-spiking-neural-networks",
+      "query": "recurrent SNN hybrid training",
+      "added": "2027-01-02T03:10:00+08:00"
+    },
+    {
+      "title": "ACS AMI：无滤光片神经形态视觉 a-IGZO:GNS 突触异质结",
+      "url": "https://pubs.acs.org/aamick/article-abstract/doi/10.1021/acsami.6c21212",
+      "query": "filter-free neuromorphic vision IGZO",
+      "added": "2027-01-02T03:10:00+08:00"
+    },
+    {
+      "title": "Wiley AEL：忆阻器-选择器集成策略与挑战（存内计算）",
+      "url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/aelm.70558",
+      "query": "memristor selector integration compute-in-memory",
+      "added": "2027-01-02T03:10:00+08:00"
     }
   ],
   "publish": {
