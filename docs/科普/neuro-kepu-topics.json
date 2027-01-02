@@ -2,7 +2,7 @@
   "schema": "neuro-kepu-topics-v1",
   "title": "类脑网络 · 科普专题馆",
   "owner": "陈正共",
-  "updated": "2027-01-02T03:10:00+08:00",
+  "updated": "2027-01-03T03:08:00+08:00",
   "disclaimer": "人脑与类脑专题介绍公开研究；本项目的设计、例子和进度只写在末专题，以及个别专题底部的「本项目中的例子」。动画解释机制。规模与功耗为常见数量级，存在争议区间。",
   "animation_rule": "原理动画必须连续运动演示机制；禁止静图翻页。年表片不得充当原理。",
   "cast": {
@@ -2489,6 +2489,18 @@
       "url": "https://advanced.onlinelibrary.wiley.com/doi/10.1002/aelm.70558",
       "query": "memristor selector integration compute-in-memory",
       "added": "2027-01-02T03:10:00+08:00"
+    },
+    {
+      "title": "TechOrange：UCSC 在 Loihi 2 上去矩阵乘法做 LLM 推理（能耗比边缘 GPU 少 28 倍）",
+      "url": "https://techorange.com/2026/12/21/ucsc-matmul-free-llm-loihi2/",
+      "query": "matmul-free LLM inference Loihi",
+      "added": "2027-01-03T03:08:00+08:00"
+    },
+    {
+      "title": "UKRI GTR：Future Memcomputing Arrays for Next Generation Computer Vision",
+      "url": "https://gtr.ukri.org/find-research-and-innovation/project/224fb6d6-0aad-4cec-b59c-be56be1ecfa8",
+      "query": "memcomputing arrays computer vision",
+      "added": "2027-01-03T03:08:00+08:00"
     }
   ],
   "publish": {

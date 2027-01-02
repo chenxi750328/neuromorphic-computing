@@ -1,13 +1,12 @@
 {
-  "date": "2027-01-02",
-  "digest_file": "docs/科普/refresh/20270102_digest.md",
-  "watchlist_count": 121,
+  "date": "2027-01-03",
+  "digest_file": "docs/科普/refresh/20270103_digest.md",
+  "watchlist_count": 123,
   "highlights": [
-    "ACS AMI：无滤光片神经形态视觉（a-IGZO:GNS 突触异质结，传感器内光谱分类）",
-    "TechRxiv：大规模神经形态硬件与软件平台综述",
-    "NSF PAR：NeoHebbian 突触 + 循环 SNN 混合训练两件（在线训练方向）",
-    "网易科技：埃因霍温理工用 AI 设计类脑芯片，验证数月→3 小时，明年初流片",
-    "植入式脑机接口进审批目录；中信建投看好 BCI 行业"
+    "TechOrange：UCSC 在 Intel Loihi 2 上去矩阵乘法做 LLM 推理，能耗比边缘 GPU 少 28 倍",
+    "UKRI GTR：Future Memcomputing Arrays 下一代计算机视觉存算阵列项目",
+    "《脑机接口医疗器械创新高质量发展「聚智行动」方案》审议通过，港股 BCI 概念领涨",
+    "BEI 2027 类脑具身智能国际学术会议征稿开启"
   ],
-  "updated": "2027-01-02T03:10:00+08:00"
+  "updated": "2027-01-03T03:08:00+08:00"
 }
